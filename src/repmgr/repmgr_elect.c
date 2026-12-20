@@ -17,11 +17,11 @@
 #include "db_int.h"
 #include "dbinc/db_env.h"
 
-static db_timeout_t __repmgr_compute_response_time(ENV *);
-static int __repmgr_elect(ENV *, uint32_t, struct timespec *);
-static int __repmgr_elect_main(ENV *, REPMGR_RUNNABLE *);
+static db_timeout_t __repmgr_compute_response_time(struct __env *);
+static int __repmgr_elect(struct __env *, uint32_t, struct timespec *);
+static int __repmgr_elect_main(struct __env *, REPMGR_RUNNABLE *);
 static void *__repmgr_elect_thread(void *);
-static int send_membership(ENV *);
+static int send_membership(struct __env *);
 
 /*
  * Starts an election thread.
@@ -30,7 +30,7 @@ static int send_membership(ENV *);
  * !!!
  * Caller must hold mutex.
  */
-int __repmgr_init_election(ENV *env, uint32_t flags)
+int __repmgr_init_election(struct __env *env, uint32_t flags)
 {
     REPMGR_RUNNABLE *th;
     int ret;
@@ -90,7 +90,7 @@ static void *__repmgr_elect_thread(void *argsp)
     int ret;
 
     REPMGR_RUNNABLE *th = argsp;
-    ENV *env = th->env;
+    struct __env *env = th->env;
 
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "starting election thread"));
 
@@ -105,7 +105,7 @@ static void *__repmgr_elect_thread(void *argsp)
     return NULL;
 }
 
-static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
+static int __repmgr_elect_main(struct __env *env, REPMGR_RUNNABLE *th)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -329,7 +329,7 @@ out:
     return ret;
 }
 
-static db_timeout_t __repmgr_compute_response_time(ENV *env)
+static db_timeout_t __repmgr_compute_response_time(struct __env *env)
 {
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -356,7 +356,7 @@ static db_timeout_t __repmgr_compute_response_time(ENV *env)
     return eto;
 }
 
-static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
+static int __repmgr_elect(struct __env *env, uint32_t flags, struct timespec *failtimep)
 {
     REP *rep;
     uint32_t invitation, nsites, nvotes;
@@ -445,7 +445,7 @@ static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
  * during what will normally be an idle period anyway, so that we don't slow
  * down a first election following the loss of an active master.
  */
-static int send_membership(ENV *env)
+static int send_membership(struct __env *env)
 {
     size_t len;
     int ret;
@@ -468,7 +468,7 @@ out:
 /*
  * Becomes master after we've won an election, if we can.
  */
-int __repmgr_claim_victory(ENV *env)
+int __repmgr_claim_victory(struct __env *env)
 {
     int ret;
 
@@ -486,7 +486,7 @@ int __repmgr_claim_victory(ENV *env)
  * in a state where we need an election (i.e., we would have started one
  * previously if elections hadn't been turned off), and if so start one.
  */
-int __repmgr_turn_on_elections(ENV *env)
+int __repmgr_turn_on_elections(struct __env *env)
 {
 
     DB_REP *db_rep = env->env_rep_handle;

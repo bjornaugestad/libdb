@@ -105,7 +105,7 @@ int __bam_metachk(struct db *dbp, const char *name, BTMETA *btm)
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * At this point, all we know is that the magic number is for a Btree.
@@ -366,7 +366,7 @@ static void __bam_init_meta(struct db *dbp, BTMETA *meta, db_pgno_t pgno, struct
     DB_PARTITION *part;
 #endif
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     t = dbp->bt_internal;
 
     memset(meta, 0, sizeof(BTMETA));
@@ -437,7 +437,7 @@ int __bam_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, 
     db_pgno_t pgno;
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     PAGE *root = NULL;
     BTMETA *meta = NULL;
@@ -548,7 +548,7 @@ int __bam_new_subdb(struct db *mdbp, struct db *dbp, DB_THREAD_INFO *ip, DB_TXN 
     struct db_lock metalock;
     int ret, t_ret;
 
-    ENV *env = mdbp->env;
+    struct __env *env = mdbp->env;
     DB_MPOOLFILE *mpf = mdbp->mpf;
     DBC *dbc = NULL;
     BTMETA *meta = NULL;

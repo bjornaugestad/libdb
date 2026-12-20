@@ -42,7 +42,7 @@
  *	Constructs a path name relative to the environment home, and optionally
  *	checks whether the file or directory exist.
  */
-static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_file, int check_dir,
+static int __db_fullpath(struct __env *env, const char *dir, const char *file, int check_file, int check_dir,
     char **namep)
 {
     const char *home;
@@ -98,12 +98,12 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
 
 /*
  *	Given an optional struct db environment, directory and file name and type
- *	of call, build a path based on the ENV->open rules, and return
+ *	of call, build a path based on the struct __env->open rules, and return
  *	it in allocated space.  Dirp can be used to specify a data directory
  *	to use.  If not and one is used then drip will contain a pointer
  *	to the directory name.
  */
-int __db_appname(ENV *env, APPNAME appname, const char *file, const char **dirp, char **namep)
+int __db_appname(struct __env *env, APPNAME appname, const char *file, const char **dirp, char **namep)
 {
     char **ddp;
     int ret;
@@ -185,7 +185,7 @@ int __db_appname(ENV *env, APPNAME appname, const char *file, const char **dirp,
 /*
  *	Create a temporary file.
  */
-int __db_tmp_open(ENV *env, uint32_t oflags, DB_FH **fhpp)
+int __db_tmp_open(struct __env *env, uint32_t oflags, DB_FH **fhpp)
 {
     pid_t pid;
     int filenum, i, ipid, ret;

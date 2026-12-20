@@ -17,7 +17,7 @@
  * --
  *	Create intermediate directories.
  */
-int __db_mkpath(ENV *env, const char *name)
+int __db_mkpath(struct __env *env, const char *name)
 {
     int ret;
     char *p, *t;

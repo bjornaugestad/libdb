@@ -131,7 +131,7 @@ static int __lock_sort_cmp(const void *a, const void *b)
         dp = (uint8_t *)dp + sizeof(db_pgno_t);                                                   \
     } while (0)
 
-int __lock_fix_list(ENV *env, struct db_dbt *list_dbt, uint32_t nlocks)
+int __lock_fix_list(struct __env *env, struct db_dbt *list_dbt, uint32_t nlocks)
 {
     struct db_lock_ilock *lock, *plock;
     uint32_t i, j, nfid, npgno, size;
@@ -234,7 +234,7 @@ not_ilock:
     return 0;
 }
 
-int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t lock_mode, struct db_dbt *list)
+int __lock_get_list(struct __env *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t lock_mode, struct db_dbt *list)
 {
     struct db_dbt obj_dbt;
     struct db_lock ret_lock;
@@ -297,7 +297,7 @@ err:
     return ret;
 }
 
-void __lock_list_print(ENV *env, struct db_msgbuf *mbp, struct db_dbt *list)
+void __lock_list_print(struct __env *env, struct db_msgbuf *mbp, struct db_dbt *list)
 {
     struct db_lock_ilock *lock;
     db_pgno_t pgno;

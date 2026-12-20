@@ -22,12 +22,12 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __dbreg_check_master(ENV *, uint8_t *, char *);
+static int __dbreg_check_master(struct __env *, uint8_t *, char *);
 
 /*
  *	Adds a struct db entry to the dbreg struct db entry table.
  */
-int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, struct db *dbp, int32_t ndx)
+int __dbreg_add_dbentry(struct __env *env, DB_LOG *dblp, struct db *dbp, int32_t ndx)
 {
     int32_t i;
 
@@ -83,7 +83,7 @@ int __dbreg_rem_dbentry(DB_LOG *dblp, int32_t ndx)
 /*
  *	Put a DBREG_CHKPNT/CLOSE log record for each open database.
  */
-int __dbreg_log_files(ENV *env, uint32_t opcode)
+int __dbreg_log_files(struct __env *env, uint32_t opcode)
 {
     struct db_dbt *dbtp, fid_dbt, t;
     struct db_lsn r_unused;
@@ -138,7 +138,7 @@ int __dbreg_log_files(ENV *env, uint32_t opcode)
     return ret;
 }
 
-int __dbreg_log_nofiles(ENV *env)
+int __dbreg_log_nofiles(struct __env *env)
 {
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -153,7 +153,7 @@ int __dbreg_log_nofiles(ENV *env)
  *	db_rename.  We may not have flushed the log_register record that
  *	closes the file.
  */
-int __dbreg_close_files(ENV *env, int do_restored)
+int __dbreg_close_files(struct __env *env, int do_restored)
 {
     struct db *dbp;
     int ret, t_ret;
@@ -218,7 +218,7 @@ int __dbreg_close_files(ENV *env, int do_restored)
 /*
  *	Close a database file opened by recovery.
  */
-int __dbreg_close_file(ENV *env, FNAME *fnp)
+int __dbreg_close_file(struct __env *env, FNAME *fnp)
 {
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -236,7 +236,7 @@ int __dbreg_close_file(ENV *env, FNAME *fnp)
  * prepared txns that may use these files.  These will be invalidated later
  * when all outstanding prepared txns are resolved.
  */
-int __dbreg_mark_restored(ENV *env)
+int __dbreg_mark_restored(struct __env *env)
 {
     FNAME *fnp;
 
@@ -263,7 +263,7 @@ int __dbreg_mark_restored(ENV *env)
  * id so that another process will be able to clean up the information
  * when it notices.
  */
-int __dbreg_invalidate_files(ENV *env, int do_restored)
+int __dbreg_invalidate_files(struct __env *env, int do_restored)
 {
     FNAME *fnp;
 
@@ -303,7 +303,7 @@ err:
 /*
  *	Return the struct db corresponding to the specified dbreg id.
  */
-int __dbreg_id_to_db(ENV *env, DB_TXN *txn, struct db **dbpp, int32_t ndx, int tryopen)
+int __dbreg_id_to_db(struct __env *env, DB_TXN *txn, struct db **dbpp, int32_t ndx, int tryopen)
 {
     FNAME *fname;
     char *name;
@@ -437,7 +437,7 @@ int __dbreg_id_to_fname(DB_LOG *dblp, int32_t id, int have_lock, FNAME **fnamep)
 {
     FNAME *fnp;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     LOG *lp = dblp->reginfo.primary;
 
     int ret = -1;
@@ -463,7 +463,7 @@ int __dbreg_fid_to_fname(DB_LOG *dblp, uint8_t *fid, int have_lock, FNAME **fnam
 {
     FNAME *fnp;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     LOG *lp = dblp->reginfo.primary;
 
     int ret = -1;
@@ -487,7 +487,7 @@ int __dbreg_fid_to_fname(DB_LOG *dblp, uint8_t *fid, int have_lock, FNAME **fnam
  * and the name passed could be transient unless there is something
  * ensuring that the file cannot be closed.
  */
-int __dbreg_get_name(ENV *env, uint8_t *fid, char **fnamep, char **dnamep)
+int __dbreg_get_name(struct __env *env, uint8_t *fid, char **fnamep, char **dnamep)
 {
     return (__dbreg_get_name_locked(env, fid, fnamep, dnamep, 0));
 }
@@ -496,7 +496,7 @@ int __dbreg_get_name(ENV *env, uint8_t *fid, char **fnamep, char **dnamep)
  * Resolve a file name. If have_lock is set, the caller already holds
  * mtx_filelist. Acquire that mutex before the lock partition mutexes.
  */
-int __dbreg_get_name_locked(ENV *env, uint8_t *fid, char **fnamep, char **dnamep, int have_lock)
+int __dbreg_get_name_locked(struct __env *env, uint8_t *fid, char **fnamep, char **dnamep, int have_lock)
 {
     FNAME *fnp;
 
@@ -516,7 +516,7 @@ int __dbreg_get_name_locked(ENV *env, uint8_t *fid, char **fnamep, char **dnamep
  *	Open files referenced in the log.  This is the part of the open that
  * is not protected by the thread mutex.
  */
-int __dbreg_do_open(ENV *env, DB_TXN *txn, DB_LOG *lp, uint8_t *uid, char *name, DBTYPE ftype,
+int __dbreg_do_open(struct __env *env, DB_TXN *txn, DB_LOG *lp, uint8_t *uid, char *name, DBTYPE ftype,
     int32_t ndx, db_pgno_t meta_pgno, void *info, uint32_t id, uint32_t opcode)
 {
     struct db *dbp;
@@ -679,7 +679,7 @@ not_right:
     return ret;
 }
 
-static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
+static int __dbreg_check_master(struct __env *env, uint8_t *uid, char *name)
 {
     struct db *dbp;
     int ret;
@@ -718,7 +718,7 @@ int __dbreg_lazy_id(struct db *dbp)
     int32_t id;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     DB_ASSERT(env, IS_REP_MASTER(env) || f_isset(dbp->flags, DB_AM_NOT_DURABLE));
 

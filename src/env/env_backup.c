@@ -17,7 +17,7 @@
 static int __env_backup_alloc(DB_ENV *dbenv)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     if (env->env_backup_handle != NULL)
         return 0;
     env->env_backup_handle = calloc(1, sizeof(*env->env_backup_handle));

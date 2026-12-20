@@ -43,7 +43,7 @@ DB_LOG_RECSPEC __heap_trunc_page_desc[] = {
     {LOGREC_ARG, SSZ(__heap_trunc_page_args, is_region), "is_region", "%lu"},
     {LOGREC_POINTER, SSZ(__heap_trunc_page_args, pagelsn), "pagelsn", ""},
     {LOGREC_Done, 0, "", ""}};
-int __heap_init_recover(ENV *env, DB_DISTAB * dtabp)
+int __heap_init_recover(struct __env *env, DB_DISTAB * dtabp)
 {
     int ret;
 

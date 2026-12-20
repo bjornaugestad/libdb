@@ -25,7 +25,7 @@
 /*
  *	Setup to backup a database file.
  */
-int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const char *target,
+int __memp_backup_open(struct __env *env, DB_MPOOLFILE *mpf, const char *dbfile, const char *target,
     uint32_t flags, DB_FH **fpp, void **handlep)
 {
 #ifndef HAVE_ATOMICFILEREAD
@@ -100,7 +100,7 @@ err:
  *	Copy a database file while maintaining synchronization with
  * mpool write activity.
  */
-int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t first_pgno,
+int __memp_backup_mpf(struct __env *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t first_pgno,
     db_pgno_t last_pgno, DB_FH *fp, void *handle, uint32_t flags __attribute__((unused)))
 {
     db_pgno_t high_pgno, pgno;
@@ -212,7 +212,7 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
 /*
  *	Close backup file.
  */
-int __memp_backup_close(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, DB_FH *fp, void *handle)
+int __memp_backup_close(struct __env *env, DB_MPOOLFILE *mpf, const char *dbfile, DB_FH *fp, void *handle)
 {
     DB_BACKUP *backup;
 #ifndef HAVE_ATOMICFILEREAD
@@ -243,7 +243,7 @@ int __memp_backup_close(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, DB_FH *
 /*
  *	check for a dead thread backing up a mp file.
  */
-static int __memp_check_backup(ENV *env, MPOOLFILE *mfp, void *arg __attribute__((unused)), uint32_t *countp __attribute__((unused)),
+static int __memp_check_backup(struct __env *env, MPOOLFILE *mfp, void *arg __attribute__((unused)), uint32_t *countp __attribute__((unused)),
     uint32_t flags __attribute__((unused)))
 {
     char buf[DB_THREADID_STRLEN];
@@ -264,7 +264,7 @@ static int __memp_check_backup(ENV *env, MPOOLFILE *mfp, void *arg __attribute__
 /*
  *	Remove in process database backups.
  */
-int __memp_failchk(ENV *env)
+int __memp_failchk(struct __env *env)
 {
 #ifdef HAVE_ATOMICFILEREAD
     return 0;

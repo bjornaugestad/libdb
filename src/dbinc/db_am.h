@@ -386,7 +386,7 @@ struct rec_state {
     void *args;
 };
 
-static inline int rec_read(ENV *env, struct rec_state *s,
+static inline int rec_read(struct __env *env, struct rec_state *s,
     void *td, void *data, DB_LOG_RECSPEC *spec, uint32_t size)
 {
     s->dbp = NULL;

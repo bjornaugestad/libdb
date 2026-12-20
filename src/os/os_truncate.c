@@ -15,7 +15,7 @@
 /*
  *	Truncate the file.
  */
-int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
+int __os_truncate(struct __env *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
 {
     int ret;
 

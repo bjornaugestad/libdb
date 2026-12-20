@@ -18,7 +18,7 @@
  *	Pause the thread of control.
  */
 static void __os_sleep(
-    ENV *env,
+    struct __env *env,
     unsigned long secs,
     unsigned long usecs) /* Seconds and microseconds. */
 {
@@ -50,7 +50,7 @@ static void __os_sleep(
  *	Yield the processor, optionally pausing until running again.
  */
 void __os_yield(
-    ENV *env,
+    struct __env *env,
     unsigned long secs,
     unsigned long usecs) /* Seconds and microseconds. */
 {

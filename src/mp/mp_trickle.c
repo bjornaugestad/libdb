@@ -15,17 +15,17 @@
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
-static int __memp_trickle(ENV *, int, int *);
+static int __memp_trickle(struct __env *, int, int *);
 
 /*
- *	ENV->memp_trickle pre/post processing.
+ *	struct __env->memp_trickle pre/post processing.
  */
 int __memp_trickle_pp(DB_ENV *dbenv, int pct, int *nwrotep)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_mpool_on(env))
         return __env_not_config(env, "memp_trickle", DB_INIT_MPOOL);
@@ -39,9 +39,9 @@ int __memp_trickle_pp(DB_ENV *dbenv, int pct, int *nwrotep)
 }
 
 /*
- *	ENV->memp_trickle.
+ *	struct __env->memp_trickle.
  */
-static int __memp_trickle(ENV *env, int pct, int *nwrotep)
+static int __memp_trickle(struct __env *env, int pct, int *nwrotep)
 {
     MPOOL *c_mp, *mp;
     uint32_t clean, dirty, i, need_clean, total, dtmp, wrote;

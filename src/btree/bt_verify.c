@@ -36,7 +36,7 @@ int __bam_vrfy_meta( struct db *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t p
     int isbad, t_ret, ret;
     db_indx_t ovflsize;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     isbad = 0;
 
     ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
@@ -221,7 +221,7 @@ int __ram_vrfy_leaf(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, u
     int ret, t_ret, isbad;
     uint32_t re_len_guess, len;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     isbad = 0;
 
     ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
@@ -313,7 +313,7 @@ int __bam_vrfy(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32
     VRFY_PAGEINFO *pip;
     int ret, t_ret, isbad;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     isbad = 0;
 
     ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
@@ -402,7 +402,7 @@ static int __ram_vrfy_inp(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t p
     uint32_t himark, i, offset, nentries;
     uint8_t *pagelayout, *p;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     isbad = 0;
     memset(&child, 0, sizeof(VRFY_CHILDINFO));
     nentries = 0;
@@ -515,7 +515,7 @@ static int __bam_vrfy_inp(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t p
     uint32_t i, endoff, nentries;
     int isbad, initem, isdupitem, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     isbad = isdupitem = 0;
     nentries = 0;
     memset(&child, 0, sizeof(VRFY_CHILDINFO));
@@ -867,7 +867,7 @@ int __bam_vrfy_itemorder(struct db *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, P
     DB_MPOOLFILE *mpf;
     DBC *dbc;
     struct db_dbt dbta, dbtb, dup_1, dup_2, *p1, *p2, *tmp;
-    ENV *env;
+    struct __env *env;
     PAGE *child;
     db_pgno_t cpgno;
     VRFY_PAGEINFO *pip;
@@ -1217,7 +1217,7 @@ int __bam_vrfy_structure(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, 
     int t_ret, ret;
     uint32_t nrecs, level, relen, stflags;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     mip = rip = 0;
     struct db *pgset = vdp->pgset;
 
@@ -1322,7 +1322,7 @@ int __bam_vrfy_subtree(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l
     struct db *pgset;
     DBC *cc;
     DB_MPOOLFILE *mpf;
-    ENV *env;
+    struct __env *env;
     PAGE *h;
     VRFY_CHILDINFO *child;
     VRFY_PAGEINFO *pip;
@@ -1954,7 +1954,7 @@ static int __bam_vrfy_treeorder(struct db *dbp, DB_THREAD_INFO *ip, PAGE *h, BIN
     db_indx_t last;
     int cmp, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     memset(&dbt, 0, sizeof(struct db_dbt));
     f_set(&(&dbt)->flags, DB_DBT_MALLOC);
     ret = 0;
@@ -2078,7 +2078,7 @@ int __bam_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgt
     BKEYDATA *bk;
     BOVERFLOW *bo;
     struct db_dbt dbt, repldbt, unknown_key, unknown_data;
-    ENV *env;
+    struct __env *env;
     VRFY_ITEM *pgmap;
     db_indx_t i, last, beg, end, *inp;
     db_pgno_t ovflpg;
@@ -2488,7 +2488,7 @@ int __bam_salvage_walkdupint(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, struct d
     int ret, t_ret;
     db_indx_t i;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     ret = 0;
 
     for (i = 0; i < page_get_entries(h); i++) {

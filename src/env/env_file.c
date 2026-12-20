@@ -17,7 +17,7 @@
 /*
  *	Initialize a regular file by writing the last page of the file.
  */
-int __db_file_extend(ENV *env, DB_FH *fhp, size_t size)
+int __db_file_extend(struct __env *env, DB_FH *fhp, size_t size)
 {
     db_pgno_t pages;
     size_t nw;
@@ -43,7 +43,7 @@ int __db_file_extend(ENV *env, DB_FH *fhp, size_t size)
 /*
  *	Overwrite a file with multiple passes to corrupt the data.
  */
-int __db_file_multi_write(ENV *env, const char *path)
+int __db_file_multi_write(struct __env *env, const char *path)
 {
     DB_FH *fhp;
     uint32_t mbytes, bytes;
@@ -78,7 +78,7 @@ err:
 /*
  *	A single pass over the file, writing the specified byte pattern.
  */
-int __db_file_write(ENV *env, DB_FH *fhp, uint32_t mbytes, uint32_t bytes, int pattern)
+int __db_file_write(struct __env *env, DB_FH *fhp, uint32_t mbytes, uint32_t bytes, int pattern)
 {
     size_t len, nw;
     int i, ret;

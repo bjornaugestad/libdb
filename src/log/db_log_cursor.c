@@ -41,14 +41,14 @@ static int __logc_shortread(struct db_log_cursor *, struct db_lsn *, int);
 static int __logc_version_pp(struct db_log_cursor *, uint32_t *, uint32_t);
 
 /*
- *	ENV->log_cursor
+ *	struct __env->log_cursor
  */
 int __log_cursor_pp(DB_ENV *dbenv, struct db_log_cursor **logcp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_ENV->log_cursor", DB_INIT_LOG);
@@ -69,7 +69,7 @@ int __log_cursor_pp(DB_ENV *dbenv, struct db_log_cursor **logcp, uint32_t flags)
 /*
  *	Create a log cursor.
  */
-int __log_cursor(ENV *env, struct db_log_cursor **logcp)
+int __log_cursor(struct __env *env, struct db_log_cursor **logcp)
 {
     struct db_log_cursor *logc;
     int ret;
@@ -113,7 +113,7 @@ static int __logc_close_pp(struct db_log_cursor *logc, uint32_t flags)
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
 
     ret = __db_fchk(env, "DB_LOGC->close", flags, 0);
     if (ret != 0)
@@ -133,7 +133,7 @@ static int __logc_close_pp(struct db_log_cursor *logc, uint32_t flags)
 int __logc_close(struct db_log_cursor *logc)
 {
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
 
     if (logc->fhp != NULL) {
         (void)__os_closehandle(env, logc->fhp);
@@ -157,7 +157,7 @@ static int __logc_version_pp(struct db_log_cursor *logc, uint32_t *versionp, uin
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
 
     ret = __db_fchk(env, "DB_LOGC->version", flags, 0);
     if (ret != 0)
@@ -182,7 +182,7 @@ int __logc_version(struct db_log_cursor *logc, uint32_t *versionp)
     LOGP *persist;
     int ret, t_ret;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
     if (lsn_is_zero(logc->lsn)) {
         __db_errx(env, DB_STR("2574", "DB_LOGC->get: unset cursor"));
         return EINVAL;
@@ -230,7 +230,7 @@ static int __logc_get_pp(struct db_log_cursor *logc, struct db_lsn *alsn, struct
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
 
     /* Validate arguments. */
     switch (flags) {
@@ -267,7 +267,7 @@ int __logc_get(struct db_log_cursor *logc, struct db_lsn *alsn, struct db_dbt *d
     LOGP *persist;
     int ret;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
 
     /*
      * On error, we take care not to overwrite the caller's LSN.  This
@@ -349,7 +349,7 @@ static int __logc_get_int(struct db_log_cursor *logc, struct db_lsn *alsn, struc
     DB_CIPHER *db_cipher;
     DB_LOG *dblp;
     struct db_lsn last_lsn, nlsn;
-    ENV *env;
+    struct __env *env;
     HDR hdr;
     LOG *lp;
     RLOCK rlock;
@@ -757,7 +757,7 @@ static int __logc_incursor(struct db_log_cursor *logc, struct db_lsn *lsn, HDR *
 {
     int eof;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
     *pp = NULL;
 
     /*
@@ -811,7 +811,7 @@ static int __logc_inregion(struct db_log_cursor *logc, struct db_lsn *lsn, RLOCK
     int eof, ret;
     uint8_t *p;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = env->env_lg_handle->reginfo.primary;
 
@@ -1013,7 +1013,7 @@ static int __logc_ondisk(struct db_log_cursor *logc, struct db_lsn *lsn, struct 
     uint32_t offset;
     int ret;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
     *eofp = 0;
 
     nr = hdr->size;
@@ -1133,7 +1133,7 @@ static int __logc_hdrchk(struct db_log_cursor *logc, struct db_lsn *lsn, HDR *hd
 {
     int ret;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
 
     /*
      * Check EOF before we do any other processing.
@@ -1189,7 +1189,7 @@ static int __logc_io(struct db_log_cursor *logc, uint32_t fnum, uint32_t offset,
     int ret;
     char *np;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
     DB_LOG *dblp = env->env_lg_handle;
 #ifdef HAVE_STATISTICS
     LOG *lp = dblp->reginfo.primary;
@@ -1264,7 +1264,7 @@ static int __logc_set_maxrec(struct db_log_cursor *logc, char *np)
     uint32_t mbytes, bytes;
     int ret;
 
-    ENV *env = logc->env;
+    struct __env *env = logc->env;
     DB_LOG *dblp = env->env_lg_handle;
 
     /*

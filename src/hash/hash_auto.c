@@ -148,7 +148,7 @@ DB_LOG_RECSPEC __ham_chgpg_desc[] = {
     {LOGREC_ARG, SSZ(__ham_chgpg_args, old_indx), "old_indx", "%lu"},
     {LOGREC_ARG, SSZ(__ham_chgpg_args, new_indx), "new_indx", "%lu"},
     {LOGREC_Done, 0, "", ""}};
-int __ham_init_recover(ENV *env, DB_DISTAB *dtabp)
+int __ham_init_recover(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 

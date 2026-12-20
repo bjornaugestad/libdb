@@ -29,7 +29,7 @@ DB_LOG_RECSPEC __crdel_inmem_remove_desc[] = {
     {LOGREC_DBT, SSZ(__crdel_inmem_remove_args, name), "name", ""},
     {LOGREC_DBT, SSZ(__crdel_inmem_remove_args, fid), "fid", ""},
     {LOGREC_Done, 0, "", ""}};
-int __crdel_init_recover(ENV *env, DB_DISTAB *dtabp)
+int __crdel_init_recover(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 

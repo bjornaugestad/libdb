@@ -23,7 +23,7 @@
 #include "dbinc/txn.h"
 
 static int __env_open_arg(DB_ENV *, uint32_t);
-static int __file_handle_cleanup(ENV *);
+static int __file_handle_cleanup(struct __env *);
 
 /*
  *	Return legacy version information, including struct db Major Version,
@@ -71,7 +71,7 @@ int __env_open_pp(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
 {
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->open", 1);
 
@@ -103,7 +103,7 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
     int register_recovery, ret, t_ret;
 
     DB_THREAD_INFO *ip = NULL;
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     register_recovery = 0;
 
     /* Initial configuration. */
@@ -238,7 +238,7 @@ err:
 static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     int ret = 0;
 
     if (flags_isset(flags, DB_REGISTER)) {
@@ -350,7 +350,7 @@ int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
 {
     int ret, t_ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
 #undef OKFLAGS
 #define OKFLAGS (DB_FORCE | DB_USE_ENVIRON | DB_USE_ENVIRON_ROOT)
@@ -384,7 +384,7 @@ int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
  */
 int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
 {
-    ENV *env;
+    struct __env *env;
     int ret;
     uint32_t flags;
     char home_buf[DB_MAXPATHLEN];
@@ -456,7 +456,7 @@ int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
     int rep_check, ret, t_ret;
     uint32_t close_flags, flags_orig;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     ret = 0;
     close_flags = flags_orig = 0;
 
@@ -573,7 +573,7 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
     int ret, rep_check, t_ret;
     char **p;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     ret = 0;
     uint32_t close_flags = flags_isset(flags, DBENV_FORCESYNC) ? 0 : DB_NOSYNC;
     rep_check = flags_isset(flags, DBENV_CLOSE_REPCHECK);
@@ -680,7 +680,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
     DB_THREAD_INFO *ip;
     int ret, t_ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     ret = 0;
 
     /*
@@ -717,7 +717,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
             ret = t_ret;
     }
 
-    /* Discard the DB_ENV, ENV handle mutexes. */
+    /* Discard the DB_ENV, struct __env handle mutexes. */
     if ((t_ret = __mutex_free(env, &dbenv->mtx_db_env)) != 0 && ret == 0)
         ret = t_ret;
     if ((t_ret = __mutex_free(env, &env->env_mtx_env)) != 0 && ret == 0)
@@ -878,7 +878,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
  *	Close any underlying open file handles so we don't leak system
  *	resources.
  */
-static int __file_handle_cleanup(ENV *env)
+static int __file_handle_cleanup(struct __env *env)
 {
     DB_FH *fhp;
 
@@ -899,7 +899,7 @@ static int __file_handle_cleanup(ENV *env)
 int __env_get_open_flags(DB_ENV *dbenv, uint32_t *flagsp)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_open_called(env))
         return __db_mi_open(env, "DB_ENV->get_open_flags", 0);
@@ -915,7 +915,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     int create_ok, rep_check, ret;
 
     DB_THREAD_INFO *ip = NULL;
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     rep_check = 0;
 
     /* Convert the DB_ENV->open flags to internal flags. */

@@ -67,7 +67,7 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
         LOCK_CHECK_OFF(dbc->thread_info);
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     PAGE *h = NULL;

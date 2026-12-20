@@ -56,7 +56,7 @@
 #include "dbinc/txn.h"
 #include "dbinc/log_verify.h"
 
-static int __db_txnlist_find_internal __P((ENV *, DB_TXNHEAD *, db_txnlist_type, uint32_t,
+static int __db_txnlist_find_internal __P((struct __env *, DB_TXNHEAD *, db_txnlist_type, uint32_t,
                                            DB_TXNLIST **, int, uint32_t *));
 
 /*
@@ -67,7 +67,7 @@ static int __db_txnlist_find_internal __P((ENV *, DB_TXNHEAD *, db_txnlist_type,
  * recovery paradigm will supply a different dispatch function to txn_open.
  */
 int __db_dispatch(
-    ENV *env, /* The environment. */
+    struct __env *env, /* The environment. */
     DB_DISTAB *dtab,
     struct db_dbt *db, /* The log record upon which to dispatch. */
     struct db_lsn *lsnp, /* The lsn of the record being dispatched. */
@@ -308,7 +308,7 @@ int __db_dispatch(
  *
  * We have two versions of this, an external one and an internal one,
  * because application-specific functions take different arguments
- * for dispatch (ENV versus DB_ENV).
+ * for dispatch (struct __env versus DB_ENV).
  *
  * This is the external version.
  */
@@ -348,8 +348,8 @@ int __db_add_recovery(DB_ENV *dbenv, DB_DISTAB *dtab,
 /*
  * Internal version of dispatch addition function.
  */
-int __db_add_recovery_int(ENV *env, DB_DISTAB *dtab,
-    int (*func)(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *), uint32_t ndx)
+int __db_add_recovery_int(struct __env *env, DB_DISTAB *dtab,
+    int (*func)(struct __env *, struct db_dbt *, struct db_lsn *, db_recops, void *), uint32_t ndx)
 {
     size_t i, nsize;
     int ret;
@@ -380,7 +380,7 @@ int __db_add_recovery_int(ENV *env, DB_DISTAB *dtab,
 /*
  *	Initialize transaction linked list.
  */
-int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t hi_txn,
+int __db_txnlist_init(struct __env *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t hi_txn,
     struct db_lsn *trunc_lsn, DB_TXNHEAD **retp)
 {
     DB_TXNHEAD *headp;
@@ -461,7 +461,7 @@ int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t h
 /*
  *	Add an element to our transaction linked list.
  */
-int __db_txnlist_add(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, struct db_lsn *lsn)
+int __db_txnlist_add(struct __env *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, struct db_lsn *lsn)
 {
     DB_TXNLIST *elp;
     int ret;
@@ -490,7 +490,7 @@ int __db_txnlist_add(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, 
 /*
  *	Remove an element from our transaction linked list.
  */
-int __db_txnlist_remove(ENV *env, DB_TXNHEAD *hp, uint32_t txnid)
+int __db_txnlist_remove(struct __env *env, DB_TXNHEAD *hp, uint32_t txnid)
 {
     DB_TXNLIST *entry;
     uint32_t status;
@@ -515,7 +515,7 @@ void __db_txnlist_ckp(DB_TXNHEAD *hp, struct db_lsn *ckp_lsn)
 /*
  *	Discard transaction linked list.
  */
-void __db_txnlist_end(ENV *env __attribute__((unused)), DB_TXNHEAD *hp)
+void __db_txnlist_end(struct __env *env __attribute__((unused)), DB_TXNHEAD *hp)
 {
     uint32_t i;
     DB_TXNLIST *p;
@@ -553,7 +553,7 @@ void __db_txnlist_end(ENV *env __attribute__((unused)), DB_TXNHEAD *hp)
  *	the status of the transaction.  A txnid of 0 means the record
  *	was generated while not in a transaction.
  */
-int __db_txnlist_find(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t *statusp)
+int __db_txnlist_find(struct __env *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t *statusp)
 {
     DB_TXNLIST *entry;
 
@@ -567,7 +567,7 @@ int __db_txnlist_find(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t *status
  *	Change the status of an existing transaction entry.
  *	Returns DB_NOTFOUND if no such entry exists.
  */
-int __db_txnlist_update(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, struct db_lsn *lsn,
+int __db_txnlist_update(struct __env *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, struct db_lsn *lsn,
     uint32_t *ret_status, int add_ok)
 {
     if (txnid == 0)
@@ -600,7 +600,7 @@ int __db_txnlist_update(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t statu
  *	item is found, we return the status.  Currently we always call this
  *	with an initialized list pointer but checking for NULL keeps it general.
  */
-static int __db_txnlist_find_internal(ENV *env, DB_TXNHEAD *hp, db_txnlist_type type,
+static int __db_txnlist_find_internal(struct __env *env, DB_TXNHEAD *hp, db_txnlist_type type,
     uint32_t txnid, DB_TXNLIST **txnlistp, int del, uint32_t *statusp)
 {
     uint32_t generation, hash;
@@ -659,7 +659,7 @@ static int __db_txnlist_find_internal(ENV *env, DB_TXNHEAD *hp, db_txnlist_type 
 /*
  *	Change the current generation number.
  */
-int __db_txnlist_gen(ENV *env, DB_TXNHEAD *hp, int incr, uint32_t min, uint32_t max)
+int __db_txnlist_gen(struct __env *env, DB_TXNHEAD *hp, int incr, uint32_t min, uint32_t max)
 {
     int ret;
 
@@ -698,7 +698,7 @@ int __db_txnlist_gen(ENV *env, DB_TXNHEAD *hp, int incr, uint32_t min, uint32_t 
 /*
  *	Save the prev_lsn from a txn_child record.
  */
-int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, struct db_lsn *lsnp)
+int __db_txnlist_lsnadd(struct __env *env, DB_TXNHEAD *hp, struct db_lsn *lsnp)
 {
     DB_TXNLIST *elp;
     int ret;
@@ -734,7 +734,7 @@ int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, struct db_lsn *lsnp)
 /*
  *	Get the lsn saved from a txn_child record.
  */
-int __db_txnlist_lsnget(ENV *env __attribute__((unused)), DB_TXNHEAD *hp, struct db_lsn *lsnp, uint32_t flags __attribute__((unused)))
+int __db_txnlist_lsnget(struct __env *env __attribute__((unused)), DB_TXNHEAD *hp, struct db_lsn *lsnp, uint32_t flags __attribute__((unused)))
 {
     DB_TXNLIST *elp;
 
@@ -755,7 +755,7 @@ int __db_txnlist_lsnget(ENV *env __attribute__((unused)), DB_TXNHEAD *hp, struct
 /*
  *	Initialize a transaction list with an lsn array entry.
  */
-int __db_txnlist_lsninit(ENV *env, DB_TXNHEAD *hp, struct db_lsn *lsnp)
+int __db_txnlist_lsninit(struct __env *env, DB_TXNHEAD *hp, struct db_lsn *lsnp)
 {
     int ret;
 

@@ -41,7 +41,7 @@ static void dbmfq_remove(struct __db_mpoolfileh *head, DB_MPOOLFILE *elem)
 
 static int __memp_mpf_alloc __P((DB_MPOOL *, DB_MPOOLFILE *, const char *, uint32_t, uint32_t,
                                  MPOOLFILE **));
-static int __memp_mpf_find __P((ENV *, DB_MPOOLFILE *, DB_MPOOL_HASH *, const char *, uint32_t,
+static int __memp_mpf_find __P((struct __env *, DB_MPOOLFILE *, DB_MPOOL_HASH *, const char *, uint32_t,
                                 MPOOLFILE **));
 
 /*
@@ -53,7 +53,7 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_MPOOLFILE->open", flags,
@@ -117,7 +117,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
     if (f_isset(dbmfp->flags, MP_OPEN_CALLED))
         return 0;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     DB_ENV *dbenv = env->env_dbenv;
     MPOOL *mp = dbmp->reginfo[0].primary;
@@ -321,7 +321,7 @@ mvcc_err:
         /*
          * XXX
          * A grievous layering violation, the DB_DSYNC_DB flag
-         * was left in the ENV structure and not driven through
+         * was left in the struct __env structure and not driven through
          * the cache API.  This needs to be fixed when the general
          * API configuration is fixed.
          */
@@ -661,7 +661,7 @@ err:
 /*
  *	Search a hash bucket for a MPOOLFILE.
  */
-static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, const char *path,
+static int __memp_mpf_find(struct __env *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, const char *path,
     uint32_t flags, MPOOLFILE **mfpp)
 {
     MPOOLFILE *mfp;
@@ -761,7 +761,7 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
     MPOOLFILE *mfp;
     void *p;
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     int ret = 0;
     /* Allocate and initialize a new MPOOLFILE. */
     if ((ret = __memp_alloc(dbmp, dbmp->reginfo, NULL, sizeof(MPOOLFILE), NULL, &mfp)) != 0)
@@ -859,7 +859,7 @@ int __memp_fclose_pp(DB_MPOOLFILE *dbmfp, uint32_t flags)
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
 
     /*
      * Validate arguments, but as a handle destructor, we can't fail.
@@ -884,7 +884,7 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
     uint32_t ref;
     int deleted, ret, t_ret;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     ret = 0;
 
@@ -1025,7 +1025,7 @@ done: /* Discard the DB_MPOOLFILE structure. */
 int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
 {
     DB_MPOOL_HASH *hp;
-    ENV *env;
+    struct __env *env;
 #ifdef HAVE_STATISTICS
     struct db_mpool_stat *sp;
 #endif
@@ -1116,7 +1116,7 @@ int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
 /*
  *	Return a list of the named in-memory databases.
  */
-int __memp_inmemlist(ENV *env, char ***namesp, int *cntp)
+int __memp_inmemlist(struct __env *env, char ***namesp, int *cntp)
 {
     MPOOLFILE *mfp;
     int arraysz, cnt, i, ret;

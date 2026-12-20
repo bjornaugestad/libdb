@@ -25,7 +25,7 @@
 /*
  *	Error when CDS groups don't support a method.
  */
-static int __cdsgroup_notsup(ENV *env, const char *meth)
+static int __cdsgroup_notsup(struct __env *env, const char *meth)
 {
     __db_errx(env, DB_STR_A("0687", "CDS groups do not support %s", "%s"), meth);
     return DB_OPNOTSUP;
@@ -42,7 +42,7 @@ static int __cdsgroup_commit( DB_TXN *txn, uint32_t flags __attribute__((unused)
     struct db_lockreq lreq;
     int ret, t_ret;
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
 
     /* Check for live cursors. */
     if (txn->cursors != 0) {
@@ -124,7 +124,7 @@ static void __cdsgroup_set_txn_lsnp( DB_TXN *txn __attribute__((unused)), struct
         *lsnp = NULL;
 }
 
-int __cdsgroup_begin(ENV *env, DB_TXN **txnpp)
+int __cdsgroup_begin(struct __env *env, DB_TXN **txnpp)
 {
     DB_TXN *txn;
     int ret;
@@ -193,7 +193,7 @@ int __cdsgroup_begin_pp(DB_ENV *dbenv, DB_TXN **txnpp)
 {
     DB_THREAD_INFO *ip;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_open_called(env))
         return __db_mi_open(env, "cdsgroup_begin", 0);

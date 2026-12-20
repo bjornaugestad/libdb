@@ -48,45 +48,45 @@ typedef struct {
  * Function that performs any desired processing on a single file, as part of
  * the traversal of a list of database files, such as with internal init.
  */
-typedef int(FILE_WALK_FN)(ENV *, __rep_fileinfo_args *, void *);
+typedef int(FILE_WALK_FN)(struct __env *, __rep_fileinfo_args *, void *);
 
 static FILE_WALK_FN __rep_check_uid;
-static int __rep_clean_interrupted(ENV *);
+static int __rep_clean_interrupted(struct __env *);
 static FILE_WALK_FN __rep_cleanup_nimdbs;
-static int __rep_filedone __P((ENV *, DB_THREAD_INFO *ip, int, REP *, __rep_fileinfo_args *,
+static int __rep_filedone __P((struct __env *, DB_THREAD_INFO *ip, int, REP *, __rep_fileinfo_args *,
                                uint32_t));
-static int __rep_find_dbs(ENV *, FILE_LIST_CTX *);
+static int __rep_find_dbs(struct __env *, FILE_LIST_CTX *);
 static FILE_WALK_FN __rep_find_inmem;
-static int __rep_get_fileinfo __P((ENV *, const char *, const char *, __rep_fileinfo_args *,
+static int __rep_get_fileinfo __P((struct __env *, const char *, const char *, __rep_fileinfo_args *,
                                    uint8_t *));
-static int __rep_get_file_list __P((ENV *, DB_FH *, uint32_t, uint32_t *, struct db_dbt *));
+static int __rep_get_file_list __P((struct __env *, DB_FH *, uint32_t, uint32_t *, struct db_dbt *));
 static int __rep_is_replicated_db(const char *, const char *);
-static int __rep_log_setup __P((ENV *, REP *, uint32_t, uint32_t, struct db_lsn *));
-static int __rep_mpf_open __P((ENV *, DB_MPOOLFILE **, __rep_fileinfo_args *, uint32_t));
-static int __rep_nextfile(ENV *, int, REP *);
-static int __rep_page_gap __P((ENV *, REP *, __rep_fileinfo_args *, uint32_t));
-static int __rep_page_sendpages __P((ENV *, DB_THREAD_INFO *, int, __rep_control_args *,
+static int __rep_log_setup __P((struct __env *, REP *, uint32_t, uint32_t, struct db_lsn *));
+static int __rep_mpf_open __P((struct __env *, DB_MPOOLFILE **, __rep_fileinfo_args *, uint32_t));
+static int __rep_nextfile(struct __env *, int, REP *);
+static int __rep_page_gap __P((struct __env *, REP *, __rep_fileinfo_args *, uint32_t));
+static int __rep_page_sendpages __P((struct __env *, DB_THREAD_INFO *, int, __rep_control_args *,
                                      __rep_fileinfo_args *, DB_MPOOLFILE *, struct db *));
-static int __rep_queue_filedone __P((ENV *, DB_THREAD_INFO *, REP *, __rep_fileinfo_args *));
-static int __rep_remove_all(ENV *, uint32_t, struct db_dbt *);
+static int __rep_queue_filedone __P((struct __env *, DB_THREAD_INFO *, REP *, __rep_fileinfo_args *));
+static int __rep_remove_all(struct __env *, uint32_t, struct db_dbt *);
 static FILE_WALK_FN __rep_remove_by_list;
-static int __rep_remove_by_prefix __P((ENV *, const char *, const char *, size_t, APPNAME));
+static int __rep_remove_by_prefix __P((struct __env *, const char *, const char *, size_t, APPNAME));
 static FILE_WALK_FN __rep_remove_file;
-static int __rep_remove_logs(ENV *);
-static int __rep_remove_nimdbs(ENV *);
-static int __rep_rollback(ENV *, struct db_lsn *);
-static int __rep_unlink_by_list __P((ENV *, uint32_t, uint8_t *, uint32_t, uint32_t));
+static int __rep_remove_logs(struct __env *);
+static int __rep_remove_nimdbs(struct __env *);
+static int __rep_rollback(struct __env *, struct db_lsn *);
+static int __rep_unlink_by_list __P((struct __env *, uint32_t, uint8_t *, uint32_t, uint32_t));
 static FILE_WALK_FN __rep_unlink_file;
-static int __rep_walk_filelist __P((ENV *, uint32_t, uint8_t *, uint32_t, uint32_t, FILE_WALK_FN *,
+static int __rep_walk_filelist __P((struct __env *, uint32_t, uint8_t *, uint32_t, uint32_t, FILE_WALK_FN *,
                                     void *));
-static int __rep_walk_dir __P((ENV *, const char *, const char *, FILE_LIST_CTX *));
-static int __rep_write_page __P((ENV *, DB_THREAD_INFO *, REP *, __rep_fileinfo_args *));
+static int __rep_walk_dir __P((struct __env *, const char *, const char *, FILE_LIST_CTX *));
+static int __rep_write_page __P((struct __env *, DB_THREAD_INFO *, REP *, __rep_fileinfo_args *));
 
 /*
  * __rep_update_req -
  *	Process an update_req and send the file information to clients.
  */
-int __rep_update_req(ENV *env, __rep_control_args *rp)
+int __rep_update_req(struct __env *env, __rep_control_args *rp)
 {
     struct db_dbt updbt, vdbt;
     struct db_lsn lsn;
@@ -223,7 +223,7 @@ err_noalloc:
  *
  * May be called either while holding REP_SYSTEM_LOCK or without.
  */
-static int __rep_find_dbs(ENV *env, FILE_LIST_CTX *context)
+static int __rep_find_dbs(struct __env *env, FILE_LIST_CTX *context)
 {
     char **ddir, *real_dir;
 
@@ -271,7 +271,7 @@ static int __rep_find_dbs(ENV *env, FILE_LIST_CTX *context)
  * files are available.  If the directory name is NULL, then we should
  * walk the list of in-memory named files.
  */
-static int __rep_walk_dir(ENV *env, const char *dir, const char *datadir, FILE_LIST_CTX *context)
+static int __rep_walk_dir(struct __env *env, const char *dir, const char *datadir, FILE_LIST_CTX *context)
 {
     __rep_fileinfo_args tmpfp;
     size_t avail, len;
@@ -439,7 +439,7 @@ static int __rep_is_replicated_db(const char *name, const char *dir)
  * Check whether the given uid is already present in the list of files being
  * built in the context buffer.  A return of DB_KEYEXIST means it is.
  */
-static int __rep_check_uid(ENV *env, __rep_fileinfo_args *rfp, void *uid)
+static int __rep_check_uid(struct __env *env, __rep_fileinfo_args *rfp, void *uid)
 {
 
     int ret = 0;
@@ -450,7 +450,7 @@ static int __rep_check_uid(ENV *env, __rep_fileinfo_args *rfp, void *uid)
     return ret;
 }
 
-static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
+static int __rep_get_fileinfo(struct __env *env, const char *file, const char *subdb,
     __rep_fileinfo_args *rfp, uint8_t *uid)
 {
     DB_THREAD_INFO *ip;
@@ -529,7 +529,7 @@ err:
 /*
  *	Process a page_req and send the page information to the client.
  */
-int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, struct db_dbt *rec)
+int __rep_page_req(struct __env *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, struct db_dbt *rec)
 {
     __rep_fileinfo_args *msgfp, msgf;
     __rep_fileinfo_v6_args *msgfpv6;
@@ -594,7 +594,7 @@ err:
     return ret;
 }
 
-static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp,
+static int __rep_page_sendpages(struct __env *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp,
     __rep_fileinfo_args *msgfp, DB_MPOOLFILE *mpf, struct db *dbp)
 {
     struct db_dbt msgdbt;
@@ -814,7 +814,7 @@ err:
 /*
  *	Process and setup with this file information.
  */
-int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, struct db_dbt *rec, time_t savetime,
+int __rep_update_setup(struct __env *env, int eid, __rep_control_args *rp, struct db_dbt *rec, time_t savetime,
     struct db_lsn *lsn)
 {
     DB_THREAD_INFO *ip;
@@ -1071,7 +1071,7 @@ err: /*
     return ret;
 }
 
-static int __rep_find_inmem(ENV *env __attribute__((unused)), __rep_fileinfo_args *rfp,
+static int __rep_find_inmem(struct __env *env __attribute__((unused)), __rep_fileinfo_args *rfp,
     void *unused __attribute__((unused)))
 {
 
@@ -1083,7 +1083,7 @@ static int __rep_find_inmem(ENV *env __attribute__((unused)), __rep_fileinfo_arg
  * abbreviated internal init, when any existing NIMDBs should be intact, so
  * walk_dir should produce reliable results.
  */
-static int __rep_remove_nimdbs(ENV *env)
+static int __rep_remove_nimdbs(struct __env *env)
 {
     FILE_LIST_CTX context;
     int ret;
@@ -1131,7 +1131,7 @@ out:
  *
  * !!! Must be called with the REP_SYSTEM_LOCK held.
  */
-static int __rep_remove_all(ENV *env, uint32_t msg_version, struct db_dbt *rec)
+static int __rep_remove_all(struct __env *env, uint32_t msg_version, struct db_dbt *rec)
 {
     FILE_LIST_CTX context;
     __rep_update_args u_args;
@@ -1297,7 +1297,7 @@ out:
  * __rep_remove_logs -
  *	Remove our logs to prepare for internal init.
  */
-static int __rep_remove_logs(ENV *env)
+static int __rep_remove_logs(struct __env *env)
 {
     struct db_lsn lsn;
     uint32_t fnum, lastfile;
@@ -1344,7 +1344,7 @@ static int __rep_remove_logs(ENV *env)
  * Removes a file during internal init.  Assumes underlying subsystems are
  * active; therefore, this can't be used for internal init crash recovery.
  */
-static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp,
+static int __rep_remove_file(struct __env *env, __rep_fileinfo_args *rfp,
     void *unused __attribute__((unused)))
 {
     struct db *dbp;
@@ -1431,7 +1431,7 @@ out:
 /*
  *	Process a bulk page message.
  */
-int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, struct db_dbt *rec)
+int __rep_bulk_page(struct __env *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, struct db_dbt *rec)
 {
     __rep_control_args tmprp;
     __rep_bulk_args b_args;
@@ -1483,7 +1483,7 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
  *	Process a page message.  This processes any page related
  * message: REP_PAGE, REP_PAGE_FAIL and REP_PAGE_MORE.
  */
-int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, struct db_dbt *rec)
+int __rep_page(struct __env *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, struct db_dbt *rec)
 {
 
     struct db_dbt key, data;
@@ -1657,7 +1657,7 @@ err:
  * __rep_write_page -
  *	Write this page into a database.
  */
-static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fileinfo_args *msgfp)
+static int __rep_write_page(struct __env *env, DB_THREAD_INFO *ip, REP *rep, __rep_fileinfo_args *msgfp)
 {
     struct db db;
     struct db_dbt pgcookie;
@@ -1791,7 +1791,7 @@ err:
  *	After we've put the page into the database, we need to check if
  *	we have a page gap and whether we need to request pages.
  */
-static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32_t type)
+static int __rep_page_gap(struct __env *env, REP *rep, __rep_fileinfo_args *msgfp, uint32_t type)
 {
     struct db_dbt data, key;
     DB_THREAD_INFO *ip;
@@ -1980,7 +1980,7 @@ err:
  * !!!
  * Caller must hold client database mutex (mtx_clientdb) and REP_SYSTEM_LOCK.
  */
-int __rep_init_cleanup(ENV *env, REP *rep, int force)
+int __rep_init_cleanup(struct __env *env, REP *rep, int force)
 {
     struct db *queue_dbp;
     int ret, t_ret;
@@ -2049,7 +2049,7 @@ int __rep_init_cleanup(ENV *env, REP *rep, int force)
  * abbreviated internal init, when the init gets interrupted.  At this point,
  * we know that any databases we have processed are listed in originfo.
  */
-static int __rep_cleanup_nimdbs(ENV *env, __rep_fileinfo_args *rfp,
+static int __rep_cleanup_nimdbs(struct __env *env, __rep_fileinfo_args *rfp,
     void *unused __attribute__((unused)))
 {
     char *namep;
@@ -2087,7 +2087,7 @@ out:
 /*
  * Clean up files involved in an interrupted internal init.
  */
-static int __rep_clean_interrupted(ENV *env)
+static int __rep_clean_interrupted(struct __env *env)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -2152,7 +2152,7 @@ static int __rep_clean_interrupted(ENV *env)
  *	or if this is the last file, request the log records and
  *	move to the REP_RECOVER_LOG state.
  */
-static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
+static int __rep_filedone(struct __env *env, DB_THREAD_INFO *ip, int eid, REP *rep,
     __rep_fileinfo_args *msgfp, uint32_t type)
 {
     __rep_fileinfo_args *rfp;
@@ -2209,7 +2209,7 @@ err:
  * Must be called with both clientdb_mutex and REP_SYSTEM, though we may drop
  * REP_SYSTEM_LOCK momentarily in order to send a LOG_REQ (but not a PAGE_REQ).
  */
-static int __rep_nextfile(ENV *env, int eid, REP *rep)
+static int __rep_nextfile(struct __env *env, int eid, REP *rep)
 {
     struct db_dbt dbt;
     __rep_logreq_args lr_args;
@@ -2413,7 +2413,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
  * REP_SYSTEM_LOCK should be held on entry, and will be held on exit, but we
  * drop it momentarily during the call.
  */
-static int __rep_rollback(ENV *env, struct db_lsn *lsnp)
+static int __rep_rollback(struct __env *env, struct db_lsn *lsnp)
 {
     DB_THREAD_INFO *ip;
     struct db_lsn trunclsn;
@@ -2475,7 +2475,7 @@ errlock:
  *	Create and open the mpool file for a database.
  *	Used by both master and client to bring files into mpool.
  */
-static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rfp, uint32_t flags)
+static int __rep_mpf_open(struct __env *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rfp, uint32_t flags)
 {
     struct db db;
     int ret;
@@ -2524,7 +2524,7 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
  * __rep_pggap_req -
  *	Request a page gap.  Assumes the caller holds the rep_mutex.
  */
-int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gapflags)
+int __rep_pggap_req(struct __env *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gapflags)
 {
     struct db_dbt max_pg_dbt;
     __rep_fileinfo_args *curinfo, *tmpfp, t;
@@ -2666,7 +2666,7 @@ err:
  * __rep_finfo_alloc -
  *	Allocate and initialize a fileinfo structure.
  */
-int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args **rfpp)
+int __rep_finfo_alloc(struct __env *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args **rfpp)
 {
     __rep_fileinfo_args *rfp;
     int ret;
@@ -2707,7 +2707,7 @@ int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args
  *	We know our first LSN and need to reset the log subsystem
  *	to get our logs set up for the proper file.
  */
-static int __rep_log_setup(ENV *env, REP *rep, uint32_t file, uint32_t version, struct db_lsn *lsnp)
+static int __rep_log_setup(struct __env *env, REP *rep, uint32_t file, uint32_t version, struct db_lsn *lsnp)
 {
     struct db_lsn lsn;
     int ret;
@@ -2759,7 +2759,7 @@ static int __rep_log_setup(ENV *env, REP *rep, uint32_t file, uint32_t version, 
  * by most of the QAM macros.  We'll open it on the first pass through
  * here and we'll close it whenever we decide we're done.
  */
-static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fileinfo_args *rfp)
+static int __rep_queue_filedone(struct __env *env, DB_THREAD_INFO *ip, REP *rep, __rep_fileinfo_args *rfp)
 {
 #ifndef HAVE_QUEUE
     return (__db_no_queue_am(env));
@@ -2867,7 +2867,7 @@ out:
 #endif
 }
 
-int __rep_remove_init_file(ENV *env)
+int __rep_remove_init_file(struct __env *env)
 {
     int ret;
     char *name;
@@ -2906,7 +2906,7 @@ int __rep_remove_init_file(ENV *env)
  * subsystems' code having been initialized, and it summarily deletes files "out
  * from under" them, which might disturb the subsystems if they were up.
  */
-int __rep_reset_init(ENV *env)
+int __rep_reset_init(struct __env *env)
 {
     DB_FH *fhp;
     struct db_dbt dbt;
@@ -3035,7 +3035,7 @@ out:
  * the file list itself, in the same format as in an UPDATE message (though
  * many parts of it in this case are meaningless).
  */
-static int __rep_get_file_list(ENV *env, DB_FH *fhp, uint32_t fvers, uint32_t *dbtvers, struct db_dbt *dbt)
+static int __rep_get_file_list(struct __env *env, DB_FH *fhp, uint32_t fvers, uint32_t *dbtvers, struct db_dbt *dbt)
 {
 #ifdef HAVE_REPLICATION_THREADS
     struct db_dbt mgrdbt;
@@ -3131,7 +3131,7 @@ err:
  * how similar this is to __rep_walk_dir.
  */
 static int __rep_remove_by_prefix(
-    ENV *env,
+    struct __env *env,
     const char *dir,
     const char *prefix,
     size_t pref_len,
@@ -3164,7 +3164,7 @@ out:
  * regardless of whether underlying subsystems are initialized.  However, it may
  * assume that databases are not open.  That means there is no REP!
  */
-static int __rep_unlink_by_list(ENV *env, uint32_t version, uint8_t *files, uint32_t size,
+static int __rep_unlink_by_list(struct __env *env, uint32_t version, uint8_t *files, uint32_t size,
     uint32_t count)
 {
     char **ddir, *dir;
@@ -3195,7 +3195,7 @@ out:
     return ret;
 }
 
-static int __rep_unlink_file(ENV *env, __rep_fileinfo_args *rfp,
+static int __rep_unlink_file(struct __env *env, __rep_fileinfo_args *rfp,
     void *unused __attribute__((unused)))
 {
     char *namep;
@@ -3209,7 +3209,7 @@ static int __rep_unlink_file(ENV *env, __rep_fileinfo_args *rfp,
     return ret;
 }
 
-static int __rep_remove_by_list(ENV *env, __rep_fileinfo_args *rfp,
+static int __rep_remove_by_list(struct __env *env, __rep_fileinfo_args *rfp,
     void *unused __attribute__((unused)))
 {
     int ret;
@@ -3227,7 +3227,7 @@ static int __rep_remove_by_list(ENV *env, __rep_fileinfo_args *rfp,
     return ret;
 }
 
-static int __rep_walk_filelist(ENV *env, uint32_t version, uint8_t *files, uint32_t size,
+static int __rep_walk_filelist(struct __env *env, uint32_t version, uint8_t *files, uint32_t size,
     uint32_t count, FILE_WALK_FN *fn, void *arg)
 {
     __rep_fileinfo_args *rfp, rf;

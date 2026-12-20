@@ -17,7 +17,7 @@
 /*
  *	Check for transactions started by dead threads of control.
  */
-int __txn_failchk(ENV *env)
+int __txn_failchk(struct __env *env)
 {
     DB_ENV *dbenv;
     DB_TXN *ktxn, *txn;

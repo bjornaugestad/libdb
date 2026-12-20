@@ -111,7 +111,7 @@ retry:
 static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *log_dir,
     int *remove_maxp, uint32_t flags)
 {
-    ENV *env;
+    struct __env *env;
     int cnt, fcnt, ret, v;
     const char *dir;
     char **names, buf[DB_MAXPATHLEN], path[DB_MAXPATHLEN];
@@ -181,7 +181,7 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
 {
     DB_BACKUP *backup;
     DB_FH *rfhp, *wfhp;
-    ENV *env;
+    struct __env *env;
     uint32_t gigs, off;
     size_t nr, nw;
     int ret, t_ret;
@@ -302,7 +302,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
     const char *backup_dir, uint32_t flags)
 {
     struct db_msgbuf mb;
-    ENV *env;
+    struct __env *env;
     FILE *savefile;
     int fcnt, ret;
     size_t cnt;
@@ -435,7 +435,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
 static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_minp,
     uint32_t flags)
 {
-    ENV *env;
+    struct __env *env;
     uint32_t aflag;
     size_t cnt;
     int ret, update, v;
@@ -603,7 +603,7 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
     int copy_min, ret;
     char **dir;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     copy_min = 0;
 
     /*
@@ -687,7 +687,7 @@ int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
     DB_THREAD_INFO *ip;
     int remove_max, ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     remove_max = 0;
 
 #undef OKFLAGS

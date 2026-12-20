@@ -12,7 +12,7 @@
 #include "dbinc/qam.h"
 #include "dbinc/fop.h"
 
-int __crdel_init_verify(ENV *env, DB_DISTAB *dtabp)
+int __crdel_init_verify(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -30,7 +30,7 @@ int __crdel_init_verify(ENV *env, DB_DISTAB *dtabp)
     return 0;
 }
 
-int __db_init_verify(ENV *env, DB_DISTAB *dtabp)
+int __db_init_verify(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -68,7 +68,7 @@ int __db_init_verify(ENV *env, DB_DISTAB *dtabp)
     return 0;
 }
 
-int __dbreg_init_verify(ENV *env, DB_DISTAB *dtabp)
+int __dbreg_init_verify(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -78,7 +78,7 @@ int __dbreg_init_verify(ENV *env, DB_DISTAB *dtabp)
     return 0;
 }
 
-int __bam_init_verify(ENV *env, DB_DISTAB *dtabp)
+int __bam_init_verify(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -105,7 +105,7 @@ int __bam_init_verify(ENV *env, DB_DISTAB *dtabp)
     return 0;
 }
 
-int __fop_init_verify(ENV *env, DB_DISTAB *dtabp)
+int __fop_init_verify(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -126,7 +126,7 @@ int __fop_init_verify(ENV *env, DB_DISTAB *dtabp)
 }
 
 #ifdef HAVE_HASH
-int __ham_init_verify(ENV *env, DB_DISTAB *dtabp)
+int __ham_init_verify(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -159,7 +159,7 @@ int __ham_init_verify(ENV *env, DB_DISTAB *dtabp)
 
 #endif /* HAVE_HASH */
 #ifdef HAVE_HEAP
-int __heap_init_verify(ENV *env, DB_DISTAB *dtabp)
+int __heap_init_verify(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -177,7 +177,7 @@ int __heap_init_verify(ENV *env, DB_DISTAB *dtabp)
 }
 #endif /* HAVE_HEAP */
 #ifdef HAVE_QUEUE
-int __qam_init_verify(ENV *env, DB_DISTAB *dtabp)
+int __qam_init_verify(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -195,7 +195,7 @@ int __qam_init_verify(ENV *env, DB_DISTAB *dtabp)
 }
 
 #endif /* HAVE_QUEUE */
-int __txn_init_verify(ENV *env, DB_DISTAB *dtabp)
+int __txn_init_verify(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 

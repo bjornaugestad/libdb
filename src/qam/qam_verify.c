@@ -32,7 +32,7 @@ int __qam_vrfy_meta(struct db *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgn
     int count, i, isbad, nextents, ret, t_ret;
 
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     QUEUE *qp = (QUEUE *)dbp->q_internal;
     extents = NULL;
     first = last = 0;
@@ -397,7 +397,7 @@ int __qam_vrfy_walkqueue(struct db *dbp, VRFY_DBINFO *vdp, void *handle,
     int isbad, nextents, ret, t_ret;
 
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     QUEUE *qp = dbp->q_internal;
     VRFY_PAGEINFO *pip = NULL;
     pg_ext = qp->page_ext;

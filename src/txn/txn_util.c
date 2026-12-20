@@ -126,7 +126,7 @@ static void txn_femfs_remove(struct __femfs *head, struct db *elem)
  * Creates a close event that can be added to the [so-called] commit list, so
  * that we can redo a failed struct db handle close once we've aborted the transaction.
  */
-int __txn_closeevent(ENV *env, DB_TXN *txn, struct db *dbp)
+int __txn_closeevent(struct __env *env, DB_TXN *txn, struct db *dbp)
 {
     int ret;
 
@@ -150,7 +150,7 @@ int __txn_closeevent(ENV *env, DB_TXN *txn, struct db *dbp)
 /*
  * Creates a remove event that can be added to the commit list.
  */
-int __txn_remevent(ENV *env, DB_TXN *txn, const char *name, uint8_t *fileid, int inmem)
+int __txn_remevent(struct __env *env, DB_TXN *txn, const char *name, uint8_t *fileid, int inmem)
 {
     int ret;
 
@@ -195,7 +195,7 @@ err:
  *	Remove a remove event because the remove has been superceeded,
  * by a create of the same name, for example.
  */
-void __txn_remrem(ENV *env __attribute__((unused)), DB_TXN *txn, const char *name)
+void __txn_remrem(struct __env *env __attribute__((unused)), DB_TXN *txn, const char *name)
 {
     TXN_EVENT *e, *next_e;
 
@@ -217,7 +217,7 @@ void __txn_remrem(ENV *env __attribute__((unused)), DB_TXN *txn, const char *nam
  * Add a lockevent to the commit-queue.  The lock event indicates a locker
  * trade.
  */
-int __txn_lockevent(ENV *env, DB_TXN *txn, struct db *dbp, struct db_lock *lock, DB_LOCKER *locker)
+int __txn_lockevent(struct __env *env, DB_TXN *txn, struct db *dbp, struct db_lock *lock, DB_LOCKER *locker)
 {
     int ret;
 
@@ -251,7 +251,7 @@ int __txn_lockevent(ENV *env, DB_TXN *txn, struct db *dbp, struct db_lock *lock,
  *	Remove a lock event because the locker is going away.  We can remove
  * by lock (using offset) or by locker_id (or by both).
  */
-void __txn_remlock(ENV *env __attribute__((unused)), DB_TXN *txn, struct db_lock *lock, DB_LOCKER *locker)
+void __txn_remlock(struct __env *env __attribute__((unused)), DB_TXN *txn, struct db_lock *lock, DB_LOCKER *locker)
 {
     TXN_EVENT *e, *next_e;
 
@@ -300,7 +300,7 @@ void __txn_remlock(ENV *env __attribute__((unused)), DB_TXN *txn, struct db_lock
             ret = t_ret;                                                                           \
     } while (0)
 
-int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
+int __txn_doevents(struct __env *env, DB_TXN *txn, int opcode, int preprocess)
 {
     struct db_lockreq req;
     TXN_EVENT *e, *enext;
@@ -442,7 +442,7 @@ dofree:
  *	fname->txn_ref increment -- so a stale false is merely the status quo,
  *	never a missed increment.
  */
-int __txn_fname_recorded(ENV *env, DB_TXN *txn, FNAME *fname)
+int __txn_fname_recorded(struct __env *env, DB_TXN *txn, FNAME *fname)
 {
     TXN_DETAIL *td;
     roff_t fname_off, *np, *ldbs;
@@ -460,7 +460,7 @@ int __txn_fname_recorded(ENV *env, DB_TXN *txn, FNAME *fname)
     return 0;
 }
 
-int __txn_record_fname(ENV *env, DB_TXN *txn, FNAME *fname)
+int __txn_record_fname(struct __env *env, DB_TXN *txn, FNAME *fname)
 {
     TXN_DETAIL *td;
     roff_t *np, *ldbs;
@@ -508,7 +508,7 @@ int __txn_record_fname(ENV *env, DB_TXN *txn, FNAME *fname)
  *	Either pass the fname to our parent txn or decrement the refcount
  * and close the fileid if it goes to zero.
  */
-int __txn_dref_fname(ENV *env, DB_TXN *txn)
+int __txn_dref_fname(struct __env *env, DB_TXN *txn)
 {
     FNAME *fname;
     uint32_t i;
@@ -653,7 +653,7 @@ int __txn_flush_fe_files(DB_TXN *txn)
     struct db *db;
     int ret;
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
 
     DB_ASSERT(env, txn->mgrp != NULL);
     DB_ASSERT(env, env != NULL);
@@ -685,7 +685,7 @@ int __txn_pg_above_fe_watermark(DB_TXN *txn, MPOOLFILE *mpf, db_pgno_t pgno)
     if (txn == NULL || (!f_isset(txn->flags, TXN_BULK)) || mpf->fe_watermark == PGNO_INVALID)
         return 0;
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
 
     int skip = 0;
     TXN_SYSTEM_LOCK(env);

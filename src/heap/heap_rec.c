@@ -16,7 +16,7 @@
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
-static inline int rec_read_heap_addrem(ENV *env, struct rec_state *s,
+static inline int rec_read_heap_addrem(struct __env *env, struct rec_state *s,
     void *td, void *data, __heap_addrem_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -25,7 +25,7 @@ static inline int rec_read_heap_addrem(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_heap_pg_alloc(ENV *env, struct rec_state *s,
+static inline int rec_read_heap_pg_alloc(struct __env *env, struct rec_state *s,
     void *td, void *data, __heap_pg_alloc_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -34,7 +34,7 @@ static inline int rec_read_heap_pg_alloc(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_heap_trunc_meta(ENV *env, struct rec_state *s,
+static inline int rec_read_heap_trunc_meta(struct __env *env, struct rec_state *s,
     void *td, void *data, __heap_trunc_meta_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -43,7 +43,7 @@ static inline int rec_read_heap_trunc_meta(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_heap_trunc_page(ENV *env, struct rec_state *s,
+static inline int rec_read_heap_trunc_page(struct __env *env, struct rec_state *s,
     void *td, void *data, __heap_trunc_page_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -56,7 +56,7 @@ static inline int rec_read_heap_trunc_page(ENV *env, struct rec_state *s,
 /*
  *	Recovery function for addrem.
  */
-int __heap_addrem_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __heap_addrem_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __heap_addrem_args *argp;
     struct rec_state rec;
@@ -136,7 +136,7 @@ out:
 /*
  *	Recovery function for pg_alloc.
  */
-int __heap_pg_alloc_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __heap_pg_alloc_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __heap_pg_alloc_args *argp;
     struct rec_state rec;
@@ -300,7 +300,7 @@ out:
 /*
  *	Recovery function for trunc_meta.
  */
-int __heap_trunc_meta_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __heap_trunc_meta_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __heap_trunc_meta_args *argp;
     struct rec_state rec;
@@ -361,7 +361,7 @@ out:
 /*
  *	Recovery function for trunc_page.
  */
-int __heap_trunc_page_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __heap_trunc_page_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __heap_trunc_page_args *argp;
     struct rec_state rec;

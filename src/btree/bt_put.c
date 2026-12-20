@@ -458,7 +458,7 @@ int __bam_iitem(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t op, 
     int replace, ret, revive, was_deleted;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     BTREE *t = dbp->bt_internal;

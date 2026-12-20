@@ -27,14 +27,14 @@ static int __memp_set_priority(DB_MPOOLFILE *, DB_CACHE_PRIORITY);
 static int __memp_get_last_pgno_pp(DB_MPOOLFILE *, db_pgno_t *);
 
 /*
- *	ENV->memp_fcreate pre/post processing.
+ *	struct __env->memp_fcreate pre/post processing.
  */
 int __memp_fcreate_pp(DB_ENV *dbenv, DB_MPOOLFILE **retp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->memp_fcreate", flags, DB_VERIFY)) != 0)
@@ -58,9 +58,9 @@ int __memp_fcreate_pp(DB_ENV *dbenv, DB_MPOOLFILE **retp, uint32_t flags)
 }
 
 /*
- *	ENV->memp_fcreate.
+ *	struct __env->memp_fcreate.
  */
-int __memp_fcreate(ENV *env, DB_MPOOLFILE **retp)
+int __memp_fcreate(struct __env *env, DB_MPOOLFILE **retp)
 {
     DB_MPOOLFILE *dbmfp;
     int ret;
@@ -181,7 +181,7 @@ int __memp_set_flags(DB_MPOOLFILE *dbmfp, uint32_t flags, int onoff)
 {
     int ret;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     MPOOLFILE *mfp = dbmfp->mfp;
 
     switch (flags) {
@@ -258,7 +258,7 @@ int __memp_set_lsn_offset(DB_MPOOLFILE *dbmfp, int32_t lsn_offset)
 static int __memp_get_maxsize(DB_MPOOLFILE *dbmfp, uint32_t *gbytesp, uint32_t *bytesp)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
+    struct __env *env;
     MPOOLFILE *mfp;
 
     if ((mfp = dbmfp->mfp) == NULL) {
@@ -289,7 +289,7 @@ static int __memp_get_maxsize(DB_MPOOLFILE *dbmfp, uint32_t *gbytesp, uint32_t *
 static int __memp_set_maxsize(DB_MPOOLFILE *dbmfp, uint32_t gbytes, uint32_t bytes)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
+    struct __env *env;
     MPOOLFILE *mfp;
 
     if ((mfp = dbmfp->mfp) == NULL) {
@@ -336,7 +336,7 @@ int __memp_set_pgcookie(DB_MPOOLFILE *dbmfp, struct db_dbt *pgcookie)
     int ret;
 
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_pgcookie");
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
 
     cookie = calloc(1, sizeof(*cookie));
     ret = 0;
@@ -434,7 +434,7 @@ static int __memp_set_priority(DB_MPOOLFILE *dbmfp, DB_CACHE_PRIORITY priority)
 int __memp_get_last_pgno(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
 {
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     MPOOLFILE *mfp = dbmfp->mfp;
 
     if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)

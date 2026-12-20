@@ -22,13 +22,13 @@
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
 
-static int __log_print_dbregister(ENV *, struct db_dbt *, DB_LOG *);
+static int __log_print_dbregister(struct __env *, struct db_dbt *, DB_LOG *);
 
 /*
  * Log record arguments are 32-bit values.  Match the variadic argument
  * type to each supported descriptor format.
  */
-static int log_print_uint32(ENV *env, struct db_msgbuf *msgbuf,
+static int log_print_uint32(struct __env *env, struct db_msgbuf *msgbuf,
     const char *fmt, uint32_t value)
 {
     if (strcmp(fmt, "%lu") == 0)
@@ -50,7 +50,7 @@ static int log_print_uint32(ENV *env, struct db_msgbuf *msgbuf,
     return 0;
 }
 
-int __log_print_record(ENV *env, struct db_dbt *recbuf, struct db_lsn *lsnp, char *name, DB_LOG_RECSPEC *spec,
+int __log_print_record(struct __env *env, struct db_dbt *recbuf, struct db_lsn *lsnp, char *name, DB_LOG_RECSPEC *spec,
     void *info)
 {
     struct db *dbp;
@@ -332,7 +332,7 @@ invalid_record:
  * since this would confuse actual running transactions if printing is
  * done while the environment is active.
  */
-static int __log_print_dbregister(ENV *env, struct db_dbt *recbuf, DB_LOG *dblp)
+static int __log_print_dbregister(struct __env *env, struct db_dbt *recbuf, DB_LOG *dblp)
 {
     __dbreg_register_args *argp;
     int ret;

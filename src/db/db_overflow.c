@@ -76,7 +76,7 @@ int __db_goff(DBC *dbc, struct db_dbt *dbt, uint32_t tlen, db_pgno_t pgno, void 
 
     struct db *dbp = dbc->dbp;
     DBC_INTERNAL *cp = dbc->internal;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_THREAD_INFO *ip = dbc->thread_info;
     DB_MPOOLFILE *mpf = dbp->mpf;
     DB_TXN *txn = dbc->txn;

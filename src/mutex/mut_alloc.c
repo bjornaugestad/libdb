@@ -18,14 +18,14 @@
 /*
  *	Allocate a mutex from the mutex region.
  */
-int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
+int __mutex_alloc(struct __env *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
 {
     /* The caller may depend on us to initialize. */
     *indxp = MUTEX_INVALID;
 
     /*
      * If this is not an application lock, and we've turned off locking,
-     * or the ENV handle isn't thread-safe, and this is a thread lock
+     * or the struct __env handle isn't thread-safe, and this is a thread lock
      * or the environment isn't multi-process by definition, there's no
      * need to mutex at all.
      */
@@ -53,7 +53,7 @@ int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
 /*
  *	Internal routine to allocate a mutex.
  */
-int __mutex_alloc_int(ENV *env, int locksys, int alloc_id, uint32_t flags, db_mutex_t *indxp)
+int __mutex_alloc_int(struct __env *env, int locksys, int alloc_id, uint32_t flags, db_mutex_t *indxp)
 {
     DB_MUTEX *mutexp;
     db_mutex_t i;
@@ -166,7 +166,7 @@ nomem:
 /*
  *	Free a mutex.
  */
-int __mutex_free(ENV *env, db_mutex_t *indxp)
+int __mutex_free(struct __env *env, db_mutex_t *indxp)
 {
     /*
      * There is no explicit ordering in how the regions are cleaned up
@@ -223,7 +223,7 @@ int __mutex_free(ENV *env, db_mutex_t *indxp)
 /*
  *	Internal routine to free a mutex.
  */
-int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
+int __mutex_free_int(struct __env *env, int locksys, db_mutex_t *indxp)
 {
 
     db_mutex_t mutex = *indxp;
@@ -256,7 +256,7 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
 /*
  *	Reinitialize a mutex, if we are not sure of its state.
  */
-int __mutex_refresh(ENV *env, db_mutex_t mutex)
+int __mutex_refresh(struct __env *env, db_mutex_t mutex)
 {
     int ret;
 

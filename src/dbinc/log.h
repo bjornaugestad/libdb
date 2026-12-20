@@ -145,7 +145,7 @@ struct __db_log {
     uint8_t *bufp; /* Region buffer. */
 
     /* These fields are not thread protected. */
-    ENV *env;        /* Environment */
+    struct __env *env;        /* Environment */
     REGINFO reginfo; /* Region information. */
 
 #define DBLOG_AUTOREMOVE 0x01 /* Autoremove log files. */

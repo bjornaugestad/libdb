@@ -9,7 +9,7 @@
 #include "db_int.h"
 #include "dbinc/db_swap.h"
 
-void __repmgr_handshake_marshal(ENV *env, __repmgr_handshake_args *argp, uint8_t *bp)
+void __repmgr_handshake_marshal(struct __env *env, __repmgr_handshake_args *argp, uint8_t *bp)
 {
     DB_HTONS_COPYOUT(env, bp, argp->port);
     DB_HTONS_COPYOUT(env, bp, argp->alignment);
@@ -17,7 +17,7 @@ void __repmgr_handshake_marshal(ENV *env, __repmgr_handshake_args *argp, uint8_t
     DB_HTONL_COPYOUT(env, bp, argp->flags);
 }
 
-int __repmgr_handshake_unmarshal(ENV *env, __repmgr_handshake_args *argp, uint8_t *bp, size_t max,
+int __repmgr_handshake_unmarshal(struct __env *env, __repmgr_handshake_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
     if (max < __REPMGR_HANDSHAKE_SIZE)
@@ -36,14 +36,14 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_v3handshake_marshal(ENV *env, __repmgr_v3handshake_args *argp, uint8_t *bp)
+void __repmgr_v3handshake_marshal(struct __env *env, __repmgr_v3handshake_args *argp, uint8_t *bp)
 {
     DB_HTONS_COPYOUT(env, bp, argp->port);
     DB_HTONL_COPYOUT(env, bp, argp->priority);
     DB_HTONL_COPYOUT(env, bp, argp->flags);
 }
 
-int __repmgr_v3handshake_unmarshal(ENV *env, __repmgr_v3handshake_args *argp, uint8_t *bp,
+int __repmgr_v3handshake_unmarshal(struct __env *env, __repmgr_v3handshake_args *argp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
     if (max < __REPMGR_V3HANDSHAKE_SIZE)
@@ -61,13 +61,13 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_v2handshake_marshal(ENV *env, __repmgr_v2handshake_args *argp, uint8_t *bp)
+void __repmgr_v2handshake_marshal(struct __env *env, __repmgr_v2handshake_args *argp, uint8_t *bp)
 {
     DB_HTONS_COPYOUT(env, bp, argp->port);
     DB_HTONL_COPYOUT(env, bp, argp->priority);
 }
 
-int __repmgr_v2handshake_unmarshal(ENV *env, __repmgr_v2handshake_args *argp, uint8_t *bp,
+int __repmgr_v2handshake_unmarshal(struct __env *env, __repmgr_v2handshake_args *argp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
     if (max < __REPMGR_V2HANDSHAKE_SIZE)
@@ -84,13 +84,13 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_parm_refresh_marshal(ENV *env, __repmgr_parm_refresh_args *argp, uint8_t *bp)
+void __repmgr_parm_refresh_marshal(struct __env *env, __repmgr_parm_refresh_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->ack_policy);
     DB_HTONL_COPYOUT(env, bp, argp->flags);
 }
 
-int __repmgr_parm_refresh_unmarshal(ENV *env, __repmgr_parm_refresh_args *argp, uint8_t *bp,
+int __repmgr_parm_refresh_unmarshal(struct __env *env, __repmgr_parm_refresh_args *argp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
     if (max < __REPMGR_PARM_REFRESH_SIZE)
@@ -108,14 +108,14 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_permlsn_marshal(ENV *env, __repmgr_permlsn_args *argp, uint8_t *bp)
+void __repmgr_permlsn_marshal(struct __env *env, __repmgr_permlsn_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->generation);
     DB_HTONL_COPYOUT(env, bp, argp->lsn.file);
     DB_HTONL_COPYOUT(env, bp, argp->lsn.offset);
 }
 
-int __repmgr_permlsn_unmarshal(ENV *env, __repmgr_permlsn_args *argp, uint8_t *bp, size_t max,
+int __repmgr_permlsn_unmarshal(struct __env *env, __repmgr_permlsn_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
     if (max < __REPMGR_PERMLSN_SIZE)
@@ -133,13 +133,13 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_version_proposal_marshal(ENV *env, __repmgr_version_proposal_args *argp, uint8_t *bp)
+void __repmgr_version_proposal_marshal(struct __env *env, __repmgr_version_proposal_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->min);
     DB_HTONL_COPYOUT(env, bp, argp->max);
 }
 
-int __repmgr_version_proposal_unmarshal(ENV *env, __repmgr_version_proposal_args *argp, uint8_t *bp,
+int __repmgr_version_proposal_unmarshal(struct __env *env, __repmgr_version_proposal_args *argp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
     if (max < __REPMGR_VERSION_PROPOSAL_SIZE)
@@ -157,13 +157,13 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_version_confirmation_marshal(ENV *env, __repmgr_version_confirmation_args *argp,
+void __repmgr_version_confirmation_marshal(struct __env *env, __repmgr_version_confirmation_args *argp,
     uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->version);
 }
 
-int __repmgr_version_confirmation_unmarshal(ENV *env, __repmgr_version_confirmation_args *argp,
+int __repmgr_version_confirmation_unmarshal(struct __env *env, __repmgr_version_confirmation_args *argp,
     uint8_t *bp, size_t max, uint8_t **nextp)
 {
     if (max < __REPMGR_VERSION_CONFIRMATION_SIZE)
@@ -181,14 +181,14 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_msg_hdr_marshal(ENV *env, __repmgr_msg_hdr_args *argp, uint8_t *bp)
+void __repmgr_msg_hdr_marshal(struct __env *env, __repmgr_msg_hdr_args *argp, uint8_t *bp)
 {
     *bp++ = argp->type;
     DB_HTONL_COPYOUT(env, bp, argp->word1);
     DB_HTONL_COPYOUT(env, bp, argp->word2);
 }
 
-int __repmgr_msg_hdr_unmarshal(ENV *env, __repmgr_msg_hdr_args *argp, uint8_t *bp, size_t max,
+int __repmgr_msg_hdr_unmarshal(struct __env *env, __repmgr_msg_hdr_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
     if (max < __REPMGR_MSG_HDR_SIZE)
@@ -206,14 +206,14 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_msg_metadata_marshal(ENV *env, __repmgr_msg_metadata_args *argp, uint8_t *bp)
+void __repmgr_msg_metadata_marshal(struct __env *env, __repmgr_msg_metadata_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->tag);
     DB_HTONL_COPYOUT(env, bp, argp->limit);
     DB_HTONL_COPYOUT(env, bp, argp->flags);
 }
 
-int __repmgr_msg_metadata_unmarshal(ENV *env, __repmgr_msg_metadata_args *argp, uint8_t *bp,
+int __repmgr_msg_metadata_unmarshal(struct __env *env, __repmgr_msg_metadata_args *argp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
     if (max < __REPMGR_MSG_METADATA_SIZE)
@@ -232,7 +232,7 @@ too_few:
     return EINVAL;
 }
 
-int __repmgr_membership_key_marshal(ENV *env, __repmgr_membership_key_args *argp, uint8_t *bp,
+int __repmgr_membership_key_marshal(struct __env *env, __repmgr_membership_key_args *argp, uint8_t *bp,
     size_t max, size_t *lenp)
 {
 
@@ -251,7 +251,7 @@ int __repmgr_membership_key_marshal(ENV *env, __repmgr_membership_key_args *argp
     return 0;
 }
 
-int __repmgr_membership_key_unmarshal(ENV *env, __repmgr_membership_key_args *argp, uint8_t *bp,
+int __repmgr_membership_key_unmarshal(struct __env *env, __repmgr_membership_key_args *argp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
 
@@ -279,12 +279,12 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_membership_data_marshal(ENV *env, __repmgr_membership_data_args *argp, uint8_t *bp)
+void __repmgr_membership_data_marshal(struct __env *env, __repmgr_membership_data_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->flags);
 }
 
-int __repmgr_membership_data_unmarshal(ENV *env, __repmgr_membership_data_args *argp, uint8_t *bp,
+int __repmgr_membership_data_unmarshal(struct __env *env, __repmgr_membership_data_args *argp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
     if (max < __REPMGR_MEMBERSHIP_DATA_SIZE)
@@ -301,13 +301,13 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_member_metadata_marshal(ENV *env, __repmgr_member_metadata_args *argp, uint8_t *bp)
+void __repmgr_member_metadata_marshal(struct __env *env, __repmgr_member_metadata_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->format);
     DB_HTONL_COPYOUT(env, bp, argp->version);
 }
 
-int __repmgr_member_metadata_unmarshal(ENV *env, __repmgr_member_metadata_args *argp, uint8_t *bp,
+int __repmgr_member_metadata_unmarshal(struct __env *env, __repmgr_member_metadata_args *argp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
     if (max < __REPMGR_MEMBER_METADATA_SIZE)
@@ -325,7 +325,7 @@ too_few:
     return EINVAL;
 }
 
-int __repmgr_gm_fwd_marshal(ENV *env, __repmgr_gm_fwd_args *argp, uint8_t *bp, size_t max,
+int __repmgr_gm_fwd_marshal(struct __env *env, __repmgr_gm_fwd_args *argp, uint8_t *bp, size_t max,
     size_t *lenp)
 {
 
@@ -345,7 +345,7 @@ int __repmgr_gm_fwd_marshal(ENV *env, __repmgr_gm_fwd_args *argp, uint8_t *bp, s
     return 0;
 }
 
-int __repmgr_gm_fwd_unmarshal(ENV *env, __repmgr_gm_fwd_args *argp, uint8_t *bp, size_t max,
+int __repmgr_gm_fwd_unmarshal(struct __env *env, __repmgr_gm_fwd_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
 
@@ -373,13 +373,13 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_membr_vers_marshal(ENV *env, __repmgr_membr_vers_args *argp, uint8_t *bp)
+void __repmgr_membr_vers_marshal(struct __env *env, __repmgr_membr_vers_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->version);
     DB_HTONL_COPYOUT(env, bp, argp->gen);
 }
 
-int __repmgr_membr_vers_unmarshal(ENV *env, __repmgr_membr_vers_args *argp, uint8_t *bp, size_t max,
+int __repmgr_membr_vers_unmarshal(struct __env *env, __repmgr_membr_vers_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
     if (max < __REPMGR_MEMBR_VERS_SIZE)
@@ -396,7 +396,7 @@ too_few:
     return EINVAL;
 }
 
-int __repmgr_site_info_marshal(ENV *env, __repmgr_site_info_args *argp, uint8_t *bp, size_t max,
+int __repmgr_site_info_marshal(struct __env *env, __repmgr_site_info_args *argp, uint8_t *bp, size_t max,
     size_t *lenp)
 {
 
@@ -416,7 +416,7 @@ int __repmgr_site_info_marshal(ENV *env, __repmgr_site_info_args *argp, uint8_t 
     return 0;
 }
 
-int __repmgr_site_info_unmarshal(ENV *env, __repmgr_site_info_args *argp, uint8_t *bp, size_t max,
+int __repmgr_site_info_unmarshal(struct __env *env, __repmgr_site_info_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
 
@@ -444,13 +444,13 @@ too_few:
     return EINVAL;
 }
 
-void __repmgr_connect_reject_marshal(ENV *env, __repmgr_connect_reject_args *argp, uint8_t *bp)
+void __repmgr_connect_reject_marshal(struct __env *env, __repmgr_connect_reject_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->version);
     DB_HTONL_COPYOUT(env, bp, argp->gen);
 }
 
-int __repmgr_connect_reject_unmarshal(ENV *env, __repmgr_connect_reject_args *argp, uint8_t *bp,
+int __repmgr_connect_reject_unmarshal(struct __env *env, __repmgr_connect_reject_args *argp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
     if (max < __REPMGR_CONNECT_REJECT_SIZE)

@@ -50,7 +50,7 @@ static void inputq_remove(struct __repmgr_q_header *head, REPMGR_MESSAGE *msg)
 /*
  * Deallocates memory used by all messages on the queue.
  */
-int __repmgr_queue_destroy(ENV *env)
+int __repmgr_queue_destroy(struct __env *env)
 {
     REPMGR_MESSAGE *m;
     REPMGR_CONNECTION *conn;
@@ -80,7 +80,7 @@ int __repmgr_queue_destroy(ENV *env)
  * be "long-running", so that we avoid starving out the important rep message
  * processing.
  */
-static REPMGR_MESSAGE *available_work(ENV *env)
+static REPMGR_MESSAGE *available_work(struct __env *env)
 {
     REPMGR_MESSAGE *m;
 
@@ -110,7 +110,7 @@ static REPMGR_MESSAGE *available_work(ENV *env)
  *
  * Caller must hold mutex.
  */
-int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
+int __repmgr_queue_get(struct __env *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
 {
     REPMGR_MESSAGE *m;
 
@@ -139,7 +139,7 @@ err:
  * !!!
  * Caller must hold repmgr->mutex.
  */
-int __repmgr_queue_put(ENV *env, REPMGR_MESSAGE *msg)
+int __repmgr_queue_put(struct __env *env, REPMGR_MESSAGE *msg)
 {
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -154,7 +154,7 @@ int __repmgr_queue_put(ENV *env, REPMGR_MESSAGE *msg)
  * !!!
  * Caller must hold repmgr->mutex.
  */
-int __repmgr_queue_size(ENV *env)
+int __repmgr_queue_size(struct __env *env)
 {
     return env->env_rep_handle->input_queue.size;
 }

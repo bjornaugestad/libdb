@@ -1,9 +1,800 @@
 === gcc/debug ===
-src/txn/txn.c: In function ‘__txn_begin’:
-src/txn/txn.c:335:57: warning: comparison of integer expressions of different signedness: ‘int’ and ‘uint32_t’ {aka ‘unsigned int’} [-Wsign-compare]
-  335 |                 atomic_read_relaxed(&lkreg->nsireaders) > nobj / SI_CLEANUP_TRIGGER_DIV)
-      |                                                         ^
-src/rep/rep_util.c: In function ‘__rep_msg’:
-src/rep/rep_util.c:2202:30: warning: cast discards ‘const’ qualifier from pointer target type [-Wcast-qual]
- 2202 |     if (__os_write(env, fhp, (void *)msg, strlen(msg), &cnt) != 0)
-      |                              ^
+make BUILD=debug TOOLCHAIN=gcc \
+	 check \
+	
+make[1]: Entering directory '/home/boa/src/bdb-lts'
+Running suite TestCuTest
+.
+
+OK (1 test)
+
+Finished suite TestCuTest
+Running suite TestDbPreplist
+.
+
+OK (1 test)
+
+Finished suite TestDbPreplist
+Running suite TestDbSequence
+..
+
+OK (2 tests)
+
+Finished suite TestDbSequence
+Running suite TestDbSeqRecord
+..
+
+OK (2 tests)
+
+Finished suite TestDbSeqRecord
+Running suite TestDbLsn
+..
+
+OK (2 tests)
+
+Finished suite TestDbLsn
+Running suite TestDbDbt
+......
+
+OK (6 tests)
+
+Finished suite TestDbDbt
+Running suite TestChannel
+this is a test for repmgr channels feature
+use ports: {30101, 30102, 30103}
+1. send async msg with no msg dispatch in place
+2. send request with no msg dispatch in place
+3. send request where recip forgot resp
+4. now with dispatch fn installed, send a simple async msg
+5. send a multi-seg request
+6. send zero-segment request
+6.a) send request with a zero-length segment (now why would anyone want to do that?)
+6.b) get a zero-length response
+6.c) get a zero-length response (alternate version)
+6.d) get a zero-length response (DB_MULTIPLE, zero segments)
+6.e) get a zero-length response (DB_MULTIPLE, a zero-length segment)
+6.f) get a zero-length response (DB_MULTIPLE, a zero-length segment in the middle)
+7. send request with too-small USERMEM buffer
+8. send USERMEM request without necessary DB_MULTIPLE
+9. send USERMEM request with DB_MULTIPLE
+(now we try a couple of operations on a master channel)
+10. send request to original master
+switch master and wait for our client to see the change
+11. send request which should go to new master (only)
+switch master again, to ``self''
+12. send to self, async
+    (check that other two sites didn't receive it)
+13. send-to-self request
+6. send zero-segment request
+6.a) send request with a zero-length segment (now why would anyone want to do that?)
+6.b) get a zero-length response
+6.c) get a zero-length response (alternate version)
+6.d) get a zero-length response (DB_MULTIPLE, zero segments)
+6.e) get a zero-length response (DB_MULTIPLE, a zero-length segment)
+6.f) get a zero-length response (DB_MULTIPLE, a zero-length segment in the middle)
+14. send request to site that has been shut down
+15. try to connect to a down site
+16. try to connect to a non-existent EID
+17. connect master to self from the start
+18. test async replies to (async) messages
+19. test illegal calls from the msg disp function
+.
+
+OK (1 test)
+
+Finished suite TestChannel
+Running suite TestDbHotBackup
+.....
+
+OK (5 tests)
+
+Finished suite TestDbHotBackup
+Running suite TestDbTuner
+Test db_tuner on various different kinds of btree, so it takes some time.
+
+
+TESTING db_tuner on 96 btree databases:
+..............................................................	 	100.00% passed (96/96).
+.
+
+OK (1 test)
+
+Finished suite TestDbTuner
+Running suite TestEncryption
+............
+
+OK (12 tests)
+
+Finished suite TestEncryption
+Running suite TestEnvConfig
+.............
+
+OK (13 tests)
+
+Finished suite TestEnvConfig
+Running suite TestEnvMethod
+..
+
+OK (2 tests)
+
+Finished suite TestEnvMethod
+Running suite TestKeyExistErrorReturn
+.
+
+OK (1 test)
+
+Finished suite TestKeyExistErrorReturn
+Running suite TestMpool
+.......
+
+OK (7 tests)
+
+Finished suite TestMpool
+Running suite TestPartial
+....
+
+OK (4 tests)
+
+Finished suite TestPartial
+Running suite TestQueue
+TESTING: sh_list
+....................................................................	100.00% passed (68/68).
+TESTING: sh_tailq
+....................................................................	100.00% passed (68/68).
+.
+
+OK (1 test)
+
+Finished suite TestQueue
+make[1]: Leaving directory '/home/boa/src/bdb-lts'
+=== gcc/release ===
+make BUILD=release TOOLCHAIN=gcc \
+	 check \
+	
+make[1]: Entering directory '/home/boa/src/bdb-lts'
+Running suite TestCuTest
+.
+
+OK (1 test)
+
+Finished suite TestCuTest
+Running suite TestDbPreplist
+.
+
+OK (1 test)
+
+Finished suite TestDbPreplist
+Running suite TestDbSequence
+..
+
+OK (2 tests)
+
+Finished suite TestDbSequence
+Running suite TestDbSeqRecord
+..
+
+OK (2 tests)
+
+Finished suite TestDbSeqRecord
+Running suite TestDbLsn
+..
+
+OK (2 tests)
+
+Finished suite TestDbLsn
+Running suite TestDbDbt
+......
+
+OK (6 tests)
+
+Finished suite TestDbDbt
+Running suite TestChannel
+this is a test for repmgr channels feature
+use ports: {30101, 30102, 30103}
+1. send async msg with no msg dispatch in place
+2. send request with no msg dispatch in place
+3. send request where recip forgot resp
+4. now with dispatch fn installed, send a simple async msg
+5. send a multi-seg request
+6. send zero-segment request
+6.a) send request with a zero-length segment (now why would anyone want to do that?)
+6.b) get a zero-length response
+6.c) get a zero-length response (alternate version)
+6.d) get a zero-length response (DB_MULTIPLE, zero segments)
+6.e) get a zero-length response (DB_MULTIPLE, a zero-length segment)
+6.f) get a zero-length response (DB_MULTIPLE, a zero-length segment in the middle)
+7. send request with too-small USERMEM buffer
+8. send USERMEM request without necessary DB_MULTIPLE
+9. send USERMEM request with DB_MULTIPLE
+(now we try a couple of operations on a master channel)
+10. send request to original master
+switch master and wait for our client to see the change
+11. send request which should go to new master (only)
+switch master again, to ``self''
+12. send to self, async
+    (check that other two sites didn't receive it)
+13. send-to-self request
+6. send zero-segment request
+6.a) send request with a zero-length segment (now why would anyone want to do that?)
+6.b) get a zero-length response
+6.c) get a zero-length response (alternate version)
+6.d) get a zero-length response (DB_MULTIPLE, zero segments)
+6.e) get a zero-length response (DB_MULTIPLE, a zero-length segment)
+6.f) get a zero-length response (DB_MULTIPLE, a zero-length segment in the middle)
+14. send request to site that has been shut down
+15. try to connect to a down site
+16. try to connect to a non-existent EID
+17. connect master to self from the start
+18. test async replies to (async) messages
+19. test illegal calls from the msg disp function
+.
+
+OK (1 test)
+
+Finished suite TestChannel
+Running suite TestDbHotBackup
+.....
+
+OK (5 tests)
+
+Finished suite TestDbHotBackup
+Running suite TestDbTuner
+Test db_tuner on various different kinds of btree, so it takes some time.
+
+
+TESTING db_tuner on 96 btree databases:
+..............................................................	 	100.00% passed (96/96).
+.
+
+OK (1 test)
+
+Finished suite TestDbTuner
+Running suite TestEncryption
+............
+
+OK (12 tests)
+
+Finished suite TestEncryption
+Running suite TestEnvConfig
+.............
+
+OK (13 tests)
+
+Finished suite TestEnvConfig
+Running suite TestEnvMethod
+..
+
+OK (2 tests)
+
+Finished suite TestEnvMethod
+Running suite TestKeyExistErrorReturn
+.
+
+OK (1 test)
+
+Finished suite TestKeyExistErrorReturn
+Running suite TestMpool
+.......
+
+OK (7 tests)
+
+Finished suite TestMpool
+Running suite TestPartial
+....
+
+OK (4 tests)
+
+Finished suite TestPartial
+Running suite TestQueue
+TESTING: sh_list
+....................................................................	100.00% passed (68/68).
+TESTING: sh_tailq
+....................................................................	100.00% passed (68/68).
+.
+
+OK (1 test)
+
+Finished suite TestQueue
+make[1]: Leaving directory '/home/boa/src/bdb-lts'
+=== gcc/asan ===
+make BUILD=asan TOOLCHAIN=gcc \
+	 check \
+	
+make[1]: Entering directory '/home/boa/src/bdb-lts'
+Running suite TestCuTest
+.
+
+OK (1 test)
+
+Finished suite TestCuTest
+Running suite TestDbPreplist
+.
+
+OK (1 test)
+
+Finished suite TestDbPreplist
+Running suite TestDbSequence
+..
+
+OK (2 tests)
+
+Finished suite TestDbSequence
+Running suite TestDbSeqRecord
+..
+
+OK (2 tests)
+
+Finished suite TestDbSeqRecord
+Running suite TestDbLsn
+..
+
+OK (2 tests)
+
+Finished suite TestDbLsn
+Running suite TestDbDbt
+......
+
+OK (6 tests)
+
+Finished suite TestDbDbt
+Running suite TestChannel
+this is a test for repmgr channels feature
+use ports: {30101, 30102, 30103}
+1. send async msg with no msg dispatch in place
+2. send request with no msg dispatch in place
+3. send request where recip forgot resp
+4. now with dispatch fn installed, send a simple async msg
+5. send a multi-seg request
+6. send zero-segment request
+6.a) send request with a zero-length segment (now why would anyone want to do that?)
+6.b) get a zero-length response
+6.c) get a zero-length response (alternate version)
+6.d) get a zero-length response (DB_MULTIPLE, zero segments)
+6.e) get a zero-length response (DB_MULTIPLE, a zero-length segment)
+6.f) get a zero-length response (DB_MULTIPLE, a zero-length segment in the middle)
+7. send request with too-small USERMEM buffer
+8. send USERMEM request without necessary DB_MULTIPLE
+9. send USERMEM request with DB_MULTIPLE
+(now we try a couple of operations on a master channel)
+10. send request to original master
+switch master and wait for our client to see the change
+11. send request which should go to new master (only)
+switch master again, to ``self''
+12. send to self, async
+    (check that other two sites didn't receive it)
+13. send-to-self request
+6. send zero-segment request
+6.a) send request with a zero-length segment (now why would anyone want to do that?)
+6.b) get a zero-length response
+6.c) get a zero-length response (alternate version)
+6.d) get a zero-length response (DB_MULTIPLE, zero segments)
+6.e) get a zero-length response (DB_MULTIPLE, a zero-length segment)
+6.f) get a zero-length response (DB_MULTIPLE, a zero-length segment in the middle)
+14. send request to site that has been shut down
+15. try to connect to a down site
+16. try to connect to a non-existent EID
+17. connect master to self from the start
+18. test async replies to (async) messages
+19. test illegal calls from the msg disp function
+.
+
+OK (1 test)
+
+Finished suite TestChannel
+Running suite TestDbHotBackup
+.....
+
+OK (5 tests)
+
+Finished suite TestDbHotBackup
+Running suite TestDbTuner
+Test db_tuner on various different kinds of btree, so it takes some time.
+
+
+TESTING db_tuner on 96 btree databases:
+..............................................................	 	100.00% passed (96/96).
+.
+
+OK (1 test)
+
+Finished suite TestDbTuner
+Running suite TestEncryption
+............
+
+OK (12 tests)
+
+Finished suite TestEncryption
+Running suite TestEnvConfig
+.............
+
+OK (13 tests)
+
+Finished suite TestEnvConfig
+Running suite TestEnvMethod
+..
+
+OK (2 tests)
+
+Finished suite TestEnvMethod
+Running suite TestKeyExistErrorReturn
+.
+
+OK (1 test)
+
+Finished suite TestKeyExistErrorReturn
+Running suite TestMpool
+.......
+
+OK (7 tests)
+
+Finished suite TestMpool
+Running suite TestPartial
+....
+
+OK (4 tests)
+
+Finished suite TestPartial
+Running suite TestQueue
+TESTING: sh_list
+....................................................................	100.00% passed (68/68).
+TESTING: sh_tailq
+....................................................................	100.00% passed (68/68).
+.
+
+OK (1 test)
+
+Finished suite TestQueue
+make[1]: Leaving directory '/home/boa/src/bdb-lts'
+=== gcc/ubsan ===
+make BUILD=ubsan TOOLCHAIN=gcc \
+	 check \
+	
+make[1]: Entering directory '/home/boa/src/bdb-lts'
+Running suite TestCuTest
+.
+
+OK (1 test)
+
+Finished suite TestCuTest
+Running suite TestDbPreplist
+.
+
+OK (1 test)
+
+Finished suite TestDbPreplist
+Running suite TestDbSequence
+..
+
+OK (2 tests)
+
+Finished suite TestDbSequence
+Running suite TestDbSeqRecord
+..
+
+OK (2 tests)
+
+Finished suite TestDbSeqRecord
+Running suite TestDbLsn
+..
+
+OK (2 tests)
+
+Finished suite TestDbLsn
+Running suite TestDbDbt
+......
+
+OK (6 tests)
+
+Finished suite TestDbDbt
+Running suite TestChannel
+this is a test for repmgr channels feature
+use ports: {30101, 30102, 30103}
+1. send async msg with no msg dispatch in place
+2. send request with no msg dispatch in place
+3. send request where recip forgot resp
+4. now with dispatch fn installed, send a simple async msg
+5. send a multi-seg request
+6. send zero-segment request
+6.a) send request with a zero-length segment (now why would anyone want to do that?)
+6.b) get a zero-length response
+6.c) get a zero-length response (alternate version)
+6.d) get a zero-length response (DB_MULTIPLE, zero segments)
+6.e) get a zero-length response (DB_MULTIPLE, a zero-length segment)
+6.f) get a zero-length response (DB_MULTIPLE, a zero-length segment in the middle)
+7. send request with too-small USERMEM buffer
+8. send USERMEM request without necessary DB_MULTIPLE
+9. send USERMEM request with DB_MULTIPLE
+(now we try a couple of operations on a master channel)
+10. send request to original master
+switch master and wait for our client to see the change
+11. send request which should go to new master (only)
+switch master again, to ``self''
+12. send to self, async
+    (check that other two sites didn't receive it)
+13. send-to-self request
+6. send zero-segment request
+6.a) send request with a zero-length segment (now why would anyone want to do that?)
+6.b) get a zero-length response
+6.c) get a zero-length response (alternate version)
+6.d) get a zero-length response (DB_MULTIPLE, zero segments)
+6.e) get a zero-length response (DB_MULTIPLE, a zero-length segment)
+6.f) get a zero-length response (DB_MULTIPLE, a zero-length segment in the middle)
+14. send request to site that has been shut down
+15. try to connect to a down site
+16. try to connect to a non-existent EID
+17. connect master to self from the start
+18. test async replies to (async) messages
+19. test illegal calls from the msg disp function
+.
+
+OK (1 test)
+
+Finished suite TestChannel
+Running suite TestDbHotBackup
+.....
+
+OK (5 tests)
+
+Finished suite TestDbHotBackup
+Running suite TestDbTuner
+Test db_tuner on various different kinds of btree, so it takes some time.
+
+
+TESTING db_tuner on 96 btree databases:
+..............................................................	 	100.00% passed (96/96).
+.
+
+OK (1 test)
+
+Finished suite TestDbTuner
+Running suite TestEncryption
+............
+
+OK (12 tests)
+
+Finished suite TestEncryption
+Running suite TestEnvConfig
+.............
+
+OK (13 tests)
+
+Finished suite TestEnvConfig
+Running suite TestEnvMethod
+..
+
+OK (2 tests)
+
+Finished suite TestEnvMethod
+Running suite TestKeyExistErrorReturn
+.
+
+OK (1 test)
+
+Finished suite TestKeyExistErrorReturn
+Running suite TestMpool
+.......
+
+OK (7 tests)
+
+Finished suite TestMpool
+Running suite TestPartial
+....
+
+OK (4 tests)
+
+Finished suite TestPartial
+Running suite TestQueue
+TESTING: sh_list
+....................................................................	100.00% passed (68/68).
+TESTING: sh_tailq
+....................................................................	100.00% passed (68/68).
+.
+
+OK (1 test)
+
+Finished suite TestQueue
+make[1]: Leaving directory '/home/boa/src/bdb-lts'
+=== gcc/lsan ===
+make BUILD=lsan TOOLCHAIN=gcc \
+	 check \
+	
+make[1]: Entering directory '/home/boa/src/bdb-lts'
+Running suite TestCuTest
+.
+
+OK (1 test)
+
+Finished suite TestCuTest
+Running suite TestDbPreplist
+.
+
+OK (1 test)
+
+Finished suite TestDbPreplist
+Running suite TestDbSequence
+..
+
+OK (2 tests)
+
+Finished suite TestDbSequence
+Running suite TestDbSeqRecord
+..
+
+OK (2 tests)
+
+Finished suite TestDbSeqRecord
+Running suite TestDbLsn
+..
+
+OK (2 tests)
+
+Finished suite TestDbLsn
+Running suite TestDbDbt
+......
+
+OK (6 tests)
+
+Finished suite TestDbDbt
+Running suite TestChannel
+this is a test for repmgr channels feature
+use ports: {30101, 30102, 30103}
+1. send async msg with no msg dispatch in place
+2. send request with no msg dispatch in place
+3. send request where recip forgot resp
+4. now with dispatch fn installed, send a simple async msg
+5. send a multi-seg request
+6. send zero-segment request
+6.a) send request with a zero-length segment (now why would anyone want to do that?)
+6.b) get a zero-length response
+6.c) get a zero-length response (alternate version)
+6.d) get a zero-length response (DB_MULTIPLE, zero segments)
+6.e) get a zero-length response (DB_MULTIPLE, a zero-length segment)
+6.f) get a zero-length response (DB_MULTIPLE, a zero-length segment in the middle)
+7. send request with too-small USERMEM buffer
+8. send USERMEM request without necessary DB_MULTIPLE
+9. send USERMEM request with DB_MULTIPLE
+(now we try a couple of operations on a master channel)
+10. send request to original master
+switch master and wait for our client to see the change
+11. send request which should go to new master (only)
+switch master again, to ``self''
+12. send to self, async
+    (check that other two sites didn't receive it)
+13. send-to-self request
+6. send zero-segment request
+6.a) send request with a zero-length segment (now why would anyone want to do that?)
+6.b) get a zero-length response
+6.c) get a zero-length response (alternate version)
+6.d) get a zero-length response (DB_MULTIPLE, zero segments)
+6.e) get a zero-length response (DB_MULTIPLE, a zero-length segment)
+6.f) get a zero-length response (DB_MULTIPLE, a zero-length segment in the middle)
+14. send request to site that has been shut down
+15. try to connect to a down site
+16. try to connect to a non-existent EID
+17. connect master to self from the start
+18. test async replies to (async) messages
+19. test illegal calls from the msg disp function
+.
+
+OK (1 test)
+
+Finished suite TestChannel
+Running suite TestDbHotBackup
+.....
+
+OK (5 tests)
+
+Finished suite TestDbHotBackup
+Running suite TestDbTuner
+Test db_tuner on various different kinds of btree, so it takes some time.
+
+
+TESTING db_tuner on 96 btree databases:
+..............................................................	 	100.00% passed (96/96).
+.
+
+OK (1 test)
+
+Finished suite TestDbTuner
+Running suite TestEncryption
+............
+
+OK (12 tests)
+
+Finished suite TestEncryption
+Running suite TestEnvConfig
+.............
+
+OK (13 tests)
+
+Finished suite TestEnvConfig
+Running suite TestEnvMethod
+..
+
+OK (2 tests)
+
+Finished suite TestEnvMethod
+Running suite TestKeyExistErrorReturn
+.
+
+OK (1 test)
+
+Finished suite TestKeyExistErrorReturn
+Running suite TestMpool
+.......
+
+OK (7 tests)
+
+Finished suite TestMpool
+Running suite TestPartial
+....
+
+OK (4 tests)
+
+Finished suite TestPartial
+Running suite TestQueue
+TESTING: sh_list
+....................................................................	100.00% passed (68/68).
+TESTING: sh_tailq
+....................................................................	100.00% passed (68/68).
+.
+
+OK (1 test)
+
+Finished suite TestQueue
+make[1]: Leaving directory '/home/boa/src/bdb-lts'
+=== gcc/tsan ===
+make BUILD=tsan TOOLCHAIN=gcc \
+	 check \
+	
+make[1]: Entering directory '/home/boa/src/bdb-lts'
+==================
+WARNING: ThreadSanitizer: data race (pid=1673625)
+  Write of size 4 at 0x725000000398 by thread T5:
+    #0 myerrcall test/c/suites/TestChannel.c:134 (cutest+0x4062b2) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #1 __db_errcall src/common/db_err.c:399 (cutest+0x41f967) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #2 db_real_err src/common/db_err.c:311 (cutest+0x41fb8d) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #3 __db_errx src/common/db_err.c:377 (cutest+0x41ff8c) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #4 dispatch_app_message src/repmgr/repmgr_msg.c:233 (cutest+0x524e6d) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #5 message_loop src/repmgr/repmgr_msg.c:106 (cutest+0x52753e) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #6 __repmgr_msg_thread src/repmgr/repmgr_msg.c:59 (cutest+0x5276b7) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+
+  Previous read of size 4 at 0x725000000398 by main thread:
+    #0 has_msgs test/c/suites/TestChannel.c:315 (cutest+0x4039b5) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #1 await_condition test/c/suites/TestChannel.c:837 (cutest+0x406603) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #2 TestChannelFeature test/c/suites/TestChannel.c:473 (cutest+0x4088ad) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #3 CuTestRun test/c/cutest/CuTest.c:232 (cutest+0x40197c) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #4 CuSuiteRun test/c/cutest/CuTest.c:403 (cutest+0x4020d7) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #5 RunChannelTests test/c/cutest/CuTests.c:21 (cutest+0x402e91) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #6 RunAllSuites test/c/cutest/CuTest.c:35 (cutest+0x401110) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #7 main test/c/cutest/Runner.c:63 (cutest+0x40378f) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+
+  Location is heap block of size 504 at 0x725000000200 allocated by main thread:
+    #0 calloc <null> (libtsan.so.2+0x4c816) (BuildId: 1754b10fbdfd610a79c2b529f58f93d6ccd22664)
+    #1 fortify test/c/suites/TestChannel.c:145 (cutest+0x403f29) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #2 setup test/c/suites/TestChannel.c:194 (cutest+0x40692e) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #3 TestChannelFeature test/c/suites/TestChannel.c:450 (cutest+0x4085f0) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #4 CuTestRun test/c/cutest/CuTest.c:232 (cutest+0x40197c) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #5 CuSuiteRun test/c/cutest/CuTest.c:403 (cutest+0x4020d7) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #6 RunChannelTests test/c/cutest/CuTests.c:21 (cutest+0x402e91) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #7 RunAllSuites test/c/cutest/CuTest.c:35 (cutest+0x401110) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #8 main test/c/cutest/Runner.c:63 (cutest+0x40378f) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+
+  Thread T5 (tid=1673631, running) created by main thread at:
+    #0 pthread_create <null> (libtsan.so.2+0x1fd86) (BuildId: 1754b10fbdfd610a79c2b529f58f93d6ccd22664)
+    #1 __repmgr_thread_start src/repmgr/repmgr_posix.c:70 (cutest+0x52b5b3) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #2 __repmgr_start_msg_threads src/repmgr/repmgr_method.c:447 (cutest+0x51d0b5) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #3 __repmgr_start src/repmgr/repmgr_method.c:358 (cutest+0x5236bb) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #4 setup test/c/suites/TestChannel.c:208 (cutest+0x406bd0) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #5 TestChannelFeature test/c/suites/TestChannel.c:450 (cutest+0x4085f0) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #6 CuTestRun test/c/cutest/CuTest.c:232 (cutest+0x40197c) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #7 CuSuiteRun test/c/cutest/CuTest.c:403 (cutest+0x4020d7) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #8 RunChannelTests test/c/cutest/CuTests.c:21 (cutest+0x402e91) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #9 RunAllSuites test/c/cutest/CuTest.c:35 (cutest+0x401110) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+    #10 main test/c/cutest/Runner.c:63 (cutest+0x40378f) (BuildId: 245fd1070834c1d4bcc464a12a351542a7265b53)
+
+SUMMARY: ThreadSanitizer: data race test/c/suites/TestChannel.c:134 in myerrcall
+==================
+make[1]: *** [Makefile:536: check] Error 66
+make[1]: Leaving directory '/home/boa/src/bdb-lts'
+make: *** [Makefile:80: run-gcc_tsan] Error 2

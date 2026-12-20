@@ -734,7 +734,7 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const struct db_dbt *key, ui
 int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
 {
     struct db_dbt prev_dbt, curr_dbt;
-    ENV *env;
+    struct __env *env;
     db_pgno_t tpgno;
     uint32_t curr_len, prev_len, tlen;
     uint16_t *indxp;
@@ -1225,7 +1225,7 @@ int __ham_replpair(DBC *dbc, struct db_dbt *dbt, uint32_t newtype)
      * via a delete/add.
      */
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     hcp = (HASH_CURSOR *)dbc->internal;
     DBC **carray = NULL;
     DBC *dbc_n = memp = NULL;

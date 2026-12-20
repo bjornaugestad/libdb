@@ -19,14 +19,14 @@
 #include "dbinc/db_lsn.h"
 #include "dbinc/log.h"
 
-static int __rep_chk_newfile __P((ENV *, struct db_log_cursor *, REP *, __rep_control_args *, int));
-static int __rep_log_split __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, struct db_dbt *, struct db_lsn *,
+static int __rep_chk_newfile __P((struct __env *, struct db_log_cursor *, REP *, __rep_control_args *, int));
+static int __rep_log_split __P((struct __env *, DB_THREAD_INFO *, __rep_control_args *, struct db_dbt *, struct db_lsn *,
                                 struct db_lsn *));
 
 /*
  *      Handle a REP_ALL_REQ message.
  */
-int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
+int __rep_allreq(struct __env *env, __rep_control_args *rp, int eid)
 {
     struct db_dbt data_dbt, newfiledbt;
     struct db_log_cursor *logc;
@@ -229,7 +229,7 @@ err:
 /*
  *      Handle a REP_LOG/REP_LOG_MORE message.
  */
-int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, struct db_dbt *rec, int eid,
+int __rep_log(struct __env *env, DB_THREAD_INFO *ip, __rep_control_args *rp, struct db_dbt *rec, int eid,
     time_t savetime, struct db_lsn *ret_lsnp)
 {
     struct db_lsn last_lsn, lsn;
@@ -334,7 +334,7 @@ out:
 /*
  *      Handle a REP_BULK_LOG message.
  */
-int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, struct db_dbt *rec, time_t savetime,
+int __rep_bulk_log(struct __env *env, DB_THREAD_INFO *ip, __rep_control_args *rp, struct db_dbt *rec, time_t savetime,
     struct db_lsn *ret_lsnp)
 {
     struct db_lsn last_lsn;
@@ -366,7 +366,7 @@ int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, struct 
  * This is used by a client to process a bulk log message from the
  * master and convert it into individual __rep_apply requests.
  */
-static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, struct db_dbt *rec,
+static int __rep_log_split(struct __env *env, DB_THREAD_INFO *ip, __rep_control_args *rp, struct db_dbt *rec,
     struct db_lsn *ret_lsnp, struct db_lsn *last_lsnp)
 {
     struct db_dbt logrec;
@@ -486,7 +486,7 @@ out:
 /*
  *      Handle a REP_LOG_REQ message.
  */
-int __rep_logreq(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
+int __rep_logreq(struct __env *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
 {
     struct db_dbt data_dbt, newfiledbt;
     struct db_log_cursor *logc;
@@ -721,7 +721,7 @@ err:
  * gapflags are flags that may override the algorithm or control the
  *	processing in some way.
  */
-int __rep_loggap_req(ENV *env, REP *rep, struct db_lsn *lsnp, uint32_t gapflags)
+int __rep_loggap_req(struct __env *env, REP *rep, struct db_lsn *lsnp, uint32_t gapflags)
 {
     struct db_dbt max_lsn_dbt, *max_lsn_dbtp;
     DB_LOG *dblp;
@@ -824,7 +824,7 @@ err:
  *	Handle getting back REP_LOGREADY.  Any call to __rep_apply
  * can return it.
  */
-int __rep_logready(ENV *env, REP *rep, time_t savetime, struct db_lsn *last_lsnp)
+int __rep_logready(struct __env *env, REP *rep, time_t savetime, struct db_lsn *last_lsnp)
 {
     int ret;
 
@@ -881,7 +881,7 @@ err:
  * LSN is dealt with and DB_NOTFOUND if this really is an unknown LSN
  * (on a client) and errors if it isn't found on the master.
  */
-static int __rep_chk_newfile(ENV *env, struct db_log_cursor *logc, REP *rep, __rep_control_args *rp, int eid)
+static int __rep_chk_newfile(struct __env *env, struct db_log_cursor *logc, REP *rep, __rep_control_args *rp, int eid)
 {
     struct db_dbt data_dbt, newfiledbt;
     DB_LOG *dblp;

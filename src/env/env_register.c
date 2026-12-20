@@ -31,8 +31,8 @@
 #define REGISTRY_EXCL_LOCK(env, nowait) REGISTRY_LOCK(env, 1, nowait)
 #define REGISTRY_EXCL_UNLOCK(env) REGISTRY_UNLOCK(env, 1)
 
-static int __envreg_add(ENV *, int *, uint32_t);
-static int __envreg_create_active_pid(ENV *, char *);
+static int __envreg_add(struct __env *, int *, uint32_t);
+static int __envreg_create_active_pid(struct __env *, char *);
 
 /*
  * Support for portable, multi-process database environment locking, based on
@@ -115,9 +115,9 @@ static int __envreg_create_active_pid(ENV *, char *);
 #define DB_ENVREG_KILL_ALL 0
 
 /*
- *	Register a ENV handle.
+ *	Register a struct __env handle.
  */
-int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
+int __envreg_register(struct __env *env, int *need_recoveryp, uint32_t flags)
 {
     pid_t pid;
     int ret;
@@ -170,7 +170,7 @@ int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
 
     /*
      * Release our exclusive lock if we don't need to run recovery.  If
-     * we need to run recovery, ENV->open will call back into register
+     * we need to run recovery, struct __env->open will call back into register
      * code once recovery has completed.
      */
     if (*need_recoveryp == 0 && (ret = REGISTRY_EXCL_UNLOCK(env)) != 0)
@@ -198,7 +198,7 @@ err:
 /*
  *	Add the process' pid to the register.
  */
-static int __envreg_add(ENV *env, int *need_recoveryp, uint32_t flags)
+static int __envreg_add(struct __env *env, int *need_recoveryp, uint32_t flags)
 {
     off_t dead = -1;
     size_t nr, nw;
@@ -263,7 +263,7 @@ kill_all: /*
         /*
          * !!!
          * DB_REGISTER is implemented using per-process locking, only
-         * a single ENV handle may be open per process.  Enforce
+         * a single struct __env handle may be open per process.  Enforce
          * that restriction.
          */
         if (memcmp(buf, pid_buf, PID_LEN) == 0) {
@@ -455,9 +455,9 @@ add:
 }
 
 /*
- *	Unregister a ENV handle.
+ *	Unregister a struct __env handle.
  */
-int __envreg_unregister(ENV *env, int recovery_failed)
+int __envreg_unregister(struct __env *env, int recovery_failed)
 {
     size_t nw;
     int ret, t_ret;
@@ -475,7 +475,7 @@ int __envreg_unregister(ENV *env, int recovery_failed)
         goto err;
 
     /*
-     * Why isn't an exclusive lock necessary to discard a ENV handle?
+     * Why isn't an exclusive lock necessary to discard a struct __env handle?
      *
      * We mark our process ID slot empty before we discard the process slot
      * lock, and threads of control reviewing the register file ignore any
@@ -507,9 +507,9 @@ err:
 }
 
 /*
- *	Discard the exclusive lock held by the ENV handle.
+ *	Discard the exclusive lock held by the struct __env handle.
  */
-int __envreg_xunlock(ENV *env)
+int __envreg_xunlock(struct __env *env)
 {
     pid_t pid;
     int ret;
@@ -568,7 +568,7 @@ int __envreg_isalive(DB_ENV *dbenv, pid_t pid,
  *	Create array of pids, if need more room in array then double size.
  *	Only add active pids from DB_REGISTER file into array.
  */
-static int __envreg_create_active_pid(ENV *env, char *my_pid)
+static int __envreg_create_active_pid(struct __env *env, char *my_pid)
 {
     DB_ENV *dbenv;
     char buf[PID_LEN + 10];

@@ -29,7 +29,7 @@ static inline int __crdel_metasub_log(struct db *dbp, DB_TXN *txnp, struct db_ls
                              __crdel_metasub_desc, pgno, page, lsn));
 }
 
-static inline int __crdel_metasub_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __crdel_metasub_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                        __crdel_metasub_args **arg)
 {
     *arg = NULL;
@@ -48,7 +48,7 @@ typedef struct ___crdel_inmem_create_args {
 } __crdel_inmem_create_args;
 
 extern DB_LOG_RECSPEC __crdel_inmem_create_desc[];
-static inline int __crdel_inmem_create_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __crdel_inmem_create_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                            int32_t fileid, const struct db_dbt *name, const struct db_dbt *fid,
                                            uint32_t pgsize)
 {
@@ -59,7 +59,7 @@ static inline int __crdel_inmem_create_log(ENV *env, DB_TXN *txnp, struct db_lsn
                              __crdel_inmem_create_desc, fileid, name, fid, pgsize));
 }
 
-static inline int __crdel_inmem_create_read(ENV *env, void *data, __crdel_inmem_create_args **arg)
+static inline int __crdel_inmem_create_read(struct __env *env, void *data, __crdel_inmem_create_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __crdel_inmem_create_desc,
@@ -76,7 +76,7 @@ typedef struct ___crdel_inmem_rename_args {
 } __crdel_inmem_rename_args;
 
 extern DB_LOG_RECSPEC __crdel_inmem_rename_desc[];
-static inline int __crdel_inmem_rename_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __crdel_inmem_rename_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                            const struct db_dbt *oldname, const struct db_dbt *newname, const struct db_dbt *fid)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___crdel_inmem_rename, 0,
@@ -85,7 +85,7 @@ static inline int __crdel_inmem_rename_log(ENV *env, DB_TXN *txnp, struct db_lsn
                              __crdel_inmem_rename_desc, oldname, newname, fid));
 }
 
-static inline int __crdel_inmem_rename_read(ENV *env, void *data, __crdel_inmem_rename_args **arg)
+static inline int __crdel_inmem_rename_read(struct __env *env, void *data, __crdel_inmem_rename_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __crdel_inmem_rename_desc,
@@ -101,7 +101,7 @@ typedef struct ___crdel_inmem_remove_args {
 } __crdel_inmem_remove_args;
 
 extern DB_LOG_RECSPEC __crdel_inmem_remove_desc[];
-static inline int __crdel_inmem_remove_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __crdel_inmem_remove_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                            const struct db_dbt *name, const struct db_dbt *fid)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___crdel_inmem_remove, 0,
@@ -110,7 +110,7 @@ static inline int __crdel_inmem_remove_log(ENV *env, DB_TXN *txnp, struct db_lsn
                              __crdel_inmem_remove_desc, name, fid));
 }
 
-static inline int __crdel_inmem_remove_read(ENV *env, void *data, __crdel_inmem_remove_args **arg)
+static inline int __crdel_inmem_remove_read(struct __env *env, void *data, __crdel_inmem_remove_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __crdel_inmem_remove_desc,

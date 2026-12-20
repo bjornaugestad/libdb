@@ -16,7 +16,7 @@
 /*
  *	Take a copy of the user's data, if a callback is supplied.
  */
-int __dbt_usercopy(ENV *env, struct db_dbt *dbt)
+int __dbt_usercopy(struct __env *env, struct db_dbt *dbt)
 {
     int ret;
 

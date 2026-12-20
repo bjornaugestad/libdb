@@ -36,7 +36,7 @@ static inline int __heap_addrem_log(struct db *dbp, DB_TXN *txnp, struct db_lsn 
                              __heap_addrem_desc, opcode, pgno, indx, nbytes, hdr, dbt, pagelsn));
 }
 
-static inline int __heap_addrem_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __heap_addrem_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                      __heap_addrem_args **arg)
 {
     *arg = NULL;
@@ -68,7 +68,7 @@ static inline int __heap_pg_alloc_log(struct db *dbp, DB_TXN *txnp, struct db_ls
                              __heap_pg_alloc_desc, meta_lsn, meta_pgno, pgno, ptype, last_pgno));
 }
 
-static inline int __heap_pg_alloc_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __heap_pg_alloc_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                        __heap_pg_alloc_args **arg)
 {
     *arg = NULL;
@@ -105,7 +105,7 @@ static inline int __heap_trunc_meta_log(struct db *dbp, DB_TXN *txnp, struct db_
                              curregion, nregions, pagelsn));
 }
 
-static inline int __heap_trunc_meta_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __heap_trunc_meta_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                          __heap_trunc_meta_args **arg)
 {
     *arg = NULL;
@@ -136,7 +136,7 @@ static inline int __heap_trunc_page_log(struct db *dbp, DB_TXN *txnp, struct db_
                              __heap_trunc_page_desc, pgno, old_data, is_region, pagelsn));
 }
 
-static inline int __heap_trunc_page_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __heap_trunc_page_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                          __heap_trunc_page_args **arg)
 {
     *arg = NULL;

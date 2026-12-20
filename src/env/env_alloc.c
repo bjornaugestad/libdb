@@ -120,7 +120,7 @@ void __env_alloc_init(REGINFO *infop, size_t size)
 {
     unsigned int i;
 
-    ENV *env = infop->env;
+    struct __env *env = infop->env;
 
     /* No initialization needed for heap memory regions. */
     if (env_isset_flags(env, ENV_PRIVATE))
@@ -180,7 +180,7 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
     SIZEQ_HEAD *q;
     ALLOC_ELEMENT *elp, *frag, *elp_tmp;
     ALLOC_LAYOUT *head;
-    ENV *env;
+    struct __env *env;
     REGION_MEM *mem;
     REGINFO *envinfop;
     size_t total_len;
@@ -359,7 +359,7 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
     size_t len;
     uint8_t i, *p;
 
-    ENV *env = infop->env;
+    struct __env *env = infop->env;
 
     /* In a private region, we call free. */
     if (env_isset_flags(env, ENV_PRIVATE)) {
@@ -449,7 +449,7 @@ int __env_alloc_extend(REGINFO *infop, void *ptr, size_t *lenp)
     uint8_t i, *p;
     int ret;
 
-    ENV *env = infop->env;
+    struct __env *env = infop->env;
 
     DB_ASSERT(env, !env_isset_flags(env, ENV_PRIVATE));
 
@@ -551,7 +551,7 @@ static void __env_size_insert(ALLOC_LAYOUT *head, ALLOC_ELEMENT *elp)
 /*
  *	Extend a region.
  */
-int __env_region_extend(ENV *env, REGINFO *infop)
+int __env_region_extend(struct __env *env, REGINFO *infop)
 {
 
     DB_ASSERT(env, !env_isset_flags(env, ENV_PRIVATE));
@@ -587,7 +587,7 @@ int __env_region_extend(ENV *env, REGINFO *infop)
 /*
  *	Return the size of an allocated element.
  */
-uintmax_t __env_elem_size(ENV *env, void *p)
+uintmax_t __env_elem_size(struct __env *env, void *p)
 {
     ALLOC_ELEMENT *elp;
     uintmax_t size;
@@ -631,7 +631,7 @@ void __env_alloc_print(REGINFO *infop, uint32_t flags)
     ALLOC_ELEMENT *elp;
     unsigned int i;
 
-    ENV *env = infop->env;
+    struct __env *env = infop->env;
     ALLOC_LAYOUT *head = infop->head;
 
     if (env_isset_flags(env, ENV_PRIVATE))

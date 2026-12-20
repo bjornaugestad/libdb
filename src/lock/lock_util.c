@@ -75,7 +75,7 @@ uint32_t __lock_lhash(DB_LOCKOBJ *lock_obj)
 /*
  *	Report a lack of some resource.
  */
-int __lock_nomem(ENV *env, const char *res)
+int __lock_nomem(struct __env *env, const char *res)
 {
     __db_errx(env, DB_STR_A("2055", "Lock table is out of available %s", "%s"), res);
     return ENOMEM;

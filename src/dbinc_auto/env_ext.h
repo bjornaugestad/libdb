@@ -22,8 +22,8 @@ size_t __env_alloc_size(size_t);
 int __env_alloc(REGINFO *, size_t, void *);
 void __env_alloc_free(REGINFO *, void *);
 int __env_alloc_extend(REGINFO *, void *, size_t *);
-int __env_region_extend(ENV *, REGINFO *);
-uintmax_t __env_elem_size(ENV *, void *);
+int __env_region_extend(struct __env *, REGINFO *);
+uintmax_t __env_elem_size(struct __env *, void *);
 void *__env_get_chunk(REGINFO *, void **, uintmax_t *);
 void __env_alloc_print(REGINFO *, uint32_t);
 int __env_get_backup_config(DB_ENV *, DB_BACKUP_CONFIG, uint32_t *);
@@ -34,18 +34,18 @@ int __env_get_backup_callbacks(DB_ENV *, int (**)(DB_ENV *, const char *, const 
 int __env_set_backup_callbacks(DB_ENV *, int (*)(DB_ENV *, const char *, const char *, void **),
                                int (*)(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *),
                                int (*)(DB_ENV *, const char *, void *));
-int __env_read_db_config(ENV *);
+int __env_read_db_config(struct __env *);
 int __env_failchk_pp(DB_ENV *, uint32_t);
 int __env_failchk_int(DB_ENV *);
-size_t __env_thread_size(ENV *, size_t);
-size_t __env_thread_max(ENV *);
-int __env_thread_init(ENV *, int);
-void __env_thread_destroy(ENV *);
-int __env_set_state(ENV *, DB_THREAD_INFO **, DB_THREAD_STATE);
+size_t __env_thread_size(struct __env *, size_t);
+size_t __env_thread_max(struct __env *);
+int __env_thread_init(struct __env *, int);
+void __env_thread_destroy(struct __env *);
+int __env_set_state(struct __env *, DB_THREAD_INFO **, DB_THREAD_STATE);
 char *__env_thread_id_string(DB_ENV *, pid_t, db_threadid_t, char *);
-int __db_file_extend(ENV *, DB_FH *, size_t);
-int __db_file_multi_write(ENV *, const char *);
-int __db_file_write(ENV *, DB_FH *, uint32_t, uint32_t, int);
+int __db_file_extend(struct __env *, DB_FH *, size_t);
+int __db_file_multi_write(struct __env *, const char *);
+int __db_file_write(struct __env *, DB_FH *, uint32_t, uint32_t, int);
 void __db_env_destroy(DB_ENV *);
 int __env_get_memory_init(DB_ENV *, DB_MEM_CONFIG, uint32_t *);
 int __env_set_memory_init(DB_ENV *, DB_MEM_CONFIG, uint32_t);
@@ -56,7 +56,7 @@ int __env_set_encrypt(DB_ENV *, const char *, uint32_t);
 void __env_map_flags(const FLAG_MAP *, unsigned int, uint32_t *, uint32_t *);
 void __env_fetch_flags(const FLAG_MAP *, unsigned int, uint32_t *, uint32_t *);
 int __env_set_flags(DB_ENV *, uint32_t, int);
-int __env_set_backup(ENV *, int);
+int __env_set_backup(struct __env *, int);
 int __env_set_data_dir(DB_ENV *, const char *);
 int __env_add_data_dir(DB_ENV *, const char *);
 int __env_set_create_dir(DB_ENV *, const char *);
@@ -78,12 +78,12 @@ int __env_set_paniccall(DB_ENV *, void (*)(DB_ENV *, int));
 int __env_set_shm_key(DB_ENV *, long);
 int __env_set_tmp_dir(DB_ENV *, const char *);
 int __env_set_verbose(DB_ENV *, uint32_t, int);
-int __db_mi_env(ENV *, const char *);
-int __db_mi_open(ENV *, const char *, int);
-int __env_not_config(ENV *, char *, uint32_t);
+int __db_mi_env(struct __env *, const char *);
+int __db_mi_open(struct __env *, const char *, int);
+int __env_not_config(struct __env *, char *, uint32_t);
 int __env_set_timeout(DB_ENV *, db_timeout_t, uint32_t);
-int __db_appname(ENV *, APPNAME, const char *, const char **, char **);
-int __db_tmp_open(ENV *, uint32_t, DB_FH **);
+int __db_appname(struct __env *, APPNAME, const char *, const char **, char **);
+int __db_tmp_open(struct __env *, uint32_t, DB_FH **);
 int __env_open_pp(DB_ENV *, const char *, uint32_t, int);
 int __env_open(DB_ENV *, const char *, uint32_t, int);
 int __env_remove(DB_ENV *, const char *, uint32_t);
@@ -93,38 +93,38 @@ int __env_close(DB_ENV *, uint32_t);
 int __env_refresh(DB_ENV *, uint32_t, int);
 int __env_get_open_flags(DB_ENV *, uint32_t *);
 int __env_attach_regions(DB_ENV *, uint32_t, uint32_t, int);
-int __db_apprec(ENV *, DB_THREAD_INFO *, struct db_lsn *, struct db_lsn *, int, uint32_t);
-int __env_openfiles(ENV *, struct db_log_cursor *, void *, struct db_dbt *, struct db_lsn *, struct db_lsn *, double, int);
-int __env_init_rec(ENV *, uint32_t);
-int __env_attach(ENV *, uint32_t *, int, int);
-int __env_turn_on(ENV *);
-int __env_turn_off(ENV *, uint32_t);
-void __env_panic_set(const ENV *, int);
-int __env_ref_increment(ENV *);
-int __env_ref_decrement(ENV *);
+int __db_apprec(struct __env *, DB_THREAD_INFO *, struct db_lsn *, struct db_lsn *, int, uint32_t);
+int __env_openfiles(struct __env *, struct db_log_cursor *, void *, struct db_dbt *, struct db_lsn *, struct db_lsn *, double, int);
+int __env_init_rec(struct __env *, uint32_t);
+int __env_attach(struct __env *, uint32_t *, int, int);
+int __env_turn_on(struct __env *);
+int __env_turn_off(struct __env *, uint32_t);
+void __env_panic_set(const struct __env *, int);
+int __env_ref_increment(struct __env *);
+int __env_ref_decrement(struct __env *);
 int __env_ref_get(DB_ENV *, uint32_t *);
-int __env_detach(ENV *, int);
-int __env_remove_env(ENV *);
-int __env_region_attach(ENV *, REGINFO *, size_t, size_t);
-int __env_region_share(ENV *, REGINFO *);
-int __env_region_detach(ENV *, REGINFO *, int);
-int __envreg_register(ENV *, int *, uint32_t);
-int __envreg_unregister(ENV *, int);
-int __envreg_xunlock(ENV *);
+int __env_detach(struct __env *, int);
+int __env_remove_env(struct __env *);
+int __env_region_attach(struct __env *, REGINFO *, size_t, size_t);
+int __env_region_share(struct __env *, REGINFO *);
+int __env_region_detach(struct __env *, REGINFO *, int);
+int __envreg_register(struct __env *, int *, uint32_t);
+int __envreg_unregister(struct __env *, int);
+int __envreg_xunlock(struct __env *);
 int __envreg_isalive(DB_ENV *, pid_t, db_threadid_t, uint32_t);
 uint32_t __env_struct_sig(void);
 int __env_stat_print_pp(DB_ENV *, uint32_t);
-void __db_print_fh(ENV *, const char *, DB_FH *, uint32_t);
-void __db_print_fileid(ENV *, uint8_t *, const char *);
-void __db_util_pct(ENV *, const char *, unsigned long, unsigned long);
-void __db_dl(ENV *, const char *, unsigned long);
-const char *__env_regenv_tag(ENV *, db_mutex_t, char *, size_t);
-void __db_dl_pct(ENV *, const char *, unsigned long, int, const char *);
-void __db_dlbytes(ENV *, const char *, unsigned long, unsigned long, unsigned long);
-void __db_print_reginfo(ENV *, REGINFO *, const char *, uint32_t);
-int __db_stat_not_built(const ENV *);
+void __db_print_fh(struct __env *, const char *, DB_FH *, uint32_t);
+void __db_print_fileid(struct __env *, uint8_t *, const char *);
+void __db_util_pct(struct __env *, const char *, unsigned long, unsigned long);
+void __db_dl(struct __env *, const char *, unsigned long);
+const char *__env_regenv_tag(struct __env *, db_mutex_t, char *, size_t);
+void __db_dl_pct(struct __env *, const char *, unsigned long, int, const char *);
+void __db_dlbytes(struct __env *, const char *, unsigned long, unsigned long, unsigned long);
+void __db_print_reginfo(struct __env *, REGINFO *, const char *, uint32_t);
+int __db_stat_not_built(const struct __env *);
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_close(ENV *);
+int __repmgr_close(struct __env *);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_get_ack_policy(DB_ENV *, int *);
@@ -154,7 +154,7 @@ int __repmgr_stat_pp(DB_ENV *, struct db_repmgr_stat **, uint32_t);
 int __repmgr_stat_print_pp(DB_ENV *, uint32_t);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_handle_event(ENV *, uint32_t, void *);
+int __repmgr_handle_event(struct __env *, uint32_t, void *);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_channel(DB_ENV *, int, DB_CHANNEL **, uint32_t);
@@ -164,7 +164,7 @@ int __repmgr_set_msg_dispatch(DB_ENV *, void (*)(DB_ENV *, DB_CHANNEL *, struct 
                               uint32_t);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_init_recover(ENV *, DB_DISTAB *);
+int __repmgr_init_recover(struct __env *, DB_DISTAB *);
 #endif
 
 #if defined(__cplusplus)

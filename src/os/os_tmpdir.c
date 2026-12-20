@@ -22,7 +22,7 @@
  * The order of items in the list structure and the order of checks in
  * the environment are documented.
  */
-int __os_tmpdir(ENV *env, uint32_t flags)
+int __os_tmpdir(struct __env *env, uint32_t flags)
 {
     DB_ENV *dbenv;
     int isdir, ret;

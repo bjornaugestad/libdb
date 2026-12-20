@@ -16,7 +16,7 @@
 /*
  *	Rename a file.
  */
-int __os_rename(ENV *env, const char *oldname, const char *newname, uint32_t silent)
+int __os_rename(struct __env *env, const char *oldname, const char *newname, uint32_t silent)
 {
     int ret;
 

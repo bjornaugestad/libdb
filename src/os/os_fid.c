@@ -16,7 +16,7 @@
 /*
  *	Return a unique identifier for a file.
  */
-int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
+int __os_fileid(struct __env *env, const char *fname, int unique_okay, uint8_t *fidp)
 {
     pid_t pid;
     size_t i;

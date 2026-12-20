@@ -376,7 +376,7 @@ static int __bam_lock_tree(DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_t
 static int __bam_savekey(DBC *dbc, int next, struct db_dbt *start)
 {
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     PAGE *pg = cp->csp->page;
     int ret = 0, t_ret;
@@ -883,7 +883,7 @@ err:
 static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, struct db_compact *c_data, int *pgs_donep)
 {
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     BTREE *t = dbp->bt_internal;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     BTREE_CURSOR *ncp = (BTREE_CURSOR *)ndbc->internal;
@@ -1639,7 +1639,7 @@ int __bam_compact_int( DBC *dbc, struct db_dbt *start, struct db_dbt *stop, uint
     int check_dups = (!f_isset(dbc->flags, DBC_OPD) && f_isset((dbc->dbp)->flags, DB_AM_DUP)) || check_trunc;
 
     dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *dbmp = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
     pgs_free = c_data->compact_pages_free;

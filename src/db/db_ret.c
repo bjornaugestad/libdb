@@ -194,7 +194,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, struct db_dbt *dbt, void **memp, 
 /*
  *	Copy the returned data into the user's struct db_dbt, handling special flags.
  */
-int __db_retcopy(ENV *env, struct db_dbt *dbt, void *data, uint32_t len, void **memp, uint32_t *memsize)
+int __db_retcopy(struct __env *env, struct db_dbt *dbt, void *data, uint32_t len, void **memp, uint32_t *memsize)
 {
 
     if (f_isset(dbt->flags, DB_DBT_READONLY))

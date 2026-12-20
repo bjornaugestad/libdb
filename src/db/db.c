@@ -70,7 +70,7 @@ static int __db_disassociate(struct db *);
 static int __db_disassociate_foreign __P((struct db *));
 
 #ifdef CONFIG_TEST
-static int __db_makecopy(ENV *, const char *, const char *);
+static int __db_makecopy(struct __env *, const char *, const char *);
 static int __qam_testdocopy(struct db *, const char *);
 #endif
 
@@ -157,7 +157,7 @@ int __db_master_update(struct db *mdbp, struct db *sdbp, DB_THREAD_INFO *ip, DB_
     db_pgno_t t_pgno;
     int modify, ret, t_ret;
 
-    ENV *env = mdbp->env;
+    struct __env *env = mdbp->env;
     dbc = ndbc = NULL;
     p = NULL;
 
@@ -388,7 +388,7 @@ int __env_dbreg_setup(struct db *dbp, DB_TXN *txn, const char *fname, const char
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     if (dbp->log_filename == NULL
 #if !defined(DEBUG_ROP) && !defined(DEBUG_WOP) && defined(NDEBUG)
         && (txn != NULL || f_isset(dbp->flags, DB_AM_RECOVER))
@@ -422,7 +422,7 @@ int __env_setup(struct db *dbp, DB_TXN *txn, const char *fname, const char *dnam
     struct db *ldbp;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_ENV *dbenv = env->env_dbenv;
 
     /*
@@ -482,7 +482,7 @@ int __env_setup(struct db *dbp, DB_TXN *txn, const char *fname, const char *dnam
         return ret;
 
     /*
-     * Insert ourselves into the ENV's dblist.  We allocate a
+     * Insert ourselves into the struct __env's dblist.  We allocate a
      * unique ID to each {fileid, meta page number} pair, and to
      * each temporary file (since they all have a zero fileid).
      * This ID gives us something to use to tell which struct db handles
@@ -543,7 +543,7 @@ int __env_mpool(struct db *dbp, const char *fname, uint32_t flags)
     struct db_dbt pgcookie;
     DB_MPOOLFILE *mpf;
     DB_PGINFO pginfo;
-    ENV *env;
+    struct __env *env;
     int fidset, ftype, ret;
     int32_t lsn_off;
     uint8_t nullfid[DB_FILE_ID_LEN];
@@ -691,7 +691,7 @@ int __db_close(struct db *dbp, DB_TXN *txn, uint32_t flags)
 {
     int db_ref, deferred_close, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     deferred_close = 0;
 
 
@@ -752,7 +752,7 @@ int __db_refresh(struct db *dbp, DB_TXN *txn, uint32_t flags, int *deferred_clos
 
     ret = 0;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     REGINFO *infop = env->env_reginfo;
     if (infop != NULL)
         renv = infop->primary;
@@ -952,13 +952,13 @@ never_opened:
         ret = t_ret;
 
     /*
-     * Remove this struct db handle from the ENV's dblist, if it's been added.
+     * Remove this struct db handle from the struct __env's dblist, if it's been added.
      *
      * Close our reference to the underlying cache while locked, we don't
      * want to race with a thread searching for our underlying cache link
      * while opening a struct db handle.
      *
-     * The struct db handle may not yet have been added to the ENV list, don't
+     * The struct db handle may not yet have been added to the struct __env list, don't
      * blindly call the underlying TAILQ_REMOVE macro.  Explicitly reset
      * the field values to NULL so that we can't call TAILQ_REMOVE twice.
      */
@@ -1272,7 +1272,7 @@ int __db_walk_cursors(struct db *dbp, DBC *my_dbc,
     struct db *ldbp;
     DBC *dbc;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     int ret = 0;
 
     /*
@@ -1358,7 +1358,7 @@ loop:
 #undef MAX_INT_TO_HEX
 #define MAX_INT_TO_HEX 8
 
-int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
+int __db_backup_name(struct __env *env, const char *name, DB_TXN *txn, char **backup)
 {
     uint32_t id;
     int ret;
@@ -1414,7 +1414,7 @@ int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
  *	Create a copy of all backup files and our "main" struct db.
  */
 int __db_testcopy(env, dbp, name)
-ENV *env;
+struct __env *env;
 struct db *dbp;
 const char *name;
 {
@@ -1440,9 +1440,7 @@ const char *name;
         return (__db_testdocopy(env, name));
 }
 
-static int __qam_testdocopy(dbp, name)
-struct db *dbp;
-const char *name;
+static int __qam_testdocopy(struct db *dbp, const char *name)
 {
     DB_THREAD_INFO *ip;
     QUEUE_FILELIST *filelist, *fp;
@@ -1477,9 +1475,7 @@ done:
 /*
  *	Create a copy of all backup files and our "main" struct db.
  */
-int __db_testdocopy(env, name)
-ENV *env;
-const char *name;
+int __db_testdocopy( struct __env *env, const char *name)
 {
     size_t len;
     int dircnt, i, ret;
@@ -1578,9 +1574,7 @@ err:
     return ret;
 }
 
-static int __db_makecopy(env, src, dest)
-ENV *env;
-const char *src, *dest;
+static int __db_makecopy(struct __env *env, const char *src, const char *dest)
 {
     DB_FH *rfhp, *wfhp;
     size_t rcnt, wcnt;

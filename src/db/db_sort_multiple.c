@@ -88,7 +88,7 @@ static int __db_quicksort(struct db *db, struct db_dbt *key, struct db_dbt *data
     uint32_t tmp, len;
     uint32_t *kptr, *dptr, *kl, *dl, *kr, *dr;
     struct db_dbt a, ad, b, bd, m, md;
-    ENV *env;
+    struct __env *env;
 
     struct DB_SORT_quicksort_stack {
         uint32_t *kstart;

@@ -55,27 +55,27 @@ typedef struct {
     uint32_t priority;
 } locker_info;
 
-static int __dd_abort(ENV *, locker_info *, int *);
-static int __dd_build __P((ENV *, uint32_t, uint32_t **, uint32_t *, uint32_t *, locker_info **,
+static int __dd_abort(struct __env *, locker_info *, int *);
+static int __dd_build __P((struct __env *, uint32_t, uint32_t **, uint32_t *, uint32_t *, locker_info **,
                            int *, int *));
-static int __dd_find __P((ENV *, uint32_t *, locker_info *, uint32_t, uint32_t, uint32_t ***));
+static int __dd_find __P((struct __env *, uint32_t *, locker_info *, uint32_t, uint32_t, uint32_t ***));
 static int __dd_isolder(uint32_t, uint32_t, uint32_t, uint32_t);
 static int __dd_verify __P((locker_info *, uint32_t *, uint32_t *, uint32_t *, uint32_t, uint32_t,
                             uint32_t));
 
 #ifndef NDEBUG
-static void __dd_debug(ENV *, locker_info *, uint32_t *, uint32_t, uint32_t);
+static void __dd_debug(struct __env *, locker_info *, uint32_t *, uint32_t, uint32_t);
 #endif
 
 /*
- *	ENV->lock_detect pre/post processing.
+ *	struct __env->lock_detect pre/post processing.
  */
 int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_locking_on(env))
         return __env_not_config(env, "DB_ENV->lock_detect", DB_INIT_LOCK);
@@ -110,9 +110,9 @@ int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp
 }
 
 /*
- *	ENV->lock_detect.
+ *	struct __env->lock_detect.
  */
-int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
+int __lock_detect(struct __env *env, uint32_t atype, int *rejectp)
 {
     locker_info *idmap;
     uint32_t *bitmap, *copymap = NULL, **deadp, **deadlist = NULL, *tmpmap = NULL;
@@ -393,7 +393,7 @@ err:
  *	LOCK_DD protects the DD list of objects.
  */
 
-static int __dd_build(ENV *env, uint32_t atype, uint32_t **bmp, uint32_t *nlockers,
+static int __dd_build(struct __env *env, uint32_t atype, uint32_t **bmp, uint32_t *nlockers,
     uint32_t *allocp, locker_info **idmap, int *rejectp, int *pri_set)
 {
     struct __db_lock *lp;
@@ -814,7 +814,7 @@ done:
     return 0;
 }
 
-static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlockers,
+static int __dd_find(struct __env *env, uint32_t *bmp, locker_info *idmap, uint32_t nlockers,
     uint32_t nalloc, uint32_t ***deadp)
 {
     uint32_t i, j, k, *mymap, *tmpmap, **retp;
@@ -874,7 +874,7 @@ static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlock
     return 0;
 }
 
-static int __dd_abort(ENV *env, locker_info *info, int *statusp)
+static int __dd_abort(struct __env *env, locker_info *info, int *statusp)
 {
     struct __db_lock *lockp;
     DB_LOCKER *lockerp;
@@ -949,7 +949,7 @@ err:
 }
 
 #ifndef NDEBUG
-static void __dd_debug(ENV *env, locker_info *idmap, uint32_t *bitmap, uint32_t nlockers,
+static void __dd_debug(struct __env *env, locker_info *idmap, uint32_t *bitmap, uint32_t nlockers,
     uint32_t nalloc)
 {
     struct db_msgbuf mb;

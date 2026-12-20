@@ -18,7 +18,7 @@ typedef struct ___txn_regop_42_args {
 } __txn_regop_42_args;
 
 extern DB_LOG_RECSPEC __txn_regop_42_desc[];
-static inline int __txn_regop_42_read(ENV *env, void *data, __txn_regop_42_args **arg)
+static inline int __txn_regop_42_read(struct __env *env, void *data, __txn_regop_42_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __txn_regop_42_desc,
@@ -36,7 +36,7 @@ typedef struct ___txn_regop_args {
 } __txn_regop_args;
 
 extern DB_LOG_RECSPEC __txn_regop_desc[];
-static inline int __txn_regop_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __txn_regop_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                   uint32_t opcode, int32_t timestamp, uint32_t envid,
                                   const struct db_dbt *locks)
 {
@@ -47,7 +47,7 @@ static inline int __txn_regop_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsn
                              __txn_regop_desc, opcode, timestamp, envid, locks));
 }
 
-static inline int __txn_regop_read(ENV *env, void *data, __txn_regop_args **arg)
+static inline int __txn_regop_read(struct __env *env, void *data, __txn_regop_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __txn_regop_desc, sizeof(__txn_regop_args),
@@ -65,7 +65,7 @@ typedef struct ___txn_ckp_42_args {
 } __txn_ckp_42_args;
 
 extern DB_LOG_RECSPEC __txn_ckp_42_desc[];
-static inline int __txn_ckp_42_read(ENV *env, void *data, __txn_ckp_42_args **arg)
+static inline int __txn_ckp_42_read(struct __env *env, void *data, __txn_ckp_42_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __txn_ckp_42_desc, sizeof(__txn_ckp_42_args),
@@ -84,7 +84,7 @@ typedef struct ___txn_ckp_args {
 } __txn_ckp_args;
 
 extern DB_LOG_RECSPEC __txn_ckp_desc[];
-static inline int __txn_ckp_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __txn_ckp_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                 struct db_lsn *ckp_lsn, struct db_lsn *last_ckp, int32_t timestamp,
                                 uint32_t envid, uint32_t spare)
 {
@@ -95,7 +95,7 @@ static inline int __txn_ckp_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp,
                              __txn_ckp_desc, ckp_lsn, last_ckp, timestamp, envid, spare));
 }
 
-static inline int __txn_ckp_read(ENV *env, void *data, __txn_ckp_args **arg)
+static inline int __txn_ckp_read(struct __env *env, void *data, __txn_ckp_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __txn_ckp_desc, sizeof(__txn_ckp_args),
@@ -111,7 +111,7 @@ typedef struct ___txn_child_args {
 } __txn_child_args;
 
 extern DB_LOG_RECSPEC __txn_child_desc[];
-static inline int __txn_child_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __txn_child_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                   uint32_t child, struct db_lsn *c_lsn)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___txn_child, 0,
@@ -120,7 +120,7 @@ static inline int __txn_child_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsn
                              __txn_child_desc, child, c_lsn));
 }
 
-static inline int __txn_child_read(ENV *env, void *data, __txn_child_args **arg)
+static inline int __txn_child_read(struct __env *env, void *data, __txn_child_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __txn_child_desc, sizeof(__txn_child_args),
@@ -141,7 +141,7 @@ typedef struct ___txn_xa_regop_42_args {
 } __txn_xa_regop_42_args;
 
 extern DB_LOG_RECSPEC __txn_xa_regop_42_desc[];
-static inline int __txn_xa_regop_42_read(ENV *env, void *data, __txn_xa_regop_42_args **arg)
+static inline int __txn_xa_regop_42_read(struct __env *env, void *data, __txn_xa_regop_42_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __txn_xa_regop_42_desc,
@@ -159,7 +159,7 @@ typedef struct ___txn_prepare_args {
 } __txn_prepare_args;
 
 extern DB_LOG_RECSPEC __txn_prepare_desc[];
-static inline int __txn_prepare_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __txn_prepare_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                     uint32_t opcode, const struct db_dbt *gid, struct db_lsn *begin_lsn,
                                     const struct db_dbt *locks)
 {
@@ -170,7 +170,7 @@ static inline int __txn_prepare_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_l
                              __txn_prepare_desc, opcode, gid, begin_lsn, locks));
 }
 
-static inline int __txn_prepare_read(ENV *env, void *data, __txn_prepare_args **arg)
+static inline int __txn_prepare_read(struct __env *env, void *data, __txn_prepare_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __txn_prepare_desc, sizeof(__txn_prepare_args),
@@ -186,7 +186,7 @@ typedef struct ___txn_recycle_args {
 } __txn_recycle_args;
 
 extern DB_LOG_RECSPEC __txn_recycle_desc[];
-static inline int __txn_recycle_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __txn_recycle_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                     uint32_t min, uint32_t max)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___txn_recycle, 0,
@@ -195,7 +195,7 @@ static inline int __txn_recycle_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_l
                              __txn_recycle_desc, min, max));
 }
 
-static inline int __txn_recycle_read(ENV *env, void *data, __txn_recycle_args **arg)
+static inline int __txn_recycle_read(struct __env *env, void *data, __txn_recycle_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __txn_recycle_desc, sizeof(__txn_recycle_args),

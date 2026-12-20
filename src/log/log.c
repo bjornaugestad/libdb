@@ -27,13 +27,13 @@
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
-static int __log_init(ENV *, DB_LOG *);
+static int __log_init(struct __env *, DB_LOG *);
 static int __log_recover(DB_LOG *);
 
 /*
- *	Internal version of log_open: only called from ENV->open.
+ *	Internal version of log_open: only called from struct __env->open.
  */
-int __log_open(ENV *env)
+int __log_open(struct __env *env)
 {
     DB_LOG *dblp;
     uint8_t *bulk;
@@ -81,7 +81,7 @@ int __log_open(ENV *env)
      *
      * If we created the region, run recovery.  If that fails, make sure
      * we reset the log handle before cleaning up, otherwise we will try
-     * and clean up again in the mainline ENV initialization code.
+     * and clean up again in the mainline struct __env initialization code.
      */
     env->env_lg_handle = dblp;
 
@@ -192,7 +192,7 @@ err:
 /*
  *	Initialize a log region in shared memory.
  */
-static int __log_init(ENV *env, DB_LOG *dblp)
+static int __log_init(struct __env *env, DB_LOG *dblp)
 {
     LOG *lp;
     int ret;
@@ -285,7 +285,7 @@ mem_err:
     lp->persist.notused = 0;
     env->env_lg_handle = dblp;
 
-    /* Migrate persistent flags from the ENV into the region. */
+    /* Migrate persistent flags from the struct __env into the region. */
     if (dbenv->lg_flags != 0 && (ret = __log_set_config_int(dbenv, dbenv->lg_flags, 1, 1)) != 0)
         return ret;
 
@@ -304,7 +304,7 @@ static int __log_recover(DB_LOG *dblp)
     int ret;
     logfile_validity status;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     DB_ENV *dbenv = env->env_dbenv;
     struct db_log_cursor *logc = NULL;
     LOG *lp = dblp->reginfo.primary;
@@ -420,7 +420,7 @@ int __log_find(DB_LOG *dblp, int find_first, uint32_t *valp, logfile_validity *s
     const char *dir;
     char *c, **names, *p, *q;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     LOG *lp = dblp->reginfo.primary;
     logval_status = status = DB_LV_NONEXISTENT;
 
@@ -586,7 +586,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
     uint32_t logversion;
     char *fname;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     DB_CIPHER *db_cipher = env->env_crypto_handle;
     DB_FH *fhp = NULL;
     LOGP *persist = NULL;
@@ -855,7 +855,7 @@ err:
 /*
  *	Clean up after the log system on a close or failed open.
  */
-int __log_env_refresh(ENV *env)
+int __log_env_refresh(struct __env *env)
 {
     struct __fname *fnp;
     struct __db_commit *commit;
@@ -960,7 +960,7 @@ int __log_env_refresh(ENV *env)
 /*
  *	Retrieve any last checkpoint LSN that we may have found on startup.
  */
-int __log_get_cached_ckp_lsn(ENV *env, struct db_lsn *ckp_lsnp)
+int __log_get_cached_ckp_lsn(struct __env *env, struct db_lsn *ckp_lsnp)
 {
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -976,7 +976,7 @@ int __log_get_cached_ckp_lsn(ENV *env, struct db_lsn *ckp_lsnp)
 /*
  *	Return the number of mutexes the log region will need.
  */
-uint32_t __log_region_mutex_count(ENV *env)
+uint32_t __log_region_mutex_count(struct __env *env)
 {
     /*
      * We need a few assorted mutexes, and one per transaction waiting
@@ -989,7 +989,7 @@ uint32_t __log_region_mutex_count(ENV *env)
 /*
  *	Return the number of additional mutexes the log region will need.
  */
-uint32_t __log_region_mutex_max(ENV *env)
+uint32_t __log_region_mutex_max(struct __env *env)
 {
     uint32_t count;
 
@@ -1009,7 +1009,7 @@ uint32_t __log_region_mutex_max(ENV *env)
  *	and the beginning of the alloc region and anything we
  *	need for mutex system resource recording.
  */
-size_t __log_region_size(ENV *env)
+size_t __log_region_size(struct __env *env)
 {
 
     DB_ENV *dbenv = env->env_dbenv;
@@ -1028,7 +1028,7 @@ size_t __log_region_size(ENV *env)
 /*
  *	Return the amount of extra memory to allocate for logging informaition.
  */
-size_t __log_region_max(ENV *env)
+size_t __log_region_max(struct __env *env)
 {
 
     size_t s;
@@ -1053,7 +1053,7 @@ size_t __log_region_max(ENV *env)
  * record to be written). This is used in replication to discard records
  * in the log file that do not agree with the master.
  */
-int __log_vtruncate(ENV *env, struct db_lsn *lsn, struct db_lsn *ckplsn, struct db_lsn *trunclsn)
+int __log_vtruncate(struct __env *env, struct db_lsn *lsn, struct db_lsn *ckplsn, struct db_lsn *trunclsn)
 {
     struct db_dbt log_dbt;
     struct db_log_cursor *logc;
@@ -1146,7 +1146,7 @@ err:
  *	Used by the replication system to identify if a client's logs are too
  *	old.
  */
-int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
+int __log_is_outdated(struct __env *env, uint32_t fnum, int *outdatedp)
 {
     LOG *lp;
     char *name;
@@ -1199,7 +1199,7 @@ out:
 /*
  *	Zero out the tail of a log after a truncate.
  */
-int __log_zero(ENV *env, struct db_lsn *from_lsn)
+int __log_zero(struct __env *env, struct db_lsn *from_lsn)
 {
     DB_FH *fhp;
     DB_LOG *dblp;
@@ -1383,7 +1383,7 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
     size_t offset;
     int ret;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     LOG *lp = dblp->reginfo.primary;
 
     DB_ASSERT(env, lp->db_log_inmemory);
@@ -1482,7 +1482,7 @@ void __log_inmem_copyin(DB_LOG *dblp, size_t offset, void *buf, size_t size)
  *	shared memory region.  Called when region is initially created
  *	and when replication is starting up or finds a new master.
  */
-void __log_set_version(ENV *env, uint32_t newver)
+void __log_set_version(struct __env *env, uint32_t newver)
 {
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -1502,7 +1502,7 @@ void __log_set_version(ENV *env, uint32_t newver)
  *	walk backward in the log files looking for the version of the
  *	most recent older log file.
  */
-int __log_get_oldversion(ENV *env, uint32_t *ver)
+int __log_get_oldversion(struct __env *env, uint32_t *ver)
 {
     struct db_dbt rec;
     struct db_lsn lsn;

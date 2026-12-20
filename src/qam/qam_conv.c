@@ -19,7 +19,7 @@
 /*
  *	Swap the bytes on the queue metadata page.
  */
-int __qam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
+int __qam_mswap(struct __env *env __attribute__((unused)), PAGE *pg)
 {
 
 
@@ -43,7 +43,7 @@ int __qam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
  *	stored on disk.
  *  We only need to fix up a few fields in the header
  */
-int __qam_pgin_out(ENV *env, db_pgno_t pg __attribute__((unused)), void *pp, struct db_dbt *cookie)
+int __qam_pgin_out(struct __env *env, db_pgno_t pg __attribute__((unused)), void *pp, struct db_dbt *cookie)
 {
 
     DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;

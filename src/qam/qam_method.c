@@ -258,7 +258,7 @@ static int __qam_rr(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
     struct db *tmpdbp;
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     ret = 0;
 
     if (subdb != NULL && name != NULL) {

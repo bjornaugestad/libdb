@@ -28,16 +28,16 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __db_log_corrupt(ENV *, struct db_lsn *);
-static int __env_init_rec_42(ENV *);
-static int __env_init_rec_43(ENV *);
-static int __env_init_rec_46(ENV *);
-static int __env_init_rec_47(ENV *);
-static int __env_init_rec_48(ENV *);
-static int __log_earliest(ENV *, struct db_log_cursor *, int32_t *, struct db_lsn *);
+static int __db_log_corrupt(struct __env *, struct db_lsn *);
+static int __env_init_rec_42(struct __env *);
+static int __env_init_rec_43(struct __env *);
+static int __env_init_rec_46(struct __env *);
+static int __env_init_rec_47(struct __env *);
+static int __env_init_rec_48(struct __env *);
+static int __log_earliest(struct __env *, struct db_log_cursor *, int32_t *, struct db_lsn *);
 
 static double __lsn_diff(struct db_lsn *, struct db_lsn *, struct db_lsn *, uint32_t, int);
-static int __log_backup(ENV *, struct db_log_cursor *, struct db_lsn *, struct db_lsn *);
+static int __log_backup(struct __env *, struct db_log_cursor *, struct db_lsn *, struct db_lsn *);
 
 /*
  *	Perform recovery.  If max_lsn is non-NULL, then we are trying
@@ -45,7 +45,7 @@ static int __log_backup(ENV *, struct db_log_cursor *, struct db_lsn *, struct d
  * LSN of max_lsn, so we need to roll back sufficiently far for that
  * to work.  See __log_backup for details.
  */
-int __db_apprec(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *max_lsn, struct db_lsn *trunclsn, int update,
+int __db_apprec(struct __env *env, DB_THREAD_INFO *ip, struct db_lsn *max_lsn, struct db_lsn *trunclsn, int update,
     uint32_t flags)
 {
     struct db_dbt data;
@@ -664,7 +664,7 @@ static double __lsn_diff(struct db_lsn *low, struct db_lsn *high, struct db_lsn 
  *
  * Find the latest checkpoint whose ckp_lsn is less than the max lsn.
  */
-static int __log_backup(ENV *env, struct db_log_cursor *logc, struct db_lsn *max_lsn, struct db_lsn *start_lsn)
+static int __log_backup(struct __env *env, struct db_log_cursor *logc, struct db_lsn *max_lsn, struct db_lsn *start_lsn)
 {
     struct db_dbt data;
     struct db_lsn lsn;
@@ -720,7 +720,7 @@ err:
  * earliest recovery time is the time stamp of the first checkpoint record
  * whose checkpoint LSN is greater than the first LSN we process.
  */
-static int __log_earliest(ENV *env, struct db_log_cursor *logc, int32_t *lowtime, struct db_lsn *lowlsn)
+static int __log_earliest(struct __env *env, struct db_log_cursor *logc, int32_t *lowtime, struct db_lsn *lowlsn)
 {
     __txn_ckp_args *ckpargs;
     struct db_lsn first_lsn, lsn;
@@ -766,7 +766,7 @@ static int __log_earliest(ENV *env, struct db_log_cursor *logc, int32_t *lowtime
  * If we are not doing feedback processing (i.e., we are doing txn_recover
  * processing and in_recovery is zero), then last_lsn can be NULL.
  */
-int __env_openfiles(ENV *env, struct db_log_cursor *logc, void *txninfo, struct db_dbt *data, struct db_lsn *open_lsn,
+int __env_openfiles(struct __env *env, struct db_log_cursor *logc, void *txninfo, struct db_dbt *data, struct db_lsn *open_lsn,
     struct db_lsn *last_lsn, double nfiles, int in_recovery)
 {
     struct db_lsn lsn, tlsn;
@@ -811,14 +811,14 @@ int __env_openfiles(ENV *env, struct db_log_cursor *logc, void *txninfo, struct 
     return ret;
 }
 
-static int __db_log_corrupt(ENV *env, struct db_lsn *lsnp)
+static int __db_log_corrupt(struct __env *env, struct db_lsn *lsnp)
 {
     __db_errx(env, DB_STR_A("1522", "Log file corrupt at LSN: [%lu][%lu]", "%lu %lu"),
               (unsigned long)lsnp->file, (unsigned long)lsnp->offset);
     return EINVAL;
 }
 
-int __env_init_rec(ENV *env, uint32_t version)
+int __env_init_rec(struct __env *env, uint32_t version)
 {
     int ret;
 
@@ -916,7 +916,7 @@ err:
     return ret;
 }
 
-static int __env_init_rec_42(ENV *env)
+static int __env_init_rec_42(struct __env *env)
 {
     int ret;
 
@@ -947,7 +947,7 @@ err:
     return ret;
 }
 
-static int __env_init_rec_43(ENV *env)
+static int __env_init_rec_43(struct __env *env)
 {
     int ret;
 
@@ -964,7 +964,7 @@ err:
     return ret;
 }
 
-static int __env_init_rec_46(ENV *env)
+static int __env_init_rec_46(struct __env *env)
 {
     int ret;
 
@@ -976,7 +976,7 @@ err:
     return ret;
 }
 
-static int __env_init_rec_47(ENV *env)
+static int __env_init_rec_47(struct __env *env)
 {
     int ret;
 
@@ -1003,7 +1003,7 @@ err:
     return ret;
 }
 
-static int __env_init_rec_48(ENV *env)
+static int __env_init_rec_48(struct __env *env)
 {
     int ret;
     if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __db_pg_sort_44_recover,

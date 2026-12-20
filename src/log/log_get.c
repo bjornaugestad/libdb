@@ -98,14 +98,14 @@ done:
 }
 
 /* Copy a wire-format LSN without imposing struct alignment on dst. */
-static void log_read_lsn(ENV *env, void *dst, void *src)
+static void log_read_lsn(struct __env *env, void *dst, void *src)
 {
     struct db_lsn lsn;
     LOGCOPY_TOLSN(env, &lsn, src);
     memcpy(dst, &lsn, sizeof lsn);
 }
 
-int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
+int __log_read_record(struct __env *env, struct db **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
     uint32_t size, void **argpp)
 {
     DB_LOG_RECSPEC *sp, *np;

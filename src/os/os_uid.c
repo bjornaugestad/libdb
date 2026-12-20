@@ -17,7 +17,7 @@
 /*
  *	Return a unique 32-bit value.
  */
-void __os_unique_id(ENV *env, uint32_t *idp)
+void __os_unique_id(struct __env *env, uint32_t *idp)
 {
     struct timespec v;
     pid_t pid;

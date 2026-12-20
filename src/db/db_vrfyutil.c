@@ -21,12 +21,12 @@
 #include "dbinc/db_am.h"
 
 static int __db_vrfy_childinc(DBC *, VRFY_CHILDINFO *);
-static int __db_vrfy_pageinfo_create(ENV *, VRFY_PAGEINFO **);
+static int __db_vrfy_pageinfo_create(struct __env *, VRFY_PAGEINFO **);
 
 /*
  *	Allocate and initialize a VRFY_DBINFO structure.
  */
-int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_DBINFO **vdpp)
+int __db_vrfy_dbinfo_create(struct __env *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_DBINFO **vdpp)
 {
     struct db *cdbp, *pgdbp, *pgset;
     int ret;
@@ -108,7 +108,7 @@ err:
  *	Destructor for VRFY_DBINFO.  Destroys VRFY_PAGEINFOs and deallocates
  *	structure.
  */
-int __db_vrfy_dbinfo_destroy(ENV *env, VRFY_DBINFO *vdp)
+int __db_vrfy_dbinfo_destroy(struct __env *env, VRFY_DBINFO *vdp)
 {
     VRFY_CHILDINFO *c;
     int t_ret, ret;
@@ -185,7 +185,7 @@ int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp
 
     /* Case 2. */
     pgdbp = vdp->pgdbp;
-    ENV *env = pgdbp->env;
+    struct __env *env = pgdbp->env;
     memset(&key, 0, sizeof(struct db_dbt));
     memset(&data, 0, sizeof(struct db_dbt));
     f_set(&(&data)->flags, DB_DBT_MALLOC);
@@ -218,7 +218,7 @@ found:
 /*
  *	Put back a VRFY_PAGEINFO that we're done with.
  */
-int __db_vrfy_putpageinfo(ENV *env __attribute__((unused)), VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
+int __db_vrfy_putpageinfo(struct __env *env __attribute__((unused)), VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
 {
     struct db_dbt key = { 0 }, data = { 0 };
     VRFY_PAGEINFO *p;
@@ -253,7 +253,7 @@ int __db_vrfy_putpageinfo(ENV *env __attribute__((unused)), VRFY_DBINFO *vdp, VR
  *	(A mapping from page number to int, used by the *_meta2pgset functions,
  *	as well as for keeping track of which pages the verifier has seen.)
  */
-int __db_vrfy_pgset(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, struct db **dbpp)
+int __db_vrfy_pgset(struct __env *env, DB_THREAD_INFO *ip, uint32_t pgsize, struct db **dbpp)
 {
     struct db *dbp;
     int ret;
@@ -525,7 +525,7 @@ int __db_vrfy_ccclose(DBC *dbc)
 /*
  *	Constructor for VRFY_PAGEINFO;  allocates and initializes.
  */
-static int __db_vrfy_pageinfo_create(ENV *env, VRFY_PAGEINFO **pipp)
+static int __db_vrfy_pageinfo_create(struct __env *env, VRFY_PAGEINFO **pipp)
 {
     VRFY_PAGEINFO *pip;
     int ret;

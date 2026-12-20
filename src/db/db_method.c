@@ -78,7 +78,7 @@ static void __dbh_errx(struct db *, const char *, ...);
 int db_create(struct db **dbpp, DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
+    struct __env *env;
     int ret;
 
     ip = NULL;
@@ -138,7 +138,7 @@ err:
 /*
  *	struct db constructor internal routine.
  */
-int __db_create_internal(struct db **dbpp, ENV *env, uint32_t flags)
+int __db_create_internal(struct db **dbpp, struct __env *env, uint32_t flags)
 {
     struct db *dbp;
     DB_ENV *dbenv;
@@ -750,7 +750,7 @@ int __db_set_flags(struct db *dbp, uint32_t flags)
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if (flags_isset(flags, DB_ENCRYPT) && !env_crypto_on(env)) {
         __db_errx(env, DB_STR("0508", "Database environment not configured for encryption"));

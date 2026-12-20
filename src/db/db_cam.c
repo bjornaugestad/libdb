@@ -29,7 +29,7 @@
 #include "dbinc/db_am.h"
 
 static int __db_s_count(struct db *);
-static int __db_wrlock_err(ENV *);
+static int __db_wrlock_err(struct __env *);
 static int __dbc_del_foreign(DBC *);
 static int __dbc_del_oldskey(struct db *, DBC *, struct db_dbt *, struct db_dbt *, struct db_dbt *);
 static int __dbc_del_secondary(DBC *);
@@ -77,7 +77,7 @@ int __dbc_close(DBC *dbc)
     int ret, t_ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DBC_INTERNAL *cp = dbc->internal;
     DBC *opd = cp->opd;
     ret = 0;
@@ -184,7 +184,7 @@ int __dbc_destroy(DBC *dbc)
     int ret, t_ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /* Remove the cursor from its partition's free queue. */
     {
@@ -227,7 +227,7 @@ int __dbc_cmp(DBC *dbc, DBC *other_dbc, int *result)
     DBC *curr_dbc, *curr_odbc;
     DBC_INTERNAL *dbc_int, *odbc_int;
 
-    ENV *env = dbc->env;
+    struct __env *env = dbc->env;
     int ret = 0;
 
 #ifdef HAVE_PARTITION
@@ -326,7 +326,7 @@ int __dbc_count(DBC *dbc, db_recno_t *recnop)
 {
     int ret;
 
-    ENV *env = dbc->env;
+    struct __env *env = dbc->env;
 
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbc->dbp))
@@ -377,7 +377,7 @@ int __dbc_del(DBC *dbc, uint32_t flags)
     int ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     CDB_LOCKING_INIT(env, dbc);
     f_clear(&dbc->flags, DBC_ERROR);
@@ -484,7 +484,7 @@ int __dbc_bulk_del(DBC *dbc, struct db_dbt *key, uint32_t flags)
 {
     int ret;
 
-    ENV *env = dbc->env;
+    struct __env *env = dbc->env;
 
     DB_ASSERT(env, DB_IS_COMPRESSED(dbc->dbp));
 
@@ -547,7 +547,7 @@ int __dbc_idup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
 
     struct db *dbp = dbc_orig->dbp;
     DBC *dbc_n = *dbcp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if ((ret = __db_cursor_int(dbp, dbc_orig->thread_info, dbc_orig->txn, dbc_orig->dbtype,
                                dbc_orig->internal->root, f_isset(dbc_orig->flags, DBC_OPD) | DBC_DUPLICATE,
@@ -715,7 +715,7 @@ int __dbc_iget(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags
      * functions.
      */
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     dbc_n = NULL;
     opd = NULL;
@@ -1108,7 +1108,7 @@ static inline int __dbc_put_append(DBC *dbc, struct db_dbt *key, struct db_dbt *
     int ret, t_ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     ret = 0;
     DBC *dbc_n = NULL;
 
@@ -1246,7 +1246,7 @@ static inline int __dbc_put_fixed_len(DBC *dbc, struct db_dbt *data, struct db_d
     uint32_t re_len, size;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     ret = 0;
 
     /*
@@ -1312,7 +1312,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, struct db_dbt *pkey, struct db
     uint32_t nskey;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     fdbc = sdbc = NULL;
     struct db *sdbp = NULL;
     t_ret = 0;
@@ -1565,7 +1565,7 @@ static int __dbc_put_primary(DBC *dbc, struct db_dbt *key, struct db_dbt *data, 
     uint32_t nskey, put_state, rmw;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     t_ret = 0;
     put_state = 0;
     struct db *sdbp = NULL;
@@ -1991,7 +1991,7 @@ static int __dbc_del_oldskey(struct db *sdbp, DBC *dbc, struct db_dbt *skey, str
 
     DBC *sdbc = NULL;
     struct db *dbp = sdbp->s_primary;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     nsame = 0;
     rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
 
@@ -2513,7 +2513,7 @@ static int __dbc_pget_recno(DBC *sdbc, struct db_dbt *pkey, struct db_dbt *data,
 
     struct db *sdbp = sdbc->dbp;
     struct db *pdbp = sdbp->s_primary;
-    ENV *env = sdbp->env;
+    struct __env *env = sdbp->env;
     DBC *pdbc = NULL;
     ret = t_ret = 0;
 
@@ -2583,7 +2583,7 @@ perr:
 /*
  * do not have a write lock.
  */
-static int __db_wrlock_err(ENV *env)
+static int __db_wrlock_err(struct __env *env)
 {
     __db_errx(env, DB_STR("0697", "Write attempted on read-only cursor"));
     return EPERM;
@@ -2605,7 +2605,7 @@ static int __dbc_del_secondary(DBC *dbc)
     int ret, t_ret;
 
     struct db *pdbp = dbc->dbp->s_primary;
-    ENV *env = pdbp->env;
+    struct __env *env = pdbp->env;
     uint32_t rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
 
     /*
@@ -2682,7 +2682,7 @@ int __dbc_del_primary(DBC *dbc)
     int ret, t_ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     struct db *sdbp = NULL;
     rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
 
@@ -2810,7 +2810,7 @@ static int __dbc_del_foreign(DBC *dbc)
     int changed, ret, t_ret;
 
     dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     memset(&fkey, 0, sizeof(struct db_dbt));
     memset(&data, 0, sizeof(struct db_dbt));
@@ -3021,7 +3021,7 @@ int __db_s_next(struct db **sdbpp, DB_TXN *txn)
      */
     struct db *sdbp = *sdbpp;
     struct db *pdbp = sdbp->s_primary;
-    ENV *env = pdbp->env;
+    struct __env *env = pdbp->env;
     struct db *closeme = NULL;
 
     if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(env, pdbp->mutex, __FILE__, __LINE__) != 0)
@@ -3059,7 +3059,7 @@ int __db_s_done(struct db *sdbp, DB_TXN *txn)
     int doclose, ret;
 
     struct db *pdbp = sdbp->s_primary;
-    ENV *env = pdbp->env;
+    struct __env *env = pdbp->env;
     doclose = 0;
 
     if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(env, pdbp->mutex, __FILE__, __LINE__) != 0)
@@ -3086,7 +3086,7 @@ static int __db_s_count(struct db *pdbp)
 {
     struct db *sdbp;
 
-    ENV *env = pdbp->env;
+    struct __env *env = pdbp->env;
     int count = 0;
 
     if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(env, pdbp->mutex, __FILE__, __LINE__) != 0)
@@ -3112,7 +3112,7 @@ int __db_buildpartial(struct db *dbp, struct db_dbt *oldrec, struct db_dbt *part
     uint8_t *buf;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     DB_ASSERT(env, f_isset(partial->flags, DB_DBT_PARTIAL));
 
@@ -3182,7 +3182,7 @@ uint32_t __db_partsize(uint32_t nbytes, struct db_dbt *data)
 void __db_check_skeyset(struct db *sdbp, struct db_dbt *skeyp)
 {
     struct db_dbt *first_key, *last_key, *key1, *key2;
-    ENV *env;
+    struct __env *env;
 
     env = sdbp->env;
 

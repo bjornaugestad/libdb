@@ -19,10 +19,10 @@
 #include "dbinc/db_msgbuf.h"
 
 #ifdef HAVE_STATISTICS
-static int __repmgr_print_all(ENV *, uint32_t);
-static int __repmgr_print_sites(ENV *);
-static int __repmgr_print_stats(ENV *, uint32_t);
-static int __repmgr_stat(ENV *, struct db_repmgr_stat **, uint32_t);
+static int __repmgr_print_all(struct __env *, uint32_t);
+static int __repmgr_print_sites(struct __env *);
+static int __repmgr_print_stats(struct __env *, uint32_t);
+static int __repmgr_stat(struct __env *, struct db_repmgr_stat **, uint32_t);
 
 /*
  *	DB_ENV->repmgr_stat pre/post processing.
@@ -31,7 +31,7 @@ int __repmgr_stat_pp(DB_ENV *dbenv, struct db_repmgr_stat **statp, uint32_t flag
 {
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_rep_on(env))
         return __env_not_config(env, "DB_ENV->repmgr_stat", DB_INIT_REP);
@@ -43,9 +43,9 @@ int __repmgr_stat_pp(DB_ENV *dbenv, struct db_repmgr_stat **statp, uint32_t flag
 }
 
 /*
- *	ENV->repmgr_stat.
+ *	struct __env->repmgr_stat.
  */
-static int __repmgr_stat(ENV *env, struct db_repmgr_stat **statp, uint32_t flags)
+static int __repmgr_stat(struct __env *env, struct db_repmgr_stat **statp, uint32_t flags)
 {
     uintmax_t tmp;
 
@@ -78,7 +78,7 @@ int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_rep_on(env))
         return __env_not_config(env, "DB_ENV->repmgr_stat_print", DB_INIT_REP);
@@ -90,7 +90,7 @@ int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
     return (__repmgr_stat_print(env, flags));
 }
 
-int __repmgr_stat_print(ENV *env, uint32_t flags)
+int __repmgr_stat_print(struct __env *env, uint32_t flags)
 {
     int ret;
 
@@ -110,7 +110,7 @@ int __repmgr_stat_print(ENV *env, uint32_t flags)
     return 0;
 }
 
-static int __repmgr_print_stats(ENV *env, uint32_t flags)
+static int __repmgr_print_stats(struct __env *env, uint32_t flags)
 {
     struct db_repmgr_stat *sp;
     int ret;
@@ -132,7 +132,7 @@ static int __repmgr_print_stats(ENV *env, uint32_t flags)
     return 0;
 }
 
-static int __repmgr_print_sites(ENV *env)
+static int __repmgr_print_sites(struct __env *env)
 {
     struct db_repmgr_site *list;
     struct db_msgbuf mb;
@@ -168,7 +168,7 @@ static int __repmgr_print_sites(ENV *env)
 /*
  *	Display debugging replication manager statistics.
  */
-static int __repmgr_print_all(ENV *env __attribute__((unused)), uint32_t flags __attribute__((unused)))
+static int __repmgr_print_all(struct __env *env __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     return 0;
 }
@@ -195,7 +195,7 @@ int __repmgr_site_list(DB_ENV *dbenv, unsigned int *countp, struct db_repmgr_sit
     int eid, locked, ret;
     unsigned int count, i;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
 

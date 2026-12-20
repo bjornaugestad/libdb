@@ -36,7 +36,7 @@ int __qam_fprobe(DBC *dbc, db_pgno_t pgno, void *addrp, qam_probe_mode mode,
 {
     struct db *dbp;
     DB_MPOOLFILE *mpf;
-    ENV *env;
+    struct __env *env;
     MPFARRAY *array;
     QUEUE *qp;
     uint8_t fid[DB_FILE_ID_LEN];
@@ -380,7 +380,7 @@ int __qam_extent_maxpage(struct db *dbp, db_pgno_t *maxpagep)
     int cnt, i, found, ret;
     char *buf, *dirbuf, **names;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     QUEUE *qp = (QUEUE *)dbp->q_internal;
     buf = dirbuf = NULL;
     names = NULL;
@@ -448,7 +448,7 @@ int __qam_fclose(struct db *dbp, db_pgno_t pgnoaddr)
 {
 
     int ret = 0;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     QUEUE *qp = (QUEUE *)dbp->q_internal;
 
     if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
@@ -486,7 +486,7 @@ int __qam_fremove(struct db *dbp, db_pgno_t pgnoaddr)
 {
 
     QUEUE *qp = (QUEUE *)dbp->q_internal;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     int ret = 0;
 
     if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
@@ -573,7 +573,7 @@ int __qam_gen_filelist(struct db *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **file
     db_recno_t i, current, first, stop, rec_extent;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     QUEUE *qp = (QUEUE *)dbp->q_internal;
     *filelistp = NULL;
@@ -672,7 +672,7 @@ err:
 /*
  * generate a list of extent files names.
  */
-int __qam_extent_names(ENV *env, char *name, char ***namelistp)
+int __qam_extent_names(struct __env *env, char *name, char ***namelistp)
 {
     struct db *dbp;
     DB_THREAD_INFO *ip;
@@ -771,7 +771,7 @@ void __qam_exid(struct db *dbp, uint8_t *fidp, uint32_t exnum)
  */
 int __qam_nameop(struct db *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
 {
-    ENV *env;
+    struct __env *env;
     QUEUE *qp;
     size_t exlen, fulllen, len;
     uint8_t fid[DB_FILE_ID_LEN];

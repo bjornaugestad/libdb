@@ -63,7 +63,7 @@ int __heap_metachk(struct db *dbp, const char *name, HEAPMETA *hm)
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     HEAP *h = (HEAP *)dbp->heap_internal;
 
     /*
@@ -193,7 +193,7 @@ int __heap_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp,
     db_pgno_t pgno;
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     void *buf = NULL;
     HEAP *h = (HEAP *)dbp->heap_internal;
@@ -361,7 +361,7 @@ done:
 static void __heap_init_meta(struct db *dbp, HEAPMETA *meta, db_pgno_t pgno, struct db_lsn *lsnp)
 {
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     HEAP *h = dbp->heap_internal;
 
     memset(meta, 0, sizeof(HEAPMETA));

@@ -72,7 +72,7 @@ int TestLeaseTableResize(CuTest *ct)
         DB_INIT_MPOOL | DB_INIT_TXN | DB_INIT_REP, 0));
     CuAssertIntEquals(ct, 0, dbenv->rep_start(dbenv, NULL, DB_REP_MASTER));
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     REP *rep = env->env_rep_handle->region;
     REGINFO *infop = env->env_reginfo;
     CuAssertTrue(ct, rep->rep_lease_off != INVALID_ROFF);

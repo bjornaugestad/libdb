@@ -36,7 +36,7 @@
 /*
  *	kqueue aio not configured.
  */
-int __os_aio_kqueue_init(ENV *env __attribute__((unused)), DB_AIO_CONTEXT *ctx __attribute__((unused)))
+int __os_aio_kqueue_init(struct __env *env __attribute__((unused)), DB_AIO_CONTEXT *ctx __attribute__((unused)))
 {
     return DB_OPNOTSUP;
 }

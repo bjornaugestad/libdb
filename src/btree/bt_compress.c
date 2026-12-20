@@ -2112,7 +2112,7 @@ static int __bamc_compress_iput(DBC *dbc, struct db_dbt *key, struct db_dbt *dat
 
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     struct db *dbp = dbc->dbp;
-    ENV *env = dbc->env;
+    struct __env *env = dbc->env;
 
     memset(&pdata, 0, sizeof(struct db_dbt));
     memset(&empty, 0, sizeof(struct db_dbt));
@@ -2604,7 +2604,7 @@ int __bam_compress_salvage(struct db *dbp, VRFY_DBINFO *vdp, void *handle,
     int ret, t_ret;
     uint32_t datasize, size;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     memset(&key1, 0, sizeof(struct db_dbt));
     memset(&key2, 0, sizeof(struct db_dbt));

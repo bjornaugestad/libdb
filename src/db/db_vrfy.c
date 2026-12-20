@@ -35,7 +35,7 @@
  * check only for a subset of possible problems).
  */
 
-static unsigned int __db_guesspgsize(ENV *, DB_FH *);
+static unsigned int __db_guesspgsize(struct __env *, DB_FH *);
 static int __db_is_valid_magicno(uint32_t, DBTYPE *);
 static int __db_meta2pgset(struct db *, VRFY_DBINFO *, db_pgno_t, uint32_t, struct db *);
 static int __db_salvage __P((struct db *, VRFY_DBINFO *, db_pgno_t, void *, int (*)(void *, const void *),
@@ -80,7 +80,7 @@ int __db_verify_internal(struct db *dbp, const char *fname, const char *dname, v
     DB_THREAD_INFO *ip;
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "struct db->verify");
 
@@ -110,7 +110,7 @@ static int __db_verify_arg(struct db *dbp, const char *dname, void *handle, uint
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if ((ret = __db_fchk(env, "struct db->verify", flags, VERIFY_FLAGS)) != 0)
         return ret;
@@ -165,7 +165,7 @@ int __db_verify(struct db *dbp, DB_THREAD_INFO *ip, const char *name, const char
 {
     int has_subdbs, isbad, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_FH *fhp = NULL;
     VRFY_DBINFO *vdp = NULL;
     char *real_name = NULL;
@@ -404,7 +404,7 @@ static int __db_vrfy_getpagezero(struct db *dbp, DB_FH *fhp, const char *name, u
     int ret, t_ret;
     size_t nr;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if (f_isset(dbp->flags, DB_AM_INMEM)) {
         /*
@@ -469,7 +469,7 @@ static int __db_vrfy_pagezero(struct db *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, cons
     uint32_t flags)
 {
     DBMETA *meta;
-    ENV *env;
+    struct __env *env;
     VRFY_PAGEINFO *pip;
     db_pgno_t freelist;
     int isbad, ret, swapped;
@@ -660,7 +660,7 @@ static int __db_vrfy_walkpages(struct db *dbp, VRFY_DBINFO *vdp, void *handle,
     db_pgno_t i;
     int ret, t_ret, isbad;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     PAGE *h = NULL;
     ret = isbad = t_ret = 0;
@@ -867,7 +867,7 @@ static int __db_vrfy_structure(struct db *dbp, VRFY_DBINFO *vdp, const char *dbn
 
     isbad = 0;
     VRFY_PAGEINFO *pip = NULL;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     struct db *pgset = vdp->pgset;
 
     /*
@@ -1049,7 +1049,7 @@ int __db_vrfy_common(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, 
     int ret, t_ret;
     uint8_t *p;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
     if (ret != 0)
@@ -1131,7 +1131,7 @@ static int __db_vrfy_invalid(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_
     VRFY_PAGEINFO *pip;
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
     if (ret != 0)
@@ -1165,7 +1165,7 @@ int __db_vrfy_datapage(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno
     uint32_t smallest_entry;
     int isbad, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
     if (ret != 0)
@@ -1301,7 +1301,7 @@ int __db_vrfy_meta(struct db *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgn
     int isbad, ret, t_ret;
 
     isbad = 0;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
     if (ret != 0)
@@ -1434,7 +1434,7 @@ static int __db_vrfy_freelist(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, 
     db_pgno_t cur_pgno, next_pgno;
     int p, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     struct db *pgset = vdp->pgset;
     DB_ASSERT(env, pgset != NULL);
 
@@ -1510,7 +1510,7 @@ static int __db_vrfy_subdbs(struct db *dbp, VRFY_DBINFO *vdp, const char *dbname
 
     isbad = 0;
     DBC *dbc = NULL;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if ((ret = __db_master_open(dbp, vdp->thread_info, NULL, dbname, DB_RDONLY, 0, &mdbp)) != 0)
         return ret;
@@ -1623,7 +1623,7 @@ static int __db_vrfy_orderchkonly(struct db *dbp, VRFY_DBINFO *vdp, const char *
 
     pgset = NULL;
     DBC *pgsc = NULL;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     currpg = h = NULL;
 
@@ -1772,7 +1772,7 @@ int __db_salvage_pg(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, v
     VRFY_PAGEINFO *pip;
     int keyflag, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_ASSERT(env, flags_isset(flags, DB_SALVAGE));
 
     /*
@@ -1934,7 +1934,7 @@ static int __db_salvage_unknowns(struct db *dbp, VRFY_DBINFO *vdp, void *handle,
     void *ovflbuf;
 
     DBC *dbc = NULL;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
 
     dbt_init(&unkdbt, "UNKNOWN", sizeof("UNKNOWN") - 1);
@@ -2071,7 +2071,7 @@ int __db_vrfy_inpitem(struct db *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int i
     BKEYDATA *bk;
     db_indx_t *inp, offset, len;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     DB_ASSERT(env, himarkp != NULL);
     inp = p_inp(dbp, h);
@@ -2167,7 +2167,7 @@ int __db_vrfy_duptype(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
     VRFY_PAGEINFO *pip;
     int ret, isbad;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     isbad = 0;
 
     ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
@@ -2295,7 +2295,7 @@ static int __db_salvage_all(struct db *dbp, VRFY_DBINFO *vdp, void *handle,
 
     *hassubsp = 0;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     struct db *pgset = NULL;
     DBC *pgsc = NULL;
     DB_MPOOLFILE *mpf = dbp->mpf;
@@ -2385,7 +2385,7 @@ static int __db_salvage_subdbpg(struct db *dbp, VRFY_DBINFO *vdp, PAGE *master, 
     db_pgno_t meta_pgno;
     int ret, err_ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     ret = err_ret = 0;
     char *subdbname = NULL;
@@ -2540,7 +2540,7 @@ static int __db_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, v
     db_pgno_t p;
     int err_ret, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     err_ret = ret = t_ret = 0;
     DBC *pgsc = NULL;
@@ -2660,7 +2660,7 @@ static int __db_meta2pgset(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uin
  *	Try to guess what the pagesize is if the one on the meta page
  *	and the one in the db are invalid.
  */
-static unsigned int __db_guesspgsize(ENV *env, DB_FH *fhp)
+static unsigned int __db_guesspgsize(struct __env *env, DB_FH *fhp)
 {
     db_pgno_t i;
     size_t nr;

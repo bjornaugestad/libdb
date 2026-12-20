@@ -15,7 +15,7 @@
 /*
  *	Open a file descriptor (including page size and log size information).
  */
-int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unused)), uint32_t flags, int mode,
+int __os_open(struct __env *env, const char *name, uint32_t page_size __attribute__((unused)), uint32_t flags, int mode,
     DB_FH **fhpp)
 {
     DB_FH *fhp;

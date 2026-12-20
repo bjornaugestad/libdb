@@ -33,7 +33,7 @@ static void fdlist_remove(struct __fdlist *head, DB_FH *fhp)
 /*
  *	Open a file, using POSIX 1003.1 open flags.
  */
-int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhpp)
+int __os_openhandle(struct __env *env, const char *name, int flags, int mode, DB_FH **fhpp)
 {
     DB_FH *fhp;
     unsigned int nrepeat, retries;
@@ -44,7 +44,7 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
      * can't unlink temporary files immediately, we use the name to unlink
      * the temporary file when the file handle is closed.
      *
-     * Lock the ENV handle and insert the new file handle on the list.
+     * Lock the struct __env handle and insert the new file handle on the list.
      */
     fhp = calloc(1, sizeof(DB_FH));
     ret = 0;
@@ -147,14 +147,14 @@ err:
 /*
  *	Close a file.
  */
-int __os_closehandle(ENV *env, DB_FH *fhp)
+int __os_closehandle(struct __env *env, DB_FH *fhp)
 {
     DB_ENV *dbenv;
 
     int ret = 0;
 
     /*
-     * If we linked the DB_FH handle into the ENV, it needs to be
+     * If we linked the DB_FH handle into the struct __env, it needs to be
      * unlinked.
      */
     DB_ASSERT(env, env != NULL || !fh_isset_flags(fhp, DB_FH_ENVLINK));
@@ -166,7 +166,7 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
 
         if (fh_isset_flags(fhp, DB_FH_ENVLINK)) {
             /*
-             * Lock the ENV handle and remove this file
+             * Lock the struct __env handle and remove this file
              * handle from the list.
              */
             if ((env->env_mtx_env) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_env, __FILE__, __LINE__) != 0)

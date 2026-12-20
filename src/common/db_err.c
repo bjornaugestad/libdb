@@ -28,7 +28,7 @@
 /*
  *	General flags checking routine.
  */
-int __db_fchk(ENV *env, const char *name, uint32_t flags, uint32_t ok_flags)
+int __db_fchk(struct __env *env, const char *name, uint32_t flags, uint32_t ok_flags)
 {
     return (flags_isset(flags, ~ok_flags) ? __db_ferr(env, name, 0) : 0);
 }
@@ -36,7 +36,7 @@ int __db_fchk(ENV *env, const char *name, uint32_t flags, uint32_t ok_flags)
 /*
  *	General combination flags checking routine.
  */
-int __db_fcchk(ENV *env, const char *name, uint32_t flags, uint32_t flag1, uint32_t flag2)
+int __db_fcchk(struct __env *env, const char *name, uint32_t flags, uint32_t flag1, uint32_t flag2)
 {
     return (flags_isset(flags, flag1) && flags_isset(flags, flag2) ? __db_ferr(env, name, 1) : 0);
 }
@@ -44,7 +44,7 @@ int __db_fcchk(ENV *env, const char *name, uint32_t flags, uint32_t flag1, uint3
 /*
  *	Common flag errors.
  */
-int __db_ferr(const ENV *env, const char *name, int iscombo)
+int __db_ferr(const struct __env *env, const char *name, int iscombo)
 {
     if (iscombo)
         __db_errx(env, DB_STR_A("0054", "illegal flag combination specified to %s", "%s"), name);
@@ -57,7 +57,7 @@ int __db_ferr(const ENV *env, const char *name, int iscombo)
 /*
  *	Common flag-needs-locking message.
  */
-int __db_fnl(const ENV *env, const char *name)
+int __db_fnl(const struct __env *env, const char *name)
 {
     __db_errx(env,
               DB_STR_A("0056",
@@ -85,7 +85,7 @@ int __db_pgerr(struct db *dbp, db_pgno_t pgno, int errval)
 /*
  *	Error when a page has the wrong format.
  */
-int __db_pgfmt(ENV *env, db_pgno_t pgno)
+int __db_pgfmt(struct __env *env, db_pgno_t pgno)
 {
     __db_errx(env, DB_STR_A("0058", "page %lu: illegal page type or format", "%lu"), (unsigned long)pgno);
     return (__env_panic(env, EINVAL));
@@ -95,7 +95,7 @@ int __db_pgfmt(ENV *env, db_pgno_t pgno)
 /*
  *	Error when an assertion fails.  Only checked if NDEBUG is not defined.
  */
-void __db_assert(const ENV *env, const char *e, const char *file, int line)
+void __db_assert(const struct __env *env, const char *e, const char *file, int line)
 {
     if (DB_GLOBAL(gl_j_assert) != NULL)
         DB_GLOBAL(gl_j_assert)(e, file, line);
@@ -112,7 +112,7 @@ void __db_assert(const ENV *env, const char *e, const char *file, int line)
 /*
  *	Just report that someone else paniced.
  */
-int __env_panic_msg(const ENV *env)
+int __env_panic_msg(const struct __env *env)
 {
     DB_ENV *dbenv = env->env_dbenv;
     int ret = DB_RUNRECOVERY;
@@ -137,7 +137,7 @@ int __env_panic_msg(const ENV *env)
 /*
  *	Lock out the database environment due to unrecoverable error.
  */
-int __env_panic(const ENV *env, int errval)
+int __env_panic(const struct __env *env, int errval)
 {
 
     if (env != NULL) {
@@ -329,7 +329,7 @@ void db_real_err(const DB_ENV *dbenv, int error, db_error_set_t error_set,
 /*
  *	Standard error routine.
  */
-void __db_syserr(const ENV *env, int error, const char *fmt, ...)
+void __db_syserr(const struct __env *env, int error, const char *fmt, ...)
 {
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
@@ -347,7 +347,7 @@ void __db_syserr(const ENV *env, int error, const char *fmt, ...)
 /*
  *	Standard error routine.
  */
-void __db_err(const ENV *env, int error, const char *fmt, ...)
+void __db_err(const struct __env *env, int error, const char *fmt, ...)
 {
     const DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
@@ -364,7 +364,7 @@ void __db_err(const ENV *env, int error, const char *fmt, ...)
 /*
  *	Standard error routine.
  */
-void __db_errx(const ENV *env, const char *fmt, ...)
+void __db_errx(const struct __env *env, const char *fmt, ...)
 {
     const DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
@@ -473,7 +473,7 @@ void db_real_msg(const DB_ENV *dbenv, const char *fmt, va_list ap)
 /*
  *	Standard struct db stat message routine.
  */
-void __db_msg(const ENV *env, const char *fmt, ...)
+void __db_msg(const struct __env *env, const char *fmt, ...)
 {
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
     va_list ap;
@@ -486,7 +486,7 @@ void __db_msg(const ENV *env, const char *fmt, ...)
  *	Replication system message routine.
  */
 void
-__db_repmsg(const ENV *env, const char *fmt, ...)
+__db_repmsg(const struct __env *env, const char *fmt, ...)
 {
     va_list ap;
     char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
@@ -501,7 +501,7 @@ __db_repmsg(const ENV *env, const char *fmt, ...)
 /*
  * report internal error
  */
-int __db_unknown_flag(ENV *env, char *routine, uint32_t flag)
+int __db_unknown_flag(struct __env *env, char *routine, uint32_t flag)
 {
     __db_errx(env, DB_STR_A("0093", "%s: Unknown flag: %#x", "%s %#x"), routine, (unsigned int)flag);
 
@@ -515,7 +515,7 @@ int __db_unknown_flag(ENV *env, char *routine, uint32_t flag)
 /*
  * report internal database type error
  */
-int __db_unknown_type(ENV *env, char *routine, DBTYPE type)
+int __db_unknown_type(struct __env *env, char *routine, DBTYPE type)
 {
     __db_errx(env, DB_STR_A("0094", "%s: Unexpected database type: %s", "%s %s"), routine,
               __db_dbtype_to_string(type));
@@ -530,7 +530,7 @@ int __db_unknown_type(ENV *env, char *routine, DBTYPE type)
 /*
  * report unexpected database code path error.
  */
-int __db_unknown_path(ENV *env, char *routine)
+int __db_unknown_path(struct __env *env, char *routine)
 {
     __db_errx(env, DB_STR_A("0095", "%s: Unexpected code path error", "%s"), routine);
 
@@ -548,7 +548,7 @@ int __db_check_txn(struct db *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int rea
 {
     int related, ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * If we are in recovery or aborting a transaction, then we
@@ -653,7 +653,7 @@ open_err:
 /*
  *	Transaction has allready been deadlocked.
  */
-int __db_txn_deadlock_err(ENV *env, DB_TXN *txn)
+int __db_txn_deadlock_err(struct __env *env, DB_TXN *txn)
 {
 
     const char *name = NULL;
@@ -669,7 +669,7 @@ int __db_txn_deadlock_err(ENV *env, DB_TXN *txn)
 /*
  *	struct db handle must be in an environment that supports transactions.
  */
-int __db_not_txn_env(ENV *env)
+int __db_not_txn_env(struct __env *env)
 {
     __db_errx(env, DB_STR("0103", "struct db environment not configured for transactions"));
     return EINVAL;
@@ -678,7 +678,7 @@ int __db_not_txn_env(ENV *env)
 /*
  *	Fixed record length exceeded error message.
  */
-int __db_rec_toobig(ENV *env, uint32_t data_len, uint32_t fixed_rec_len)
+int __db_rec_toobig(struct __env *env, uint32_t data_len, uint32_t fixed_rec_len)
 {
     __db_errx(env,
               DB_STR_A("0104", "%lu larger than database's maximum record length %lu", "%lu %lu"),
@@ -689,7 +689,7 @@ int __db_rec_toobig(ENV *env, uint32_t data_len, uint32_t fixed_rec_len)
 /*
  *	Fixed record replacement length error message.
  */
-int __db_rec_repl(ENV *env, uint32_t data_size, uint32_t data_dlen)
+int __db_rec_repl(struct __env *env, uint32_t data_size, uint32_t data_dlen)
 {
     __db_errx(env,
               DB_STR_A("0105",
@@ -707,7 +707,7 @@ int __db_rec_repl(ENV *env, uint32_t data_size, uint32_t data_dlen)
 int __dbc_logging(DBC *dbc)
 {
     DB_REP *db_rep;
-    ENV *env;
+    struct __env *env;
     int ret;
 
     env = dbc->env;
@@ -769,7 +769,7 @@ err:
 /*
  *	Display the log sequence error message.
  */
-int __db_check_lsn(ENV *env, struct db_lsn *lsn, struct db_lsn *prev)
+int __db_check_lsn(struct __env *env, struct db_lsn *lsn, struct db_lsn *prev)
 {
     __db_errx(env,
               DB_STR_A("0110", "Log sequence error: page LSN %lu %lu; previous LSN %lu %lu",
@@ -782,7 +782,7 @@ int __db_check_lsn(ENV *env, struct db_lsn *lsn, struct db_lsn *prev)
 /*
  *	Common readonly message.
  */
-int __db_rdonly(const ENV *env, const char *name)
+int __db_rdonly(const struct __env *env, const char *name)
 {
     __db_errx(env, DB_STR_A("0111", "%s: attempt to modify a read-only database", "%s"), name);
     return EACCES;
@@ -801,7 +801,7 @@ int __db_space_err(const struct db *dbp)
 /*
  *	Common failed thread  message.
  */
-int __db_failed(const ENV *env, const char *msg, pid_t pid, db_threadid_t tid)
+int __db_failed(const struct __env *env, const char *msg, pid_t pid, db_threadid_t tid)
 {
     DB_ENV *dbenv = env->env_dbenv;
     char buf[DB_THREADID_STRLEN];

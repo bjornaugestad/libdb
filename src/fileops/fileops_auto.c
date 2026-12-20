@@ -75,7 +75,7 @@ DB_LOG_RECSPEC __fop_file_remove_desc[] = {
     {LOGREC_ARG, SSZ(__fop_file_remove_args, appname), "appname", "%lu"},
     {LOGREC_ARG, SSZ(__fop_file_remove_args, child), "child", "%lx"},
     {LOGREC_Done, 0, "", ""}};
-int __fop_init_recover(ENV *env, DB_DISTAB *dtabp)
+int __fop_init_recover(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 

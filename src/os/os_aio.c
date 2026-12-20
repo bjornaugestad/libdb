@@ -29,7 +29,7 @@
  *	Create an AIO context.  Selects a platform backend if one is available
  *	and enabled, else uses the synchronous fallback.
  */
-int __os_aio_create(ENV *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
+int __os_aio_create(struct __env *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
 {
     DB_AIO_CONTEXT *ctx;
     int ret;
@@ -86,7 +86,7 @@ int __os_aio_create(ENV *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
  *	Submit one op.  The synchronous backend performs it now and runs the
  *	completion inline; a real backend queues it for later reaping.
  */
-int __os_aio_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
+int __os_aio_submit(struct __env *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 {
 
     if (ctx->backend != NULL)
@@ -105,7 +105,7 @@ int __os_aio_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
  *	Reap up to "max" completions (max < 0 means all ready).  For the
  *	synchronous backend there is never anything outstanding.
  */
-int __os_aio_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
+int __os_aio_reap(struct __env *env, DB_AIO_CONTEXT *ctx, int max, int wait)
 {
     if (ctx->backend != NULL)
         return (ctx->backend->reap(env, ctx, max, wait));
@@ -117,7 +117,7 @@ int __os_aio_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
 /*
  *	Tear down an AIO context.
  */
-int __os_aio_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
+int __os_aio_destroy(struct __env *env, DB_AIO_CONTEXT *ctx)
 {
 
     int ret = 0;
@@ -133,7 +133,7 @@ int __os_aio_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
 /*
  *	Return 1 if a real (non-synchronous) async backend is active.
  */
-int __os_aio_available(ENV *env __attribute__((unused)))
+int __os_aio_available(struct __env *env __attribute__((unused)))
 {
     return 0; /* overridden per-context; see __os_aio_ctx_available */
 }

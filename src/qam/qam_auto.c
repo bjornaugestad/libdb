@@ -46,7 +46,7 @@ DB_LOG_RECSPEC __qam_delext_desc[] = {{LOGREC_DB, SSZ(__qam_delext_args, fileid)
                                       {LOGREC_ARG, SSZ(__qam_delext_args, recno), "recno", "%lu"},
                                       {LOGREC_DBT, SSZ(__qam_delext_args, data), "data", ""},
                                       {LOGREC_Done, 0, "", ""}};
-int __qam_init_recover(ENV *env, DB_DISTAB *dtabp)
+int __qam_init_recover(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 

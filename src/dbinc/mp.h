@@ -89,7 +89,7 @@ struct __db_mpool {
      * The env and reginfo fields are not thread protected, as they are
      * initialized during mpool creation, and not modified again.
      */
-    ENV *env;         /* Enclosing environment. */
+    struct __env *env;         /* Enclosing environment. */
     REGINFO *reginfo; /* Underlying cache regions. */
 
     /*
@@ -918,7 +918,7 @@ typedef struct __bh_sample {
  *	pinned buffer and held file-handle reference to release on completion.
  */
 typedef struct __memp_pgw {
-    ENV *env;
+    struct __env *env;
     DB_MPOOLFILE *dbmfp;
     DB_MPOOL_HASH *hp;
     BH *bhp;

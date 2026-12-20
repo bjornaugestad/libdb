@@ -35,7 +35,7 @@ static inline int __db_addrem_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *r
                              __db_addrem_desc, opcode, pgno, indx, nbytes, hdr, dbt, pagelsn));
 }
 
-static inline int __db_addrem_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_addrem_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                    __db_addrem_args **arg)
 {
     *arg = NULL;
@@ -58,7 +58,7 @@ typedef struct ___db_addrem_42_args {
 } __db_addrem_42_args;
 
 extern DB_LOG_RECSPEC __db_addrem_42_desc[];
-static inline int __db_addrem_42_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_addrem_42_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                       __db_addrem_42_args **arg)
 {
     *arg = NULL;
@@ -95,7 +95,7 @@ static inline int __db_big_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_
         __db_big_desc, opcode, pgno, prev_pgno, next_pgno, dbt, pagelsn, prevlsn, nextlsn));
 }
 
-static inline int __db_big_read(ENV *env, struct db **dbpp, void *td, void *data, __db_big_args **arg)
+static inline int __db_big_read(struct __env *env, struct db **dbpp, void *td, void *data, __db_big_args **arg)
 {
     *arg = NULL;
     return (
@@ -118,7 +118,7 @@ typedef struct ___db_big_42_args {
 } __db_big_42_args;
 
 extern DB_LOG_RECSPEC __db_big_42_desc[];
-static inline int __db_big_42_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_big_42_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                    __db_big_42_args **arg)
 {
     *arg = NULL;
@@ -147,7 +147,7 @@ static inline int __db_ovref_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *re
                              __db_ovref_desc, pgno, adjust, lsn));
 }
 
-static inline int __db_ovref_read(ENV *env, struct db **dbpp, void *td, void *data, __db_ovref_args **arg)
+static inline int __db_ovref_read(struct __env *env, struct db **dbpp, void *td, void *data, __db_ovref_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __db_ovref_desc, sizeof(__db_ovref_args),
@@ -169,7 +169,7 @@ typedef struct ___db_relink_42_args {
 } __db_relink_42_args;
 
 extern DB_LOG_RECSPEC __db_relink_42_desc[];
-static inline int __db_relink_42_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_relink_42_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                       __db_relink_42_args **arg)
 {
     *arg = NULL;
@@ -189,7 +189,7 @@ typedef struct ___db_debug_args {
 } __db_debug_args;
 
 extern DB_LOG_RECSPEC __db_debug_desc[];
-static inline int __db_debug_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __db_debug_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                  const struct db_dbt *op, int32_t fileid, const struct db_dbt *key, const struct db_dbt *data,
                                  uint32_t arg_flags)
 {
@@ -200,7 +200,7 @@ static inline int __db_debug_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp
                              __db_debug_desc, op, fileid, key, data, arg_flags));
 }
 
-static inline int __db_debug_read(ENV *env, void *data, __db_debug_args **arg)
+static inline int __db_debug_read(struct __env *env, void *data, __db_debug_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __db_debug_desc, sizeof(__db_debug_args),
@@ -226,7 +226,7 @@ static inline int __db_noop_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret
                              __db_noop_desc, pgno, prevlsn));
 }
 
-static inline int __db_noop_read(ENV *env, struct db **dbpp, void *td, void *data, __db_noop_args **arg)
+static inline int __db_noop_read(struct __env *env, struct db **dbpp, void *td, void *data, __db_noop_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __db_noop_desc, sizeof(__db_noop_args),
@@ -247,7 +247,7 @@ typedef struct ___db_pg_alloc_42_args {
 } __db_pg_alloc_42_args;
 
 extern DB_LOG_RECSPEC __db_pg_alloc_42_desc[];
-static inline int __db_pg_alloc_42_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_pg_alloc_42_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                         __db_pg_alloc_42_args **arg)
 {
     *arg = NULL;
@@ -283,7 +283,7 @@ static inline int __db_pg_alloc_log(struct db *dbp, DB_TXN *txnp, struct db_lsn 
         __db_pg_alloc_desc, meta_lsn, meta_pgno, page_lsn, pgno, ptype, next, last_pgno));
 }
 
-static inline int __db_pg_alloc_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_pg_alloc_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                      __db_pg_alloc_args **arg)
 {
     *arg = NULL;
@@ -304,7 +304,7 @@ typedef struct ___db_pg_free_42_args {
 } __db_pg_free_42_args;
 
 extern DB_LOG_RECSPEC __db_pg_free_42_desc[];
-static inline int __db_pg_free_42_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_pg_free_42_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                        __db_pg_free_42_args **arg)
 {
     *arg = NULL;
@@ -338,7 +338,7 @@ static inline int __db_pg_free_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *
                          __db_pg_free_desc, pgno, meta_lsn, meta_pgno, header, next, last_pgno));
 }
 
-static inline int __db_pg_free_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_pg_free_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                     __db_pg_free_args **arg)
 {
     *arg = NULL;
@@ -353,14 +353,14 @@ typedef struct ___db_cksum_args {
 } __db_cksum_args;
 
 extern DB_LOG_RECSPEC __db_cksum_desc[];
-static inline int __db_cksum_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags)
+static inline int __db_cksum_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___db_cksum, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn),
                              __db_cksum_desc));
 }
 
-static inline int __db_cksum_read(ENV *env, void *data, __db_cksum_args **arg)
+static inline int __db_cksum_read(struct __env *env, void *data, __db_cksum_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __db_cksum_desc, sizeof(__db_cksum_args),
@@ -381,7 +381,7 @@ typedef struct ___db_pg_freedata_42_args {
 } __db_pg_freedata_42_args;
 
 extern DB_LOG_RECSPEC __db_pg_freedata_42_desc[];
-static inline int __db_pg_freedata_42_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_pg_freedata_42_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                            __db_pg_freedata_42_args **arg)
 {
     *arg = NULL;
@@ -417,7 +417,7 @@ static inline int __db_pg_freedata_log(struct db *dbp, DB_TXN *txnp, struct db_l
         __db_pg_freedata_desc, pgno, meta_lsn, meta_pgno, header, next, last_pgno, data));
 }
 
-static inline int __db_pg_freedata_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_pg_freedata_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                         __db_pg_freedata_args **arg)
 {
     *arg = NULL;
@@ -446,7 +446,7 @@ static inline int __db_pg_init_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *
                              __db_pg_init_desc, pgno, header, data));
 }
 
-static inline int __db_pg_init_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_pg_init_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                     __db_pg_init_args **arg)
 {
     *arg = NULL;
@@ -468,7 +468,7 @@ typedef struct ___db_pg_sort_44_args {
 } __db_pg_sort_44_args;
 
 extern DB_LOG_RECSPEC __db_pg_sort_44_desc[];
-static inline int __db_pg_sort_44_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_pg_sort_44_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                        __db_pg_sort_44_args **arg)
 {
     *arg = NULL;
@@ -504,7 +504,7 @@ static inline int __db_pg_trunc_log(struct db *dbp, DB_TXN *txnp, struct db_lsn 
         __db_pg_trunc_desc, meta, meta_lsn, last_free, last_lsn, next_free, last_pgno, list));
 }
 
-static inline int __db_pg_trunc_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_pg_trunc_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                      __db_pg_trunc_args **arg)
 {
     *arg = NULL;
@@ -536,7 +536,7 @@ static inline int __db_realloc_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *
                              __db_realloc_desc, prev_pgno, page_lsn, next_free, ptype, list));
 }
 
-static inline int __db_realloc_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_realloc_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                     __db_realloc_args **arg)
 {
     *arg = NULL;
@@ -570,7 +570,7 @@ static inline int __db_relink_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *r
         __db_relink_desc, pgno, new_pgno, prev_pgno, lsn_prev, next_pgno, lsn_next));
 }
 
-static inline int __db_relink_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __db_relink_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                    __db_relink_args **arg)
 {
     *arg = NULL;
@@ -605,7 +605,7 @@ static inline int __db_merge_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *re
                              __db_merge_desc, pgno, lsn, npgno, nlsn, hdr, data, pg_copy));
 }
 
-static inline int __db_merge_read(ENV *env, struct db **dbpp, void *td, void *data, __db_merge_args **arg)
+static inline int __db_merge_read(struct __env *env, struct db **dbpp, void *td, void *data, __db_merge_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __db_merge_desc, sizeof(__db_merge_args),
@@ -636,7 +636,7 @@ static inline int __db_pgno_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret
                              __db_pgno_desc, pgno, lsn, indx, opgno, npgno));
 }
 
-static inline int __db_pgno_read(ENV *env, struct db **dbpp, void *td, void *data, __db_pgno_args **arg)
+static inline int __db_pgno_read(struct __env *env, struct db **dbpp, void *td, void *data, __db_pgno_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __db_pgno_desc, sizeof(__db_pgno_args),

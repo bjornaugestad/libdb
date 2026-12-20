@@ -26,7 +26,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
     DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
     DB_TXN *ancestor;
-    ENV *env;
+    struct __env *env;
     MPOOL *c_mp;
 #ifdef DIAG_MVCC
     MPOOLFILE *mfp;
@@ -138,7 +138,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
 int __memp_shared(DB_MPOOLFILE *dbmfp, void *pgaddr)
 {
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     /* Convert the page address to a buffer header. */
     BH *bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
 

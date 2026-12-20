@@ -119,7 +119,7 @@ static void __txn_ssi_crash(DB_TXN *txn, int point)
 typedef enum { TXN_OP_ABORT, TXN_OP_COMMIT, TXN_OP_DISCARD, TXN_OP_PREPARE } txnop_t;
 
 static int __txn_abort_pp(DB_TXN *);
-static int __txn_applied __P((ENV *, DB_THREAD_INFO *, DB_COMMIT_INFO *, db_timeout_t));
+static int __txn_applied __P((struct __env *, DB_THREAD_INFO *, DB_COMMIT_INFO *, db_timeout_t));
 static void __txn_build_token(DB_TXN *, struct db_lsn *);
 static int __txn_begin_int(DB_TXN *);
 static int __txn_close_cursors(DB_TXN *);
@@ -134,14 +134,14 @@ static void __txn_set_txn_lsnp(DB_TXN *, struct db_lsn **, struct db_lsn **);
 #define TxnAlloc "Unable to allocate a transaction handle"
 
 /*
- *	ENV->txn_begin pre/post processing.
+ *	struct __env->txn_begin pre/post processing.
  */
 int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int rep_check, ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_txn_on(env))
         return __env_not_config(env, "txn_begin", DB_INIT_TXN);
@@ -192,7 +192,7 @@ err:
 }
 
 /*
- *	ENV->txn_begin.
+ *	struct __env->txn_begin.
  *
  * This is a wrapper to the actual begin process.  We allocate a DB_TXN
  * structure for the caller and then call into __txn_begin_int code.
@@ -201,7 +201,7 @@ err:
  * provides access to the transaction ID and the offset in the transaction
  * region of the TXN_DETAIL structure.
  */
-int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags)
+int __txn_begin(struct __env *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags)
 {
     DB_LOCKREGION *region;
     DB_TXN *txn;
@@ -397,7 +397,7 @@ err:
 /*
  *	Find a range of useable transaction ids.
  */
-int __txn_recycle_id(ENV *env, int locked)
+int __txn_recycle_id(struct __env *env, int locked)
 {
     struct db_lsn null_lsn;
     TXN_DETAIL *td;
@@ -470,7 +470,7 @@ static int __txn_begin_int(DB_TXN *txn)
     int inserted, ret;
 
     DB_TXNMGR *mgr = txn->mgrp;
-    ENV *env = mgr->env;
+    struct __env *env = mgr->env;
     DB_ENV *dbenv = env->env_dbenv;
     DB_TXNREGION *region = mgr->reginfo.primary;
     TXN_DETAIL *td = NULL;
@@ -668,7 +668,7 @@ err:
  *	the detail transaction structure.  Optionally link transactions
  *	to transaction manager list.
  */
-int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, int add_to_list)
+int __txn_continue(struct __env *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, int add_to_list)
 {
     DB_LOCKREGION *region;
 
@@ -761,7 +761,7 @@ static int __txn_commit_pp(DB_TXN *txn, uint32_t flags)
     DB_THREAD_INFO *ip;
     int rep_check, ret, t_ret;
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
     rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && txn_is_real(txn);
 
     int enter_ret = env_enter(env, &ip);
@@ -785,7 +785,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
     struct db_lsn token_lsn;
     int ret, t_ret;
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
     TXN_DETAIL *td = txn->td;
 
     DB_ASSERT(env, txn->xa_thr_status == TXN_XA_THREAD_NOTA || td->xa_ref == 1);
@@ -1104,7 +1104,7 @@ static int __txn_close_cursors(DB_TXN *txn)
 static int __txn_set_commit_token(DB_TXN *txn, struct db_txn_token *tokenp)
 {
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_TXN->set_commit_token", DB_INIT_LOG);
     if (txn->parent != NULL) {
@@ -1140,7 +1140,7 @@ static void __txn_build_token(DB_TXN *txn, struct db_lsn *lsnp)
 {
 
     uint8_t *bp = txn->token_buffer->buf;
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
     REGENV *renv = env->env_reginfo->primary;
 
     /* Marshal the information into external form. */
@@ -1161,7 +1161,7 @@ static int __txn_abort_pp(DB_TXN *txn)
     DB_THREAD_INFO *ip;
     int rep_check, ret, t_ret;
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
     rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && txn_is_real(txn);
 
     int enter_ret = env_enter(env, &ip);
@@ -1183,7 +1183,7 @@ int __txn_abort(DB_TXN *txn)
     DB_TXN *kid;
     int ret;
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
     TXN_DETAIL *td = txn->td;
     /*
      * Do not abort an XA transaction if another process is still using
@@ -1317,7 +1317,7 @@ static int __txn_discard(DB_TXN *txn, uint32_t flags __attribute__((unused)))
     DB_THREAD_INFO *ip;
     int rep_check, ret, t_ret;
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
     rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && txn_is_real(txn);
 
     int enter_ret = env_enter(env, &ip);
@@ -1339,7 +1339,7 @@ int __txn_discard_int(DB_TXN *txn)
 
 
     DB_TXNMGR *mgr = txn->mgrp;
-    ENV *env = mgr->env;
+    struct __env *env = mgr->env;
 
     /* Close registered cursors. */
     ret = __txn_close_cursors(txn);
@@ -1380,7 +1380,7 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
     uint32_t lflags;
     int ret;
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
     TXN_DETAIL *td = txn->td;
     DB_ASSERT(env, txn->xa_thr_status == TXN_XA_THREAD_NOTA || td->xa_ref == 1);
     int enter_ret = env_enter(env, &ip);
@@ -1490,7 +1490,7 @@ int __txn_set_name(DB_TXN *txn, const char *name)
     char *p;
 
     DB_TXNMGR *mgr = txn->mgrp;
-    ENV *env = mgr->env;
+    struct __env *env = mgr->env;
     TXN_DETAIL *td = txn->td;
     size_t len = strlen(name) + 1;
 
@@ -1562,13 +1562,13 @@ int __txn_set_priority(DB_TXN *txn, uint32_t priority)
 }
 
 /*
- *	ENV->set_txn_timeout.
+ *	struct __env->set_txn_timeout.
  */
 int __txn_set_timeout(DB_TXN *txn, db_timeout_t timeout, uint32_t op)
 {
     DB_THREAD_INFO *ip;
 
-    ENV *env = txn->mgrp->env;
+    struct __env *env = txn->mgrp->env;
 
     if (op != DB_SET_TXN_TIMEOUT && op != DB_SET_LOCK_TIMEOUT)
         return (__db_ferr(env, "DB_TXN->set_timeout", 0));
@@ -1588,7 +1588,7 @@ static int __txn_isvalid(const DB_TXN *txn, txnop_t op)
 {
 
     DB_TXNMGR *mgr = txn->mgrp;
-    ENV *env = mgr->env;
+    struct __env *env = mgr->env;
     DB_TXNREGION *region = mgr->reginfo.primary;
 
     /* Check for recovery. */
@@ -1692,7 +1692,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
     int do_closefiles, ret;
 
     DB_TXNMGR *mgr = txn->mgrp;
-    ENV *env = mgr->env;
+    struct __env *env = mgr->env;
     DB_TXNREGION *region = mgr->reginfo.primary;
     do_closefiles = 0;
 
@@ -1928,7 +1928,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
     return 0;
 }
 
-static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, struct db_dbt *rdbt, struct db_lsn *key_lsn,
+static int __txn_dispatch_undo(struct __env *env, DB_TXN *txn, struct db_dbt *rdbt, struct db_lsn *key_lsn,
     DB_TXNHEAD *txnlist)
 {
 
@@ -1956,7 +1956,7 @@ static int __txn_undo(DB_TXN *txn)
     int ret, t_ret;
 
     DB_TXNMGR *mgr = txn->mgrp;
-    ENV *env = mgr->env;
+    struct __env *env = mgr->env;
     struct db_log_cursor *logc = NULL;
     DB_TXNHEAD *txnlist = NULL;
     ret = 0;
@@ -2039,7 +2039,7 @@ err:
 /*
  *	Return if this transaction has any active children.
  */
-int __txn_activekids(ENV *env, uint32_t rectype, DB_TXN *txn)
+int __txn_activekids(struct __env *env, uint32_t rectype, DB_TXN *txn)
 {
     /*
      * On a child commit, we know that there are children (i.e., the
@@ -2059,7 +2059,7 @@ int __txn_activekids(ENV *env, uint32_t rectype, DB_TXN *txn)
  *	Force an abort record into the log if the commit record
  *	failed to get to disk.
  */
-int __txn_force_abort(ENV *env, uint8_t *buffer)
+int __txn_force_abort(struct __env *env, uint8_t *buffer)
 {
     HDR hdr, *hdrp;
     uint32_t offset, opcode, sum_len;
@@ -2118,7 +2118,7 @@ int __txn_force_abort(ENV *env, uint8_t *buffer)
  *	middle of taking care of restored transactions.  If so, close the files
  *	we opened.
  */
-int __txn_preclose(ENV *env)
+int __txn_preclose(struct __env *env)
 {
     int do_closefiles, ret;
 
@@ -2149,7 +2149,7 @@ int __txn_preclose(ENV *env)
 /*
  *	Reset the last txnid to its minimum value, and log the reset.
  */
-int __txn_reset(ENV *env)
+int __txn_reset(struct __env *env)
 {
     struct db_lsn scrap;
 
@@ -2184,7 +2184,7 @@ int __txn_applied_pp(DB_ENV *dbenv, struct db_txn_token *token, db_timeout_t tim
     DB_THREAD_INFO *ip;
     DB_COMMIT_INFO commit_info;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (flags != 0)
         return (__db_ferr(env, "DB_ENV->txn_applied", 0));
@@ -2219,7 +2219,7 @@ int __txn_applied_pp(DB_ENV *dbenv, struct db_txn_token *token, db_timeout_t tim
     return ret;
 }
 
-static int __txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
+static int __txn_applied(struct __env *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
     db_timeout_t timeout)
 {
 

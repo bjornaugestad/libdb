@@ -17,7 +17,7 @@
 /*
  *	Retrieve an environment variable.
  */
-int __os_getenv(ENV *env, const char *name, char **bpp, size_t buflen)
+int __os_getenv(struct __env *env, const char *name, char **bpp, size_t buflen)
 {
     /*
      * If we have getenv, there's a value and the buffer is large enough:

@@ -32,26 +32,26 @@
 #include "sim_buggify.h" /* DST buggify points. */
 #endif
 
-static int __log_encrypt_record(ENV *, struct db_dbt *, HDR *, uint32_t);
-static int __log_file(ENV *, const struct db_lsn *, char *, size_t);
+static int __log_encrypt_record(struct __env *, struct db_dbt *, HDR *, uint32_t);
+static int __log_file(struct __env *, const struct db_lsn *, char *, size_t);
 static int __log_fill(DB_LOG *, struct db_lsn *, void *, uint32_t);
-static int __log_flush_commit(ENV *, const struct db_lsn *, uint32_t);
+static int __log_flush_commit(struct __env *, const struct db_lsn *, uint32_t);
 static int __log_newfh(DB_LOG *, int);
-static int __log_put_next __P((ENV *, struct db_lsn *, const struct db_dbt *, HDR *, struct db_lsn *));
-static int __log_put_record_int __P((ENV *, struct db *, DB_TXN *, struct db_lsn *, uint32_t, uint32_t, uint32_t,
+static int __log_put_next __P((struct __env *, struct db_lsn *, const struct db_dbt *, HDR *, struct db_lsn *));
+static int __log_put_record_int __P((struct __env *, struct db *, DB_TXN *, struct db_lsn *, uint32_t, uint32_t, uint32_t,
                                      uint32_t, DB_LOG_RECSPEC *, va_list));
 static int __log_putr __P((DB_LOG *, struct db_lsn *, const struct db_dbt *, uint32_t, HDR *));
 static int __log_write(DB_LOG *, void *, uint32_t);
 
 /*
- *	ENV->log_put pre/post processing.
+ *	struct __env->log_put pre/post processing.
  */
 int __log_put_pp(DB_ENV *dbenv, struct db_lsn *lsnp, const struct db_dbt *udbt, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_ENV->log_put", DB_INIT_LOG);
@@ -81,9 +81,9 @@ int __log_put_pp(DB_ENV *dbenv, struct db_lsn *lsnp, const struct db_dbt *udbt, 
 }
 
 /*
- *	ENV->log_put.
+ *	struct __env->log_put.
  */
-int __log_put(ENV *env, struct db_lsn *lsnp, const struct db_dbt *udbt, uint32_t flags)
+int __log_put(struct __env *env, struct db_lsn *lsnp, const struct db_dbt *udbt, uint32_t flags)
 {
     struct db_dbt *dbt, t;
     struct db_lsn lsn, old_lsn;
@@ -369,7 +369,7 @@ err:
 /*
  *	internal operations of __log_current_lsn
  */
-int __log_current_lsn_int(ENV *env, struct db_lsn *lsnp, uint32_t *mbytesp, uint32_t *bytesp)
+int __log_current_lsn_int(struct __env *env, struct db_lsn *lsnp, uint32_t *mbytesp, uint32_t *bytesp)
 {
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -410,7 +410,7 @@ int __log_current_lsn_int(ENV *env, struct db_lsn *lsnp, uint32_t *mbytesp, uint
 /*
  *	Return the current LSN.
  */
-int __log_current_lsn(ENV *env, struct db_lsn *lsnp, uint32_t *mbytesp, uint32_t *bytesp)
+int __log_current_lsn(struct __env *env, struct db_lsn *lsnp, uint32_t *mbytesp, uint32_t *bytesp)
 {
     DB_THREAD_INFO *ip;
 
@@ -428,7 +428,7 @@ int __log_current_lsn(ENV *env, struct db_lsn *lsnp, uint32_t *mbytesp, uint32_t
  *	Put the given record as the next in the log, wherever that may
  * turn out to be.
  */
-static int __log_put_next(ENV *env, struct db_lsn *lsn, const struct db_dbt *dbt, HDR *hdr, struct db_lsn *old_lsnp)
+static int __log_put_next(struct __env *env, struct db_lsn *lsn, const struct db_dbt *dbt, HDR *hdr, struct db_lsn *old_lsnp)
 {
     int adv_file, newfile, ret;
 
@@ -513,7 +513,7 @@ static int __log_put_next(ENV *env, struct db_lsn *lsn, const struct db_dbt *dbt
 /*
  *	Flush a record.
  */
-static int __log_flush_commit(ENV *env, const struct db_lsn *lsnp, uint32_t flags)
+static int __log_flush_commit(struct __env *env, const struct db_lsn *lsnp, uint32_t flags)
 {
     HDR hdr;
     int ret, t_ret;
@@ -617,7 +617,7 @@ int __log_newfile(DB_LOG *dblp, struct db_lsn *lsnp, uint32_t logfile, uint32_t 
     int need_free, ret;
     uint32_t lastoff;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     LOG *lp = dblp->reginfo.primary;
 
     /*
@@ -751,7 +751,7 @@ static int __log_putr(DB_LOG *dblp, struct db_lsn *lsn, const struct db_dbt *dbt
     int ret, t_ret;
     size_t nr;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     LOG *lp = dblp->reginfo.primary;
 
     /*
@@ -861,14 +861,14 @@ err:
 }
 
 /*
- *	ENV->log_flush pre/post processing.
+ *	struct __env->log_flush pre/post processing.
  */
 int __log_flush_pp(DB_ENV *dbenv, const struct db_lsn *lsn)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_ENV->log_flush", DB_INIT_LOG);
@@ -918,9 +918,9 @@ static int __log_group_commit_enabled(void)
 }
 
 /*
- *	ENV->log_flush
+ *	struct __env->log_flush
  */
-int __log_flush(ENV *env, const struct db_lsn *lsn)
+int __log_flush(struct __env *env, const struct db_lsn *lsn)
 {
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -950,7 +950,7 @@ int __log_flush_int(DB_LOG *dblp, const struct db_lsn *lsnp, int release)
     DB_HOFF_DECL_WAIT;
     DB_HOFF_DECL_ROUND;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     LOG *lp = dblp->reginfo.primary;
 #ifdef HAVE_STATISTICS
     ncommit = 0;
@@ -1354,7 +1354,7 @@ static int __log_fill(DB_LOG *dblp, struct db_lsn *lsn, void *addr, uint32_t len
  */
 static int __log_write_direct(DB_LOG *dblp, uint8_t *addr, uint32_t len)
 {
-    ENV *env;
+    struct __env *env;
     LOG *lp;
     size_t nio;
     uint32_t base, head, n, off, total;
@@ -1419,7 +1419,7 @@ static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
     size_t nw;
     int ret;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     LOG *lp = dblp->reginfo.primary;
 
     DB_ASSERT(env, !lp->db_log_inmemory);
@@ -1508,14 +1508,14 @@ static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
 }
 
 /*
- *	ENV->log_file pre/post processing.
+ *	struct __env->log_file pre/post processing.
  */
 int __log_file_pp(DB_ENV *dbenv, const struct db_lsn *lsn, char *namep, size_t len)
 {
     DB_THREAD_INFO *ip;
     int ret, set;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_ENV->log_file", DB_INIT_LOG);
@@ -1536,9 +1536,9 @@ int __log_file_pp(DB_ENV *dbenv, const struct db_lsn *lsn, char *namep, size_t l
 }
 
 /*
- *	ENV->log_file.
+ *	struct __env->log_file.
  */
-static int __log_file(ENV *env, const struct db_lsn *lsn, char *namep, size_t len)
+static int __log_file(struct __env *env, const struct db_lsn *lsn, char *namep, size_t len)
 {
     char *name;
 
@@ -1569,7 +1569,7 @@ static int __log_newfh(DB_LOG *dblp, int create)
     int ret;
     logfile_validity status;
 
-    ENV *env = dblp->env;
+    struct __env *env = dblp->env;
     LOG *lp = dblp->reginfo.primary;
 
     /* Close any previous file descriptor. */
@@ -1597,7 +1597,7 @@ static int __log_newfh(DB_LOG *dblp, int create)
  */
 int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, uint32_t flags)
 {
-    ENV *env;
+    struct __env *env;
     LOG *lp;
     int mode, ret;
     char *oname;
@@ -1715,7 +1715,7 @@ err:
  * Note that the REP->mtx_clientdb should be held when this is called.
  * Note that we acquire the log region mutex while holding mtx_clientdb.
  */
-int __log_rep_put(ENV *env, struct db_lsn *lsnp, const struct db_dbt *rec, uint32_t flags)
+int __log_rep_put(struct __env *env, struct db_lsn *lsnp, const struct db_dbt *rec, uint32_t flags)
 {
     HDR hdr;
     int need_free, ret;
@@ -1771,7 +1771,7 @@ err:
     return ret;
 }
 
-static int __log_encrypt_record(ENV *env, struct db_dbt *dbt, HDR *hdr, uint32_t orig)
+static int __log_encrypt_record(struct __env *env, struct db_dbt *dbt, HDR *hdr, uint32_t orig)
 {
     DB_CIPHER *db_cipher;
     int ret;
@@ -1799,7 +1799,7 @@ int __log_put_record_pp(DB_ENV *dbenv, struct db *dbp, DB_TXN *txnp, struct db_l
     va_list argp;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_ENV->log_put_record", DB_INIT_LOG);
@@ -1833,7 +1833,7 @@ int __log_put_record_pp(DB_ENV *dbenv, struct db *dbp, DB_TXN *txnp, struct db_l
     return ret;
 }
 
-int __log_put_record(ENV *env, struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+int __log_put_record(struct __env *env, struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                      uint32_t rectype, uint32_t has_data, uint32_t size, DB_LOG_RECSPEC *spec, ...)
 {
     va_list argp;
@@ -1845,7 +1845,7 @@ int __log_put_record(ENV *env, struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_
     return ret;
 }
 
-static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static int __log_put_record_int(struct __env *env, struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                 uint32_t rectype, uint32_t has_data, uint32_t size,
                                 DB_LOG_RECSPEC *spec, va_list argp)
 {

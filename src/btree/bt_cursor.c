@@ -919,7 +919,7 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
     uint32_t count;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
     cp_opd = (dbc_opd = cp->common.opd) == NULL ? NULL : (BTREE_CURSOR *)dbc_opd->internal;
@@ -2613,7 +2613,7 @@ static int __bamc_writelock(DBC *dbc)
  */
 int __bamc_init(DBC *dbc, DBTYPE dbtype)
 {
-    ENV *env;
+    struct __env *env;
     int ret;
 #ifdef HAVE_COMPRESSION
     BTREE_CURSOR *cp;
@@ -2753,7 +2753,7 @@ int __bamc_refresh(DBC *dbc)
 int __bamc_cmp(DBC *dbc, DBC *other_dbc, int *result)
 {
 
-    ENV *env = dbc->env;
+    struct __env *env = dbc->env;
     BTREE_CURSOR *bcp = (BTREE_CURSOR *)dbc->internal;
     BTREE_CURSOR *obcp = (BTREE_CURSOR *)other_dbc->internal;
 

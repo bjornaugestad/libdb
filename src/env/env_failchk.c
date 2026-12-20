@@ -20,23 +20,23 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __env_in_api(ENV *);
-static void __env_clear_state(ENV *);
+static int __env_in_api(struct __env *);
+static void __env_clear_state(struct __env *);
 
 /*
- *	ENV->failchk pre/post processing.
+ *	struct __env->failchk pre/post processing.
  */
 int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_open_called(env))
         return __db_mi_open(env, "DB_ENV->failchk", 0);
 
     /*
-     * ENV->failchk requires self and is-alive functions.  We
+     * struct __env->failchk requires self and is-alive functions.  We
      * have a default self function, but no is-alive function.
      */
     if (!env_alive_on(env)) {
@@ -71,7 +71,7 @@ int __env_failchk_int(DB_ENV *dbenv)
 {
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     f_set(&dbenv->flags, DB_ENV_FAILCHK);
 
     /*
@@ -110,7 +110,7 @@ err:
 /*
  *	Initial amount of memory for thread info blocks.
  */
-size_t __env_thread_size(ENV *env, size_t other_alloc)
+size_t __env_thread_size(struct __env *env, size_t other_alloc)
 {
     DB_ENV *dbenv = env->env_dbenv;
     size_t size = 0;
@@ -147,7 +147,7 @@ size_t __env_thread_size(ENV *env, size_t other_alloc)
 /*
  *	Return the amount of extra memory to hold thread information.
  */
-size_t __env_thread_max(ENV *env)
+size_t __env_thread_max(struct __env *env)
 {
     size_t size;
 
@@ -172,7 +172,7 @@ size_t __env_thread_max(ENV *env)
 /*
  *	Initialize the thread control block table.
  */
-int __env_thread_init(ENV *env, int during_creation)
+int __env_thread_init(struct __env *env, int during_creation)
 {
     DB_HASHTAB *htab;
     THREAD_INFO *thread;
@@ -231,7 +231,7 @@ int __env_thread_init(ENV *env, int during_creation)
 /*
  *	Destroy the thread control block table.
  */
-void __env_thread_destroy(ENV *env)
+void __env_thread_destroy(struct __env *env)
 {
     DB_HASHTAB *htab;
     DB_THREAD_INFO *ip, *np;
@@ -263,7 +263,7 @@ void __env_thread_destroy(ENV *env)
  *	If no threads died but there are blocked threads unpin
  *	any buffers they may have locked.
  */
-static int __env_in_api(ENV *env)
+static int __env_in_api(struct __env *env)
 {
     DB_HASHTAB *htab;
     DB_THREAD_INFO *ip;
@@ -314,7 +314,7 @@ static int __env_in_api(ENV *env)
 /*
  *	Look for threads which died while blockedi and clear them..
  */
-static void __env_clear_state(ENV *env)
+static void __env_clear_state(struct __env *env)
 {
     DB_THREAD_INFO *ip;
     uint32_t i;
@@ -335,7 +335,7 @@ struct __db_threadid {
  * Enter the environment and register the current thread when tracking is
  * enabled. The caller must handle the error before continuing.
  */
-int env_enter(ENV *env, DB_THREAD_INFO **ipp)
+int env_enter(struct __env *env, DB_THREAD_INFO **ipp)
 {
     *ipp = NULL;
 
@@ -347,7 +347,7 @@ int env_enter(ENV *env, DB_THREAD_INFO **ipp)
     return __env_set_state(env, ipp, THREAD_ACTIVE);
 }
 
-void env_leave(ENV *env, DB_THREAD_INFO *ip)
+void env_leave(struct __env *env, DB_THREAD_INFO *ip)
 {
     (void)env; /* DB_ASSERT may be disabled. */
 
@@ -360,7 +360,7 @@ void env_leave(ENV *env, DB_THREAD_INFO *ip)
         ip->dbth_state = THREAD_OUT;
 }
 
-int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
+int __env_set_state(struct __env *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
 {
     struct __db_threadid id;
     DB_THREAD_INFO *ip;

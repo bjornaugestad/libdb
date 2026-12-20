@@ -21,14 +21,14 @@
 #include "dbinc/mp.h"
 
 /*
- *	ENV->fileid_reset pre/post processing.
+ *	struct __env->fileid_reset pre/post processing.
  */
 int __env_fileid_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_open_called(env))
         return __db_mi_open(env, "DB_ENV->fileid_reset", 0);
@@ -53,7 +53,7 @@ int __env_fileid_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 /*
  *	Reset the file IDs for every database in the file.
  */
-int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encrypted)
+int __env_fileid_reset(struct __env *env, DB_THREAD_INFO *ip, const char *name, int encrypted)
 {
     struct db *dbp;
     DBC *dbcp;

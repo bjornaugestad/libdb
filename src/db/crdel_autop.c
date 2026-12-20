@@ -11,34 +11,34 @@
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
 
-int __crdel_metasub_print(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __crdel_metasub_print(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__crdel_metasub", __crdel_metasub_desc, info));
 }
 
-int __crdel_inmem_create_print(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __crdel_inmem_create_print(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__crdel_inmem_create", __crdel_inmem_create_desc,
                                info));
 }
 
-int __crdel_inmem_rename_print(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __crdel_inmem_rename_print(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__crdel_inmem_rename", __crdel_inmem_rename_desc,
                                info));
 }
 
-int __crdel_inmem_remove_print(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __crdel_inmem_remove_print(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__crdel_inmem_remove", __crdel_inmem_remove_desc,
                                info));
 }
 
-int __crdel_init_print(ENV *env, DB_DISTAB *dtabp)
+int __crdel_init_print(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 

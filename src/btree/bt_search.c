@@ -354,7 +354,7 @@ static int __bam_opt_descend(DBC *dbc, const struct db_dbt *key, db_pgno_t pg, B
     int levels, ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     DB_THREAD_INFO *ip = dbc->thread_info;
     lastp->bhp = NULL;
@@ -459,7 +459,7 @@ static int __bam_rsnap_refresh(DBC *dbc)
     int ret, t_ret, wired;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE *t = dbp->bt_internal;
     db_pgno_t root_pgno = t->bt_root;
@@ -788,7 +788,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const struct db_dbt *key, uint32
     struct db *dbp;
     struct db_lock lock, saved_lock;
     DB_MPOOLFILE *mpf;
-    ENV *env;
+    struct __env *env;
     PAGE *h, *parent_h;
     db_indx_t base, i, indx, *inp, lim;
     db_lockmode_t lock_mode;
@@ -1673,7 +1673,7 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
 /*
  *	Grow the stack.
  */
-int __bam_stkgrow(ENV *env, BTREE_CURSOR *cp)
+int __bam_stkgrow(struct __env *env, BTREE_CURSOR *cp)
 {
     EPG *p;
     int ret;

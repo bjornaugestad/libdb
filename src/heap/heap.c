@@ -95,7 +95,7 @@ int __heapc_init(DBC *dbc)
 {
     int ret;
 
-    ENV *env = dbc->env;
+    struct __env *env = dbc->env;
 
     if (dbc->internal == NULL) {
         dbc->internal = calloc(1, sizeof(HEAP_CURSOR));
@@ -2386,7 +2386,7 @@ int __heapc_gsplit(DBC *dbc, struct db_dbt *dbt, void **bpp, uint32_t *bpsz)
 
     lock_init(&data_lock);
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     putpage = FALSE;

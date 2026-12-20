@@ -20,7 +20,7 @@
 
 static int __memp_map_regions(DB_MPOOL *);
 
-int __memp_get_bucket(ENV *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp,
+int __memp_get_bucket(struct __env *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp,
     DB_MPOOL_HASH **hpp, uint32_t *bucketp)
 {
     DB_MPOOL_HASH *hp;
@@ -111,7 +111,7 @@ static int __memp_merge_buckets(DB_MPOOL *dbmp, uint32_t new_nbuckets, uint32_t 
     MPOOLFILE *mfp;
     uint32_t bucket, high_mask, new_region, old_region;
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     MPOOL *mp = dbmp->reginfo[0].primary;
     new_bhp = NULL;
     int ret = 0;
@@ -340,7 +340,7 @@ static int __memp_add_region(DB_MPOOL *dbmp)
 {
     unsigned int i;
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     MPOOL *mp = dbmp->reginfo[0].primary;
     roff_t cache_size = (roff_t)mp->gbytes * GIGABYTE + mp->bytes;
 
@@ -393,7 +393,7 @@ static int __memp_remove_region(DB_MPOOL *dbmp)
     DB_MPOOL_HASH *hp;
     unsigned int i;
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     MPOOL *mp = dbmp->reginfo[0].primary;
     roff_t reg_size = dbmp->reginfo[0].rp->size;
     roff_t cache_size = (roff_t)mp->gbytes * GIGABYTE + mp->bytes;
@@ -439,7 +439,7 @@ static int __memp_map_regions(DB_MPOOL *dbmp)
 {
     unsigned int i;
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     MPOOL *mp = dbmp->reginfo[0].primary;
     uint32_t *regids = R_ADDR(dbmp->reginfo, mp->regids);
     int ret = 0;
@@ -472,7 +472,7 @@ static int __memp_map_regions(DB_MPOOL *dbmp)
 int __memp_resize(DB_MPOOL *dbmp, uint32_t gbytes, uint32_t bytes)
 {
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     MPOOL *mp = dbmp->reginfo[0].primary;
     roff_t reg_size = dbmp->reginfo[0].rp->size;
     roff_t total_size = (roff_t)gbytes * GIGABYTE + bytes;
@@ -505,7 +505,7 @@ int __memp_get_cache_max(DB_ENV *dbenv, uint32_t *max_gbytesp, uint32_t *max_byt
     MPOOL *mp;
     roff_t reg_size, max_size;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_ncache", DB_INIT_MPOOL);
@@ -529,7 +529,7 @@ int __memp_get_cache_max(DB_ENV *dbenv, uint32_t *max_gbytesp, uint32_t *max_byt
 int __memp_set_cache_max(DB_ENV *dbenv, uint32_t max_gbytes, uint32_t max_bytes)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_cache_max", 1);

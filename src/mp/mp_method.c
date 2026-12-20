@@ -54,7 +54,7 @@ int __memp_get_cachesize(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp, int
     DB_MPOOL *dbmp;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_cachesize", DB_INIT_MPOOL);
@@ -87,7 +87,7 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
 {
     DB_THREAD_INFO *ip;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     int ret = 0;
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->set_cachesize", DB_INIT_MPOOL);
@@ -167,7 +167,7 @@ int __memp_set_config(DB_ENV *dbenv, uint32_t which, int on)
     DB_MPOOL *dbmp;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->memp_set_config", DB_INIT_MPOOL);
@@ -198,7 +198,7 @@ int __memp_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
     DB_MPOOL *dbmp;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->memp_get_config", DB_INIT_MPOOL);
@@ -225,7 +225,7 @@ int __memp_get_mp_max_openfd(DB_ENV *dbenv, int *maxopenfdp)
     DB_THREAD_INFO *ip;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_openfd", DB_INIT_MPOOL);
@@ -254,7 +254,7 @@ int __memp_set_mp_max_openfd(DB_ENV *dbenv, int maxopenfd)
     DB_THREAD_INFO *ip;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->set_mp_max_openfd", DB_INIT_MPOOL);
@@ -280,7 +280,7 @@ int __memp_get_mp_max_write(DB_ENV *dbenv, int *maxwritep, db_timeout_t *maxwrit
     DB_THREAD_INFO *ip;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_write", DB_INIT_MPOOL);
@@ -312,7 +312,7 @@ int __memp_set_mp_max_write(DB_ENV *dbenv, int maxwrite, db_timeout_t maxwrite_s
     DB_THREAD_INFO *ip;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_write", DB_INIT_MPOOL);
@@ -341,7 +341,7 @@ int __memp_get_mp_mmapsize(DB_ENV *dbenv, size_t *mp_mmapsizep)
     DB_THREAD_INFO *ip;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
@@ -370,7 +370,7 @@ int __memp_set_mp_mmapsize(DB_ENV *dbenv, size_t mp_mmapsize)
     DB_THREAD_INFO *ip;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->set_mp_max_mmapsize", DB_INIT_MPOOL);
@@ -401,7 +401,7 @@ int __memp_get_mp_pagesize(DB_ENV *dbenv, uint32_t *mp_pagesizep)
     DB_MPOOL *dbmp;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_pagesize", DB_INIT_MPOOL);
@@ -422,7 +422,7 @@ int __memp_get_mp_pagesize(DB_ENV *dbenv, uint32_t *mp_pagesizep)
 int __memp_set_mp_pagesize(DB_ENV *dbenv, uint32_t mp_pagesize)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
@@ -438,7 +438,7 @@ int __memp_get_mp_tablesize(DB_ENV *dbenv, uint32_t *mp_tablesizep)
     DB_MPOOL *dbmp;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_tablesize", DB_INIT_MPOOL);
@@ -458,7 +458,7 @@ int __memp_get_mp_tablesize(DB_ENV *dbenv, uint32_t *mp_tablesizep)
 int __memp_set_mp_tablesize(DB_ENV *dbenv, uint32_t mp_tablesize)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
@@ -474,7 +474,7 @@ int __memp_get_mp_mtxcount(DB_ENV *dbenv, uint32_t *mp_mtxcountp)
     DB_MPOOL *dbmp;
     MPOOL *mp;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_mtxcount", DB_INIT_MPOOL);
@@ -494,7 +494,7 @@ int __memp_get_mp_mtxcount(DB_ENV *dbenv, uint32_t *mp_mtxcountp)
 int __memp_set_mp_mtxcount(DB_ENV *dbenv, uint32_t mp_mtxcount)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
@@ -512,7 +512,7 @@ int __memp_set_mp_mtxcount(DB_ENV *dbenv, uint32_t mp_mtxcount)
  * XXX
  * Undocumented interface: struct db private.
  */
-int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fullold,
+int __memp_nameop(struct __env *env, uint8_t *fileid, const char *newname, const char *fullold,
     const char *fullnew, int inmem)
 {
     DB_MPOOL *dbmp;
@@ -697,7 +697,7 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
 {
     void *pagep;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     MPOOLFILE *mfp = dbmfp->mfp;
     int ret = 0;
 
@@ -764,7 +764,7 @@ int __memp_alloc_freelist(DB_MPOOLFILE *dbmfp, uint32_t nelems, db_pgno_t **list
     void *retp;
     int ret;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     MPOOLFILE *mfp = dbmfp->mfp;
 
@@ -798,7 +798,7 @@ int __memp_alloc_freelist(DB_MPOOLFILE *dbmfp, uint32_t nelems, db_pgno_t **list
 int __memp_free_freelist(DB_MPOOLFILE *dbmfp)
 {
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     MPOOLFILE *mfp = dbmfp->mfp;
 
@@ -824,7 +824,7 @@ int __memp_free_freelist(DB_MPOOLFILE *dbmfp)
 int __memp_get_freelist(DB_MPOOLFILE *dbmfp, uint32_t *nelemp, db_pgno_t **listp)
 {
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     MPOOLFILE *mfp = dbmfp->mfp;
 
@@ -848,7 +848,7 @@ int __memp_extend_freelist(DB_MPOOLFILE *dbmfp, uint32_t count, db_pgno_t **list
     size_t size;
     void *retp;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     MPOOLFILE *mfp = dbmfp->mfp;
 

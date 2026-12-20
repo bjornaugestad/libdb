@@ -34,7 +34,7 @@ static int __ham_vrfy_item __P((struct db *, VRFY_DBINFO *, db_pgno_t, PAGE *, u
  */
 int __ham_vrfy_meta(struct db *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_t flags)
 {
-    ENV *env;
+    struct __env *env;
     HASH *hashp;
     VRFY_PAGEINFO *pip;
     int i, ret, t_ret, isbad;
@@ -178,7 +178,7 @@ int __ham_vrfy(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32
     db_indx_t *inp;
     int isbad, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     isbad = 0;
 
     ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
@@ -486,7 +486,7 @@ err:
  */
 static int __ham_vrfy_bucket(struct db *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucket, uint32_t flags)
 {
-    ENV *env;
+    struct __env *env;
     HASH *hashp;
     VRFY_CHILDINFO *child;
     VRFY_PAGEINFO *mip, *pip;

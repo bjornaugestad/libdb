@@ -14,7 +14,7 @@
 /*
  *	Create a directory.
  */
-int __os_mkdir(ENV *env, const char *name, int mode)
+int __os_mkdir(struct __env *env, const char *name, int mode)
 {
     int ret;
 

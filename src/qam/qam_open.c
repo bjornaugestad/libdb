@@ -33,7 +33,7 @@ int __qam_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
     DBC *dbc;
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     QUEUE *t = dbp->q_internal;
     ret = 0;
@@ -150,7 +150,7 @@ int __qam_set_ext_data(struct db *dbp, const char *name)
 int __qam_metachk(struct db *dbp, const char *name, QMETA *qmeta)
 {
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     int ret = 0;
 
     /*
@@ -205,7 +205,7 @@ int __qam_metachk(struct db *dbp, const char *name, QMETA *qmeta)
 static int __qam_init_meta(struct db *dbp, QMETA *meta)
 {
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     QUEUE *t = dbp->q_internal;
 
     memset(meta, 0, sizeof(QMETA));
@@ -251,7 +251,7 @@ int __qam_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, 
     struct db_dbt pdbt;
     DB_MPOOLFILE *mpf;
     DB_PGINFO pginfo;
-    ENV *env;
+    struct __env *env;
     QMETA *meta;
     db_pgno_t pgno;
     int ret, t_ret;

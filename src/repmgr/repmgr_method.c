@@ -28,33 +28,33 @@ struct response_wait {
     uint32_t index;
 };
 
-static void adjust_bulk_response(ENV *, struct db_dbt *);
+static void adjust_bulk_response(struct __env *, struct db_dbt *);
 static int bad_callback_method(DB_CHANNEL *, const char *);
 static void copy_body(uint8_t *, REPMGR_IOVECS *);
-static int establish_connection(ENV *, int, REPMGR_CONNECTION **);
+static int establish_connection(struct __env *, int, REPMGR_CONNECTION **);
 static int get_channel_connection(CHANNEL *, REPMGR_CONNECTION **);
-static int init_dbsite(ENV *, int, const char *, unsigned int, DB_SITE **);
-static int join_group_at_site(ENV *, repmgr_netaddr_t *);
-static int kick_blockers(ENV *, REPMGR_CONNECTION *, void *);
-static int make_request_conn __P((ENV *, repmgr_netaddr_t *, REPMGR_CONNECTION **));
+static int init_dbsite(struct __env *, int, const char *, unsigned int, DB_SITE **);
+static int join_group_at_site(struct __env *, repmgr_netaddr_t *);
+static int kick_blockers(struct __env *, REPMGR_CONNECTION *, void *);
+static int make_request_conn __P((struct __env *, repmgr_netaddr_t *, REPMGR_CONNECTION **));
 static int set_local_site(DB_SITE *, uint32_t);
-static int read_own_msg __P((ENV *, REPMGR_CONNECTION *, uint32_t *, uint8_t **, size_t *));
+static int read_own_msg __P((struct __env *, REPMGR_CONNECTION *, uint32_t *, uint8_t **, size_t *));
 static int refresh_site(DB_SITE *);
-static int __repmgr_await_threads(ENV *);
-static int __repmgr_build_data_out __P((ENV *, struct db_dbt *, uint32_t, __repmgr_msg_metadata_args *,
+static int __repmgr_await_threads(struct __env *);
+static int __repmgr_build_data_out __P((struct __env *, struct db_dbt *, uint32_t, __repmgr_msg_metadata_args *,
                                         REPMGR_IOVECS **iovecsp));
-static int __repmgr_build_msg_out __P((ENV *, struct db_dbt *, uint32_t, __repmgr_msg_metadata_args *,
+static int __repmgr_build_msg_out __P((struct __env *, struct db_dbt *, uint32_t, __repmgr_msg_metadata_args *,
                                        REPMGR_IOVECS **iovecsp));
-static int repmgr_only(ENV *, const char *);
-static int __repmgr_restart(ENV *, int, uint32_t);
+static int repmgr_only(struct __env *, const char *);
+static int __repmgr_restart(struct __env *, int, uint32_t);
 static int __repmgr_remove_site(DB_SITE *);
 static int __repmgr_remove_site_pp(DB_SITE *);
-static int __repmgr_start_msg_threads(ENV *, unsigned int);
-static int request_self(ENV *, struct db_dbt *, uint32_t, struct db_dbt *, uint32_t);
-static int response_complete(ENV *, void *);
-static int send_msg_conn(ENV *, REPMGR_CONNECTION *, struct db_dbt *, uint32_t);
-static int send_msg_self(ENV *, REPMGR_IOVECS *, uint32_t);
-static int site_by_addr(ENV *, const char *, unsigned int, DB_SITE **);
+static int __repmgr_start_msg_threads(struct __env *, unsigned int);
+static int request_self(struct __env *, struct db_dbt *, uint32_t, struct db_dbt *, uint32_t);
+static int response_complete(struct __env *, void *);
+static int send_msg_conn(struct __env *, REPMGR_CONNECTION *, struct db_dbt *, uint32_t);
+static int send_msg_self(struct __env *, REPMGR_IOVECS *, uint32_t);
+static int site_by_addr(struct __env *, const char *, unsigned int, DB_SITE **);
 
 int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
 {
@@ -63,7 +63,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
     int first, is_listener, locked, min, need_masterseek, ret, start_master;
     unsigned int i, n;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
@@ -402,7 +402,7 @@ err:
     return ret;
 }
 
-int __repmgr_valid_config(ENV *env, uint32_t flags)
+int __repmgr_valid_config(struct __env *env, uint32_t flags)
 {
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -427,7 +427,7 @@ int __repmgr_valid_config(ENV *env, uint32_t flags)
  *
  * Caller must hold mutex.
  */
-static int __repmgr_start_msg_threads(ENV *env, unsigned int n)
+static int __repmgr_start_msg_threads(struct __env *env, unsigned int n)
 {
     REPMGR_RUNNABLE *messenger;
     int ret;
@@ -460,7 +460,7 @@ static int __repmgr_start_msg_threads(ENV *env, unsigned int n)
  * master/client role.  It is also allowed (regardless of the ELECTIONS setting)
  * to change the number of msg processing threads.
  */
-static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
+static int __repmgr_restart(struct __env *env, int nthreads, uint32_t flags)
 {
     int locked, ret, t_ret;
     unsigned int delta, i, min, nth;
@@ -581,7 +581,7 @@ out:
 /*
  * Preconditions: rep_start() has been called; we're within an env_enter.
  */
-int __repmgr_autostart(ENV *env)
+int __repmgr_autostart(struct __env *env)
 {
     int ret;
 
@@ -621,7 +621,7 @@ out:
     return ret;
 }
 
-int __repmgr_start_selector(ENV *env)
+int __repmgr_start_selector(struct __env *env)
 {
     REPMGR_RUNNABLE *selector;
     int ret;
@@ -657,7 +657,7 @@ int __repmgr_start_selector(ENV *env)
  * Close repmgr during env close.  It stops repmgr, frees sites array and
  * its addresses.
  */
-int __repmgr_close(ENV *env)
+int __repmgr_close(struct __env *env)
 {
     REPMGR_SITE *site;
     unsigned int i;
@@ -684,7 +684,7 @@ int __repmgr_close(ENV *env)
  * replication group.  It stops threads if necessary, frees resources allocated
  * after __repmgr_start, and cleans up site membership.
  */
-int __repmgr_stop(ENV *env)
+int __repmgr_stop(struct __env *env)
 {
     REPMGR_SITE *site;
     int ret, t_ret;
@@ -729,7 +729,7 @@ int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
 {
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
@@ -770,7 +770,7 @@ int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
 int __repmgr_get_ack_policy(DB_ENV *dbenv, int *policy)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
@@ -778,7 +778,7 @@ int __repmgr_get_ack_policy(DB_ENV *dbenv, int *policy)
     return 0;
 }
 
-int __repmgr_env_create(ENV *env, DB_REP *db_rep)
+int __repmgr_env_create(struct __env *env, DB_REP *db_rep)
 {
 
     /* Set some default values. */
@@ -806,7 +806,7 @@ int __repmgr_env_create(ENV *env, DB_REP *db_rep)
     return ret;
 }
 
-void __repmgr_env_destroy(ENV *env, DB_REP *db_rep)
+void __repmgr_env_destroy(struct __env *env, DB_REP *db_rep)
 {
     if (db_rep->mutex != NULL) {
         (void)__repmgr_destroy_mutex(env, db_rep->mutex);
@@ -817,7 +817,7 @@ void __repmgr_env_destroy(ENV *env, DB_REP *db_rep)
 /*
  * Caller must hold mutex;
  */
-int __repmgr_stop_threads(ENV *env)
+int __repmgr_stop_threads(struct __env *env)
 {
     int ret;
 
@@ -844,7 +844,7 @@ int __repmgr_stop_threads(ENV *env)
     return (__repmgr_wake_main_thread(env));
 }
 
-static int kick_blockers(ENV *env, REPMGR_CONNECTION *conn, void *unused __attribute__((unused)))
+static int kick_blockers(struct __env *env, REPMGR_CONNECTION *conn, void *unused __attribute__((unused)))
 {
     int ret, t_ret;
 
@@ -858,7 +858,7 @@ static int kick_blockers(ENV *env, REPMGR_CONNECTION *conn, void *unused __attri
 /*
  * "Joins" all repmgr background threads.
  */
-static int __repmgr_await_threads(ENV *env)
+static int __repmgr_await_threads(struct __env *env)
 {
     REPMGR_RUNNABLE *th;
     REPMGR_SITE *site;
@@ -927,7 +927,7 @@ static int __repmgr_await_threads(ENV *env)
 int __repmgr_local_site(DB_ENV *dbenv, DB_SITE **sitep)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (!IS_VALID_EID(db_rep->self_eid))
@@ -935,7 +935,7 @@ int __repmgr_local_site(DB_ENV *dbenv, DB_SITE **sitep)
     return (__repmgr_site_by_eid(dbenv, db_rep->self_eid, sitep));
 }
 
-static int addr_chk(const ENV *env, const char *host, unsigned int port)
+static int addr_chk(const struct __env *env, const char *host, unsigned int port)
 {
     if (host == NULL || host[0] == '\0') {
         __db_errx(env, DB_STR("3648", "repmgr_site: a host name is required"));
@@ -957,7 +957,7 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
     DB_CHANNEL *dbchannel = NULL;
     REPMGR_CONNECTION *conn = NULL;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     ret = __db_fchk(env, "DB_ENV->repmgr_channel", flags, 0);
     if (ret != 0)
         return ret;
@@ -1085,7 +1085,7 @@ err:
     return ret;
 }
 
-static int get_shared_netaddr(ENV *env, int eid, repmgr_netaddr_t *netaddr)
+static int get_shared_netaddr(struct __env *env, int eid, repmgr_netaddr_t *netaddr)
 {
     int ret;
 
@@ -1113,7 +1113,7 @@ err:
     return ret;
 }
 
-static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
+static int establish_connection(struct __env *env, int eid, REPMGR_CONNECTION **connp)
 {
     REPMGR_CONNECTION *conn;
     struct db_dbt vi;
@@ -1233,7 +1233,7 @@ int __repmgr_set_msg_dispatch(DB_ENV *dbenv,
 {
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     ret = __db_fchk(env, "DB_ENV->repmgr_msg_dispatch", flags, 0);
     if (ret != 0)
         return ret;
@@ -1256,7 +1256,7 @@ int __repmgr_send_msg(DB_CHANNEL *db_channel, struct db_dbt *msg, uint32_t nmsg,
     int ret;
 
     CHANNEL *channel = db_channel->channel;
-    ENV *env = channel->env;
+    struct __env *env = channel->env;
     ret = __db_fchk(env, "DB_CHANNEL->send_msg", flags, 0);
     if (ret != 0)
         return ret;
@@ -1276,7 +1276,7 @@ int __repmgr_send_msg(DB_CHANNEL *db_channel, struct db_dbt *msg, uint32_t nmsg,
  * is NULL, since that means we're "sending to the master" when we ourselves are
  * the master).
  */
-static int send_msg_conn(ENV *env, REPMGR_CONNECTION *conn, struct db_dbt *msg, uint32_t nmsg)
+static int send_msg_conn(struct __env *env, REPMGR_CONNECTION *conn, struct db_dbt *msg, uint32_t nmsg)
 {
     REPMGR_IOVECS *iovecs;
     __repmgr_msg_metadata_args meta;
@@ -1308,7 +1308,7 @@ static int send_msg_conn(ENV *env, REPMGR_CONNECTION *conn, struct db_dbt *msg, 
  * queued.  On input, iovecs is ready to "send", with first slot set aside for
  * message header.
  */
-static int send_msg_self(ENV *env, REPMGR_IOVECS *iovecs, uint32_t nmsg)
+static int send_msg_self(struct __env *env, REPMGR_IOVECS *iovecs, uint32_t nmsg)
 {
 
     size_t align = sizeof(double);
@@ -1377,7 +1377,7 @@ static int get_channel_connection(CHANNEL *channel, REPMGR_CONNECTION **connp)
     REPMGR_CONNECTION *conn;
     int eid, ret;
 
-    ENV *env = channel->env;
+    struct __env *env = channel->env;
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
     DB_CHANNEL *db_channel = channel->db_channel;
@@ -1462,7 +1462,7 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, struct db_dbt *request, uint32
     int ret;
 
     CHANNEL *channel = db_channel->channel;
-    ENV *env = channel->env;
+    struct __env *env = channel->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if ((ret = __db_fchk(env, "DB_CHANNEL->send_request", flags, DB_MULTIPLE)) != 0)
@@ -1604,7 +1604,7 @@ out:
     return ret;
 }
 
-static int response_complete(ENV *env __attribute__((unused)), void *ctx)
+static int response_complete(struct __env *env __attribute__((unused)), void *ctx)
 {
 
 
@@ -1618,7 +1618,7 @@ static int response_complete(ENV *env __attribute__((unused)), void *ctx)
  * function directly, in the case where a channel directed to DB_EID_MASTER is
  * used on a master.
  */
-static int request_self(ENV *env, struct db_dbt *request, uint32_t nrequest, struct db_dbt *response, uint32_t flags)
+static int request_self(struct __env *env, struct db_dbt *request, uint32_t nrequest, struct db_dbt *response, uint32_t flags)
 {
     DB_CHANNEL db_channel;
     CHANNEL channel;
@@ -1663,7 +1663,7 @@ static int request_self(ENV *env, struct db_dbt *request, uint32_t nrequest, str
     return 0;
 }
 
-static void adjust_bulk_response(ENV *env, struct db_dbt *response)
+static void adjust_bulk_response(struct __env *env, struct db_dbt *response)
 {
     uint32_t n, offset, size;
 
@@ -1708,7 +1708,7 @@ static void adjust_bulk_response(ENV *env, struct db_dbt *response)
  */
 int __repmgr_send_response(DB_CHANNEL *db_channel, struct db_dbt *msg, uint32_t nmsg, uint32_t flags)
 {
-    ENV *env;
+    struct __env *env;
     DB_REP *db_rep;
     CHANNEL *channel;
     REPMGR_CONNECTION *conn;
@@ -1818,7 +1818,7 @@ out:
     return ret;
 }
 
-static int __repmgr_build_msg_out(ENV *env, struct db_dbt *msg, uint32_t nmsg,
+static int __repmgr_build_msg_out(struct __env *env, struct db_dbt *msg, uint32_t nmsg,
     __repmgr_msg_metadata_args *meta, REPMGR_IOVECS **iovecsp)
 {
     REPMGR_IOVECS *iovecs;
@@ -1849,7 +1849,7 @@ static int __repmgr_build_msg_out(ENV *env, struct db_dbt *msg, uint32_t nmsg,
  * Allocate and build most of an outgoing message, leaving it up to the caller
  * to fill in the header afterwards.
  */
-static int __repmgr_build_data_out(ENV *env, struct db_dbt *msg, uint32_t nmsg,
+static int __repmgr_build_data_out(struct __env *env, struct db_dbt *msg, uint32_t nmsg,
     __repmgr_msg_metadata_args *meta, REPMGR_IOVECS **iovecsp)
 {
     REPMGR_IOVECS *iovecs;
@@ -1977,7 +1977,7 @@ int __repmgr_channel_close(DB_CHANNEL *dbchan, uint32_t flags)
     int ret, t_ret;
 
     CHANNEL *channel = dbchan->channel;
-    ENV *env = channel->env;
+    struct __env *env = channel->env;
     ret = __db_fchk(env, "DB_CHANNEL->close", flags, 0);
     DB_REP *db_rep = env->env_rep_handle;
 
@@ -2053,7 +2053,7 @@ static int bad_callback_method(DB_CHANNEL *chan, const char *method)
     return EINVAL;
 }
 
-static int repmgr_only(ENV *env, const char *method)
+static int repmgr_only(struct __env *env, const char *method)
 {
     __db_errx(env, DB_STR_A("3661", "%s: cannot call from base replication application", "%s"),
               method);
@@ -2064,7 +2064,7 @@ static int repmgr_only(ENV *env, const char *method)
  * Attempts to join the replication group, by finding a remote "helper" site and
  * sending a request message to it.
  */
-int __repmgr_join_group(ENV *env)
+int __repmgr_join_group(struct __env *env)
 {
     REPMGR_SITE *site;
     repmgr_netaddr_t addr;
@@ -2117,7 +2117,7 @@ int __repmgr_join_group(ENV *env)
  * group, we generally don't know which site is master.  If the target site is
  * not master, it will respond by telling us who is.
  */
-static int join_group_at_site(ENV *env, repmgr_netaddr_t *addrp)
+static int join_group_at_site(struct __env *env, repmgr_netaddr_t *addrp)
 {
     DB_REP *db_rep;
     REPMGR_CONNECTION *conn;
@@ -2222,7 +2222,7 @@ err:
 /*
  * Reads a whole message, when we expect to get a REPMGR_OWN_MSG.
  */
-static int read_own_msg(ENV *env, REPMGR_CONNECTION *conn, uint32_t *typep, uint8_t **bufp,
+static int read_own_msg(struct __env *env, REPMGR_CONNECTION *conn, uint32_t *typep, uint8_t **bufp,
     size_t *lenp)
 {
     __repmgr_msg_hdr_args msg_hdr;
@@ -2269,7 +2269,7 @@ err:
     return ret;
 }
 
-static int make_request_conn(ENV *env, repmgr_netaddr_t *addr, REPMGR_CONNECTION **connp)
+static int make_request_conn(struct __env *env, repmgr_netaddr_t *addr, REPMGR_CONNECTION **connp)
 {
     struct db_dbt vi;
     __repmgr_msg_hdr_args msg_hdr;
@@ -2350,7 +2350,7 @@ int __repmgr_site(DB_ENV *dbenv, const char *host, unsigned int port, DB_SITE **
     return ret;
 }
 
-static int site_by_addr(ENV *env, const char *host, unsigned int port, DB_SITE **sitep)
+static int site_by_addr(struct __env *env, const char *host, unsigned int port, DB_SITE **sitep)
 {
     DB_THREAD_INFO *ip;
     DB_SITE *dbsite;
@@ -2409,7 +2409,7 @@ int __repmgr_site_by_eid(DB_ENV *dbenv, int eid, DB_SITE **sitep)
     DB_SITE *dbsite;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     PANIC_CHECK(env);
     DB_REP *db_rep = env->env_rep_handle;
 
@@ -2424,7 +2424,7 @@ int __repmgr_site_by_eid(DB_ENV *dbenv, int eid, DB_SITE **sitep)
     return 0;
 }
 
-static int init_dbsite(ENV *env, int eid, const char *host, unsigned int port, DB_SITE **sitep)
+static int init_dbsite(struct __env *env, int eid, const char *host, unsigned int port, DB_SITE **sitep)
 {
     DB_SITE *dbsite = calloc(1, sizeof(*dbsite));
     if (dbsite == NULL) {
@@ -2482,7 +2482,7 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
     SITEINFO *sites;
     int ret;
 
-    ENV *env = dbsite->env;
+    struct __env *env = dbsite->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     ret = refresh_site(dbsite);
@@ -2522,7 +2522,7 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
     SITEINFO *sites;
     int ret;
 
-    ENV *env = dbsite->env;
+    struct __env *env = dbsite->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     ret = refresh_site(dbsite);
@@ -2607,7 +2607,7 @@ static int set_local_site(DB_SITE *dbsite, uint32_t value)
     REP *rep;
     REPMGR_SITE *site;
 
-    ENV *env = dbsite->env;
+    struct __env *env = dbsite->env;
     DB_REP *db_rep = env->env_rep_handle;
     int ret = 0;
 
@@ -2664,7 +2664,7 @@ static int refresh_site(DB_SITE *dbsite)
     DB_REP *db_rep;
     REPMGR_SITE *site;
 
-    ENV *env = dbsite->env;
+    struct __env *env = dbsite->env;
     PANIC_CHECK(env);
     if (f_isset(dbsite->flags, DB_SITE_PREOPEN) && env_rep_on(env)) {
         db_rep = env->env_rep_handle;
@@ -2695,7 +2695,7 @@ static int __repmgr_remove_site_pp(DB_SITE *dbsite)
 
 static int __repmgr_remove_site(DB_SITE *dbsite)
 {
-    ENV *env;
+    struct __env *env;
     DB_REP *db_rep;
     REP *rep;
     REPMGR_CONNECTION *conn;

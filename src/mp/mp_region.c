@@ -19,15 +19,15 @@
 #include "dbinc/mp.h"
 #include "dbinc/os_aio.h"
 
-static int __memp_init_config(ENV *, MPOOL *);
-static void __memp_region_size(ENV *, roff_t *, uint32_t *);
+static int __memp_init_config(struct __env *, MPOOL *);
+static void __memp_region_size(struct __env *, roff_t *, uint32_t *);
 
 #define MPOOL_DEFAULT_PAGESIZE (4 * 1024)
 
 /*
- *	Internal version of memp_open: only called from ENV->open.
+ *	Internal version of memp_open: only called from struct __env->open.
  */
-int __memp_open(ENV *env, int create_ok)
+int __memp_open(struct __env *env, int create_ok)
 {
     DB_MPOOL *dbmp;
     MPOOL *mp, *mp_i;
@@ -235,7 +235,7 @@ err:
 /*
  *	Initialize a MPOOL structure in shared memory.
  */
-int __memp_init(ENV *env, DB_MPOOL *dbmp, unsigned int reginfo_off, uint32_t htab_buckets, unsigned int max_nreg)
+int __memp_init(struct __env *env, DB_MPOOL *dbmp, unsigned int reginfo_off, uint32_t htab_buckets, unsigned int max_nreg)
 {
     BH *frozen_bhp;
     BH_FROZEN_ALLOC *frozen;
@@ -375,7 +375,7 @@ mem_err:
     return ret;
 }
 
-uint32_t __memp_max_regions(ENV *env)
+uint32_t __memp_max_regions(struct __env *env)
 {
     roff_t reg_size, max_size;
 
@@ -398,7 +398,7 @@ uint32_t __memp_max_regions(ENV *env)
 /*
  *	Size the region and figure out how many hash buckets we'll have.
  */
-static void __memp_region_size(ENV *env, roff_t *reg_sizep, uint32_t *htab_bucketsp)
+static void __memp_region_size(struct __env *env, roff_t *reg_sizep, uint32_t *htab_bucketsp)
 {
     uint32_t pgsize;
 
@@ -441,7 +441,7 @@ static void __memp_region_size(ENV *env, roff_t *reg_sizep, uint32_t *htab_bucke
 /*
  *	Return the number of mutexes the mpool region will need.
  */
-uint32_t __memp_region_mutex_count(ENV *env)
+uint32_t __memp_region_mutex_count(struct __env *env)
 {
     uint32_t htab_buckets;
     roff_t reg_size;
@@ -474,7 +474,7 @@ uint32_t __memp_region_mutex_count(ENV *env)
 /*
  *	Initialize shared configuration information.
  */
-static int __memp_init_config(ENV *env, MPOOL *mp)
+static int __memp_init_config(struct __env *env, MPOOL *mp)
 {
 
     DB_ENV *dbenv = env->env_dbenv;
@@ -496,7 +496,7 @@ static int __memp_init_config(ENV *env, MPOOL *mp)
 /*
  *	Clean up after the mpool system on a close or failed open.
  */
-int __memp_env_refresh(ENV *env)
+int __memp_env_refresh(struct __env *env)
 {
     BH *bhp;
     BH_FROZEN_ALLOC *frozen_alloc;

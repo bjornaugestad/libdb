@@ -66,7 +66,7 @@ typedef struct __aio_posix_state {
  *	Find a free slot, fill its aiocb, and hand it to aio_read/aio_write.
  *	Returns DB_OPNOTSUP if the table is full (caller writes synchronously).
  */
-static int __aio_posix_submit(ENV *env __attribute__((unused)), DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
+static int __aio_posix_submit(struct __env *env __attribute__((unused)), DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 {
     AIO_POSIX_OP *slot;
     uint32_t i;
@@ -103,7 +103,7 @@ static int __aio_posix_submit(ENV *env __attribute__((unused)), DB_AIO_CONTEXT *
 /*
  *	Collect one completed slot's result, run its completion, free the slot.
  */
-static void __aio_posix_finish_slot(ENV *env, DB_AIO_CONTEXT *ctx, AIO_POSIX_OP *slot, int aio_err)
+static void __aio_posix_finish_slot(struct __env *env, DB_AIO_CONTEXT *ctx, AIO_POSIX_OP *slot, int aio_err)
 {
     ssize_t n;
     int io_ret;
@@ -131,7 +131,7 @@ static void __aio_posix_finish_slot(ENV *env, DB_AIO_CONTEXT *ctx, AIO_POSIX_OP 
  *	Reap up to "max" completions (max < 0 means all ready).  When "wait"
  *	is set and nothing is ready, block in aio_suspend on the in-flight set.
  */
-static int __aio_posix_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
+static int __aio_posix_reap(struct __env *env, DB_AIO_CONTEXT *ctx, int max, int wait)
 {
     const struct aiocb **list;
     uint32_t i;
@@ -184,7 +184,7 @@ static int __aio_posix_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
 /*
  *	Drain all in-flight ops, then free the context state.
  */
-static int __aio_posix_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
+static int __aio_posix_destroy(struct __env *env, DB_AIO_CONTEXT *ctx)
 {
     AIO_POSIX_STATE *st;
 
@@ -205,9 +205,9 @@ static const DB_AIO_BACKEND __aio_posix_backend = {"posixaio", __aio_posix_submi
 /*
  *	Attach the POSIX aio backend to a context.
  *
- * Declared in dbinc/os_aio.h: int __os_aio_posix_init (ENV *, DB_AIO_CONTEXT *);
+ * Declared in dbinc/os_aio.h: int __os_aio_posix_init (struct __env *, DB_AIO_CONTEXT *);
  */
-int __os_aio_posix_init(ENV *env, DB_AIO_CONTEXT *ctx)
+int __os_aio_posix_init(struct __env *env, DB_AIO_CONTEXT *ctx)
 {
     AIO_POSIX_STATE *st;
     int ret;
@@ -246,9 +246,7 @@ int __os_aio_posix_init(ENV *env, DB_AIO_CONTEXT *ctx)
 /*
  *	POSIX aio not configured.
  */
-int __os_aio_posix_init(env, ctx)
-ENV *env;
-DB_AIO_CONTEXT *ctx;
+int __os_aio_posix_init( struct __env *env, DB_AIO_CONTEXT *ctx)
 {
     return DB_OPNOTSUP;
 }

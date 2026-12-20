@@ -48,8 +48,8 @@
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
 
-static int __dbreg_open_file __P((ENV *, DB_TXN *, __dbreg_register_args *, void *));
-int __dbreg_register_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+static int __dbreg_open_file __P((struct __env *, DB_TXN *, __dbreg_register_args *, void *));
+int __dbreg_register_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __dbreg_register_args *argp;
     DB_ENTRY *dbe;
@@ -286,7 +286,7 @@ out:
  *	entry in the dbentry table for this ndx.  Returns 0 on success,
  *	non-zero on error.
  */
-static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp, void *info)
+static int __dbreg_open_file(struct __env *env, DB_TXN *txn, __dbreg_register_args *argp, void *info)
 {
     struct db *dbp;
     DB_ENTRY *dbe;

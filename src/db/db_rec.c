@@ -32,7 +32,7 @@
 #endif
 
 
-static inline int rec_read_db_addrem(ENV *env, struct rec_state *s,
+static inline int rec_read_db_addrem(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_addrem_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -41,7 +41,7 @@ static inline int rec_read_db_addrem(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_addrem_42(ENV *env, struct rec_state *s,
+static inline int rec_read_db_addrem_42(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_addrem_42_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -50,7 +50,7 @@ static inline int rec_read_db_addrem_42(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_big(ENV *env, struct rec_state *s,
+static inline int rec_read_db_big(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_big_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -59,7 +59,7 @@ static inline int rec_read_db_big(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_big_42(ENV *env, struct rec_state *s,
+static inline int rec_read_db_big_42(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_big_42_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -68,7 +68,7 @@ static inline int rec_read_db_big_42(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_ovref(ENV *env, struct rec_state *s,
+static inline int rec_read_db_ovref(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_ovref_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -77,7 +77,7 @@ static inline int rec_read_db_ovref(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_noop(ENV *env, struct rec_state *s,
+static inline int rec_read_db_noop(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_noop_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -86,7 +86,7 @@ static inline int rec_read_db_noop(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_pg_alloc(ENV *env, struct rec_state *s,
+static inline int rec_read_db_pg_alloc(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_pg_alloc_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -95,7 +95,7 @@ static inline int rec_read_db_pg_alloc(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_pg_free(ENV *env, struct rec_state *s,
+static inline int rec_read_db_pg_free(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_pg_free_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -104,7 +104,7 @@ static inline int rec_read_db_pg_free(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_pg_freedata(ENV *env, struct rec_state *s,
+static inline int rec_read_db_pg_freedata(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_pg_freedata_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -113,7 +113,7 @@ static inline int rec_read_db_pg_freedata(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_pg_init(ENV *env, struct rec_state *s,
+static inline int rec_read_db_pg_init(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_pg_init_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -122,7 +122,7 @@ static inline int rec_read_db_pg_init(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_pg_trunc(ENV *env, struct rec_state *s,
+static inline int rec_read_db_pg_trunc(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_pg_trunc_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -131,7 +131,7 @@ static inline int rec_read_db_pg_trunc(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_realloc(ENV *env, struct rec_state *s,
+static inline int rec_read_db_realloc(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_realloc_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -140,7 +140,7 @@ static inline int rec_read_db_realloc(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_pg_sort_44(ENV *env, struct rec_state *s,
+static inline int rec_read_db_pg_sort_44(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_pg_sort_44_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -149,7 +149,7 @@ static inline int rec_read_db_pg_sort_44(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_pg_alloc_42(ENV *env, struct rec_state *s,
+static inline int rec_read_db_pg_alloc_42(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_pg_alloc_42_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -158,7 +158,7 @@ static inline int rec_read_db_pg_alloc_42(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_pg_free_42(ENV *env, struct rec_state *s,
+static inline int rec_read_db_pg_free_42(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_pg_free_42_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -167,7 +167,7 @@ static inline int rec_read_db_pg_free_42(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_pg_freedata_42(ENV *env, struct rec_state *s,
+static inline int rec_read_db_pg_freedata_42(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_pg_freedata_42_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -176,7 +176,7 @@ static inline int rec_read_db_pg_freedata_42(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_relink_42(ENV *env, struct rec_state *s,
+static inline int rec_read_db_relink_42(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_relink_42_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -185,7 +185,7 @@ static inline int rec_read_db_relink_42(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_relink(ENV *env, struct rec_state *s,
+static inline int rec_read_db_relink(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_relink_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -194,7 +194,7 @@ static inline int rec_read_db_relink(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_merge(ENV *env, struct rec_state *s,
+static inline int rec_read_db_merge(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_merge_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -203,7 +203,7 @@ static inline int rec_read_db_merge(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_db_pgno(ENV *env, struct rec_state *s,
+static inline int rec_read_db_pgno(struct __env *env, struct rec_state *s,
     void *td, void *data, __db_pgno_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -216,7 +216,7 @@ static inline int rec_read_db_pgno(ENV *env, struct rec_state *s,
  * This log message is generated whenever we add or remove a duplicate
  * to/from a duplicate page.  On recover, we just do the opposite.
  */
-int __db_addrem_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_addrem_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_addrem_args *argp;
     struct rec_state rec;
@@ -313,7 +313,7 @@ out:
  * This log message is generated whenever we add or remove a duplicate
  * to/from a duplicate page.  On recover, we just do the opposite.
  */
-int __db_addrem_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_addrem_42_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_addrem_42_args *argp;
     struct rec_state rec;
@@ -384,7 +384,7 @@ out:
     return rec_close(rec.args, rec.dbc, ret);
 }
 
-int __db_big_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_big_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_big_args *argp;
     struct rec_state rec;
@@ -536,7 +536,7 @@ out:
     return rec_close(rec.args, rec.dbc, ret);
 }
 
-int __db_big_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_big_42_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_big_42_args *argp;
     struct rec_state rec;
@@ -689,7 +689,7 @@ out:
 /*
  *	Recovery function for __db_ovref().
  */
-int __db_ovref_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_ovref_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_ovref_args *argp;
     struct rec_state rec;
@@ -742,7 +742,7 @@ out:
 /*
  *	Recovery function for debug.
  */
-int __db_debug_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op __attribute__((unused)), void *info __attribute__((unused)))
+int __db_debug_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op __attribute__((unused)), void *info __attribute__((unused)))
 {
     int ret;
 
@@ -762,7 +762,7 @@ int __db_debug_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_re
 /*
  *	Recovery function for noop.
  */
-int __db_noop_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_noop_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_noop_args *argp;
     struct rec_state rec;
@@ -808,7 +808,7 @@ out:
 /*
  *	Recovery function for pg_alloc.
  */
-int __db_pg_alloc_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_pg_alloc_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_alloc_args *argp;
     struct rec_state rec;
@@ -1039,7 +1039,7 @@ out:
     return rec_close(rec.args, rec.dbc, ret);
 }
 
-static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_args *argp,
+static int __db_pg_free_recover_int(struct __env *env, DB_THREAD_INFO *ip, __db_pg_freedata_args *argp,
     struct db *file_dbp, struct db_lsn *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
     struct db_lsn copy_lsn;
@@ -1248,7 +1248,7 @@ out:
 /*
  *	Recovery function for pg_free.
  */
-int __db_pg_free_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_pg_free_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_free_args *argp;
     struct rec_state rec;
@@ -1280,7 +1280,7 @@ out:
 /*
  *	Recovery function for pg_freedata.
  */
-int __db_pg_freedata_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_pg_freedata_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_freedata_args *argp;
     struct rec_state rec;
@@ -1311,7 +1311,7 @@ out:
 /*
  *	Recovery function for checksum failure log record.
  */
-int __db_cksum_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp __attribute__((unused)), db_recops op __attribute__((unused)), void *info __attribute__((unused)))
+int __db_cksum_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp __attribute__((unused)), db_recops op __attribute__((unused)), void *info __attribute__((unused)))
 {
     __db_cksum_args *argp;
     int ret;
@@ -1340,7 +1340,7 @@ int __db_cksum_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp __attr
 /*
  *	Recovery function to reinit pages after truncation.
  */
-int __db_pg_init_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_pg_init_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_init_args *argp;
     struct rec_state rec;
@@ -1419,7 +1419,7 @@ out:
 /*
  *	Recovery function for pg_trunc.
  */
-int __db_pg_trunc_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_pg_trunc_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_trunc_args *argp;
     struct rec_state rec;
@@ -1600,7 +1600,7 @@ out:
 /*
  *	Recovery function for realloc.
  */
-int __db_realloc_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_realloc_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_realloc_args *argp;
     struct rec_state rec;
@@ -1710,7 +1710,7 @@ out:
  *	Recovery function for pg_sort.
  * This is deprecated and kept for replication upgrades.
  */
-int __db_pg_sort_44_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_pg_sort_44_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_sort_44_args *argp;
     struct rec_state rec;
@@ -1849,7 +1849,7 @@ out:
 /*
  *	Recovery function for pg_alloc.
  */
-int __db_pg_alloc_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_pg_alloc_42_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_alloc_42_args *argp;
     struct rec_state rec;
@@ -2011,7 +2011,7 @@ out:
     return rec_close(rec.args, rec.dbc, ret);
 }
 
-static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_42_args *argp,
+static int __db_pg_free_recover_42_int(struct __env *env, DB_THREAD_INFO *ip, __db_pg_freedata_42_args *argp,
     struct db *file_dbp, struct db_lsn *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
     struct db_lsn copy_lsn;
@@ -2143,7 +2143,7 @@ out:
 /*
  *	Recovery function for pg_free.
  */
-int __db_pg_free_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_pg_free_42_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_free_42_args *argp;
     struct rec_state rec;
@@ -2173,7 +2173,7 @@ out:
 /*
  *	Recovery function for pg_freedata.
  */
-int __db_pg_freedata_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_pg_freedata_42_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_freedata_42_args *argp;
     struct rec_state rec;
@@ -2202,7 +2202,7 @@ out:
 /*
  *	Recovery function for relink.
  */
-int __db_relink_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_relink_42_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_relink_42_args *argp;
     struct rec_state rec;
@@ -2340,7 +2340,7 @@ out:
 /*
  *	Recovery function for relink.
  */
-int __db_relink_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_relink_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_relink_args *argp;
     struct rec_state rec;
@@ -2450,7 +2450,7 @@ out:
 /*
  *	Recovery function for merge.
  */
-int __db_merge_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_merge_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_merge_args *argp;
     BTREE *bt;
@@ -2742,7 +2742,7 @@ out:
 /*
  *	Recovery function for page number replacment.
  */
-int __db_pgno_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __db_pgno_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     BINTERNAL *bi;
     __db_pgno_args *argp;
@@ -2850,7 +2850,7 @@ void __db_pglist_swap(uint32_t size, void *list)
 /*
  * print a list of freelist pages.
  */
-void __db_pglist_print(ENV *env, struct db_msgbuf *mbp, struct db_dbt *list)
+void __db_pglist_print(struct __env *env, struct db_msgbuf *mbp, struct db_dbt *list)
 {
 
     uint32_t nelem = list->size / sizeof(db_pglist_t);

@@ -46,7 +46,7 @@
 
 /* One unit of work on the global pool. */
 typedef struct __aio_work {
-    ENV *env;
+    struct __env *env;
     DB_AIO_OP op;                   /* copied from the caller */
     int result;                     /* 0 or errno */
     struct __aio_pool_state *owner; /* completion routed here */
@@ -195,7 +195,7 @@ static int __aio_pool_start_locked(void)
     return 0;
 }
 
-static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
+static int __aio_pool_submit(struct __env *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 {
     AIO_WORK *w;
     int ret;
@@ -228,7 +228,7 @@ static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
     return 0;
 }
 
-static int __aio_pool_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
+static int __aio_pool_reap(struct __env *env, DB_AIO_CONTEXT *ctx, int max, int wait)
 {
     AIO_WORK *w;
 
@@ -261,7 +261,7 @@ static int __aio_pool_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
     return got;
 }
 
-static int __aio_pool_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
+static int __aio_pool_destroy(struct __env *env, DB_AIO_CONTEXT *ctx)
 {
     AIO_POOL_STATE *st;
     AIO_WORK *w;
@@ -302,9 +302,9 @@ static const DB_AIO_BACKEND __aio_pool_backend = {"threadpool", __aio_pool_submi
  *	Attach the thread-pool backend to a context.  No worker threads are
  *	created here; the shared pool starts lazily on the first submit.
  *
- * Declared in dbinc/os_aio.h: int __os_aio_pool_init (ENV *, DB_AIO_CONTEXT *);
+ * Declared in dbinc/os_aio.h: int __os_aio_pool_init (struct __env *, DB_AIO_CONTEXT *);
  */
-int __os_aio_pool_init(ENV *env, DB_AIO_CONTEXT *ctx)
+int __os_aio_pool_init(struct __env *env, DB_AIO_CONTEXT *ctx)
 {
     AIO_POOL_STATE *st;
     int ret;
@@ -338,7 +338,7 @@ int __os_aio_pool_init(ENV *env, DB_AIO_CONTEXT *ctx)
  *	Thread-pool offload not configured.
  */
 int __os_aio_pool_init(env, ctx)
-ENV *env;
+struct __env *env;
 DB_AIO_CONTEXT *ctx;
 {
     return DB_OPNOTSUP;

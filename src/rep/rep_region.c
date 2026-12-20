@@ -20,13 +20,13 @@
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
-static int __rep_egen_init(ENV *, REP *);
-static int __rep_gen_init(ENV *, REP *);
+static int __rep_egen_init(struct __env *, REP *);
+static int __rep_gen_init(struct __env *, REP *);
 
 /*
  *	Initialize the shared memory state for the replication system.
  */
-int __rep_open(ENV *env)
+int __rep_open(struct __env *env)
 {
     DB_REP *db_rep;
     REGENV *renv;
@@ -195,7 +195,7 @@ err:
 /*
  *	Close any diag message files that are open.
  */
-int __rep_close_diagfiles(ENV *env)
+int __rep_close_diagfiles(struct __env *env)
 {
     int i, ret, t_ret;
 
@@ -212,9 +212,9 @@ int __rep_close_diagfiles(ENV *env)
 }
 
 /*
- *	Replication-specific refresh of the ENV structure.
+ *	Replication-specific refresh of the struct __env structure.
  */
-int __rep_env_refresh(ENV *env)
+int __rep_env_refresh(struct __env *env)
 {
     struct __rep_waiter *waiter;
     int ret, t_ret;
@@ -291,7 +291,7 @@ int __rep_env_refresh(ENV *env)
 /*
  *      Shut down all of replication.
  */
-int __rep_env_close(ENV *env)
+int __rep_env_close(struct __env *env)
 {
     int ret, t_ret;
 
@@ -305,7 +305,7 @@ int __rep_env_close(ENV *env)
  *	If we are a client, shut down our client database and send
  * any outstanding bulk buffers.
  */
-int __rep_preclose(ENV *env)
+int __rep_preclose(struct __env *env)
 {
     struct db *dbp;
     REP_BULK bulk;
@@ -372,7 +372,7 @@ out:
  *	be called from __env_close and we need to check if the env,
  *	handles and regions are set up, or not.
  */
-int __rep_closefiles(ENV *env)
+int __rep_closefiles(struct __env *env)
 {
 
     int ret = 0;
@@ -397,7 +397,7 @@ int __rep_closefiles(ENV *env)
  *	as we create the rep region.  We set the rep->egen field which
  *	is normally protected by db_rep->region->mutex.
  */
-static int __rep_egen_init(ENV *env, REP *rep)
+static int __rep_egen_init(struct __env *env, REP *rep)
 {
     DB_FH *fhp;
     int ret;
@@ -438,7 +438,7 @@ err:
  *
  * Caller relies on us not dropping the REP_SYSTEM_LOCK.
  */
-int __rep_write_egen(ENV *env, REP *rep, uint32_t egen)
+int __rep_write_egen(struct __env *env, REP *rep, uint32_t egen)
 {
     DB_FH *fhp;
     int ret;
@@ -471,7 +471,7 @@ int __rep_write_egen(ENV *env, REP *rep, uint32_t egen)
  *	as we create the rep region.  We set the rep->gen field which
  *	is normally protected by db_rep->region->mutex.
  */
-static int __rep_gen_init(ENV *env, REP *rep)
+static int __rep_gen_init(struct __env *env, REP *rep)
 {
     DB_FH *fhp;
     int ret;
@@ -516,7 +516,7 @@ err:
 /*
  *	Write out the gen into the env file.
  */
-int __rep_write_gen(ENV *env, REP *rep, uint32_t gen)
+int __rep_write_gen(struct __env *env, REP *rep, uint32_t gen)
 {
     DB_FH *fhp;
     int ret;

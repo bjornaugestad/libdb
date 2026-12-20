@@ -40,7 +40,7 @@ static int pthread_mutex_trylock_internal(DB_MUTEX *mutexp)
  *	Initialize a pthread mutex: either a native one or
  *	just the mutex for block/wakeup of a hybrid test-and-set mutex
  */
-int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
+int __db_pthread_mutex_init(struct __env *env, db_mutex_t mutex, uint32_t flags)
 {
 
     DB_MUTEX *mutexp = mutex_get(env, mutex);
@@ -136,7 +136,7 @@ err:
  *
  *	Test for failchk concerns here too, to avoid hanging on a dead pid/tid.
  */
-inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex __attribute__((unused)), DB_MUTEX *mutexp,
+inline static int __db_pthread_mutex_prep(struct __env *env, db_mutex_t mutex __attribute__((unused)), DB_MUTEX *mutexp,
     int exclusive __attribute__((unused)))
 {
     DB_THREAD_INFO *ip;
@@ -187,7 +187,7 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex __attribute
  *		DB_TIMEOUT if the timeout exceeded
  *		<other> a fatal error. The mutexp->u.m.mutex has been unlocked.
  */
-inline static int __db_pthread_mutex_condwait(ENV *env __attribute__((unused)), db_mutex_t mutex __attribute__((unused)), DB_MUTEX *mutexp,
+inline static int __db_pthread_mutex_condwait(struct __env *env __attribute__((unused)), db_mutex_t mutex __attribute__((unused)), DB_MUTEX *mutexp,
     struct timespec *timespec)
 {
     int ret;
@@ -243,7 +243,7 @@ ret:
  *	Self-blocking shared latches are not supported.
  */
 int __db_pthread_mutex_lock(env, mutex, timeout)
-ENV *env;
+struct __env *env;
 db_mutex_t mutex;
 db_timeout_t timeout;
 {
@@ -344,7 +344,7 @@ err:
  *	Take a shared lock on a mutex, blocking if necessary.
  */
 int __db_pthread_mutex_readlock(env, mutex)
-ENV *env;
+struct __env *env;
 db_mutex_t mutex;
 {
     DB_ENV *dbenv;
@@ -404,7 +404,7 @@ err:
  *	The major difference between this and the old __db_pthread_mutex_lock()
  *	is the additional 'exclusive' parameter.
  */
-int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *timespec, int exclusive)
+int __db_hybrid_mutex_suspend(struct __env *env, db_mutex_t mutex, struct timespec *timespec, int exclusive)
 {
     int ret, t_ret;
 
@@ -467,7 +467,7 @@ err:
 /*
  *	Release a mutex, or, if hybrid, wake a thread up from a suspend.
  */
-int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
+int __db_pthread_mutex_unlock(struct __env *env, db_mutex_t mutex)
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;
@@ -542,7 +542,7 @@ err:
  *	destroy only one half of the rwlock/mutex&cond union,
  *	depending whether it was allocated as shared
  */
-int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
+int __db_pthread_mutex_destroy(struct __env *env, db_mutex_t mutex)
 {
     DB_THREAD_INFO *ip;
     int ret, t_ret, failchk_thread;

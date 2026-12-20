@@ -25,7 +25,7 @@
  * Use the XA transaction associated with the current thread if the caller
  * did not supply a transaction.
  */
-DB_TXN *xa_resolve_txn(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn)
+DB_TXN *xa_resolve_txn(struct __env *env, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
     (void)env; /* DB_ASSERT may be disabled. */
 
@@ -104,7 +104,7 @@ const struct xa_switch_t db_xa_switch = {
  * In this case, the td and the txn should exist and the txn should currently
  * be associated.
  */
-static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, unsigned long flags, int ending)
+static int __xa_get_txn(struct __env *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, unsigned long flags, int ending)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -218,7 +218,7 @@ out:
 /*
  * Release use of this transaction.
  */
-static void __xa_put_txn(ENV *env __attribute__((unused)), DB_TXN *txnp)
+static void __xa_put_txn(struct __env *env __attribute__((unused)), DB_TXN *txnp)
 {
 
     DB_THREAD_INFO *ip = txnp->thread_info;
@@ -232,7 +232,7 @@ static void __xa_put_txn(ENV *env __attribute__((unused)), DB_TXN *txnp)
     ip->dbth_xa_status = TXN_XA_THREAD_UNASSOCIATED;
 }
 
-static int __xa_thread_enter(ENV *env, DB_THREAD_INFO **ipp)
+static int __xa_thread_enter(struct __env *env, DB_THREAD_INFO **ipp)
 {
     int ret;
     DB_THREAD_INFO *ip;
@@ -253,7 +253,7 @@ static int __xa_thread_enter(ENV *env, DB_THREAD_INFO **ipp)
  * instead.
  */
 static int __xa_txn_get_prepared(
-    ENV *env,
+    struct __env *env,
     XID *xids,
     struct db_preplist *txns,
     long count, /* This is long for XA compatibility. */
@@ -286,7 +286,7 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
 {
     DB_ENV *dbenv;
     DB_THREAD_INFO *ip;
-    ENV *env;
+    struct __env *env;
     int inmem, ret;
 
     unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
@@ -378,7 +378,7 @@ err:
 static int __db_xa_close(char *xa_info __attribute__((unused)), int rmid, long arg_flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
+    struct __env *env;
     int ret, t_ret;
 
     ret = 0;
@@ -455,7 +455,7 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
 {
     DB_ENV *dbenv;
     DB_TXN *txnp;
-    ENV *env;
+    struct __env *env;
     TXN_DETAIL *td;
 
     unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
@@ -514,7 +514,7 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
 static int __db_xa_end(XID *xid, int rmid, long arg_flags)
 {
     DB_TXN *txn;
-    ENV *env;
+    struct __env *env;
     TXN_DETAIL *td;
     int ret;
 
@@ -594,10 +594,10 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
  * not, then we have to return aborted, because we just recovered the
  * environment, aborting this transaction.
  */
-static void corrupted_env(ENV *env, int rmid)
+static void corrupted_env(struct __env *env, int rmid)
 {
     char *home = NULL;
-    ENV *env2;
+    struct __env *env2;
 
     int ret = 0;
     DB_ENV *dbenv = env->env_dbenv;
@@ -642,7 +642,7 @@ err:
 static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
 {
     DB_TXN *txnp;
-    ENV *env;
+    struct __env *env;
     TXN_DETAIL *td;
 
     unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
@@ -719,7 +719,7 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
 {
     DB_ENV *dbenv;
     DB_TXN *txnp;
-    ENV *env;
+    struct __env *env;
     TXN_DETAIL *td;
 
     unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
@@ -808,7 +808,7 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
  */
 static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
 {
-    ENV *env;
+    struct __env *env;
     int ret;
     uint32_t newflags;
 
@@ -838,7 +838,7 @@ static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
 static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
 {
     DB_TXN *txnp;
-    ENV *env;
+    struct __env *env;
     TXN_DETAIL *td;
 
     unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
@@ -916,7 +916,7 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
 static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
 {
     DB_TXN *txnp;
-    ENV *env;
+    struct __env *env;
     TXN_DETAIL *td;
     int ret;
 

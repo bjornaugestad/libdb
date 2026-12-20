@@ -107,7 +107,7 @@ int __db_cursor_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbty
     int allocated, envlid, ret;
     pid_t pid;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     allocated = envlid = 0;
 
     /* Pick this thread's cursor-queue partition. */
@@ -500,7 +500,7 @@ int __db_put(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *key
     db_recno_t recno;
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * See the comment in __db_get() regarding DB_CURSOR_TRANSIENT.
@@ -866,7 +866,7 @@ int __db_associate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db *s
     struct db_dbt key, data, skey, *tskeyp;
     int build, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     pdbc = sdbc = NULL;
     ret = 0;
 
@@ -1048,7 +1048,7 @@ int __db_secondary_close(struct db *sdbp, uint32_t flags)
     }
     doclose = 0;
     struct db *primary = sdbp->s_primary;
-    ENV *env = primary->env;
+    struct __env *env = primary->env;
 
     if ((primary->mutex) != MUTEX_INVALID && mutex_lock(env, primary->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -1088,7 +1088,7 @@ int __db_associate_foreign(struct db *fdbp, struct db *pdbp,
 {
     DB_FOREIGN_INFO *f_info;
 
-    ENV *env = fdbp->env;
+    struct __env *env = fdbp->env;
     int ret = 0;
 
     ret = __os_malloc(env, sizeof(DB_FOREIGN_INFO), &f_info);

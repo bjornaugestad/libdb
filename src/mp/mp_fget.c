@@ -33,7 +33,7 @@ int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint3
     DB_THREAD_INFO *ip;
     int rep_blocked, ret;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
 
     MPF_ILLEGAL_BEFORE_OPEN(dbmfp, "DB_MPOOLFILE->get");
 
@@ -108,7 +108,7 @@ err:
  *	pivot-flag reads/writes with the commit-time check and mechanism (a)
  *	(order mtx_hash -> txn-region is non-circular; verified).
  */
-static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
+static int __memp_si_rwconflict(struct __env *env, DB_TXN *txn, BH *visible_bhp)
 {
     TXN_DETAIL *rtd, *wtd;
     BH *newer;
@@ -180,7 +180,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
 {
     enum { FIRST_FOUND, FIRST_MISS, SECOND_FOUND, SECOND_MISS } state;
     BH *alloc_bhp, *bhp, *oldest_bhp;
-    ENV *env;
+    struct __env *env;
     struct db_lsn *read_lsnp, vlsn;
     DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
@@ -1303,7 +1303,7 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
 
     *(void **)addrp = NULL;
     sample->bhp = NULL;
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     MPOOLFILE *mfp = dbmfp->mfp;
 
@@ -1436,7 +1436,7 @@ int __memp_fget_opt_valid(BH_SAMPLE *sample)
  *	or not validation succeeded (the record is what keeps the frame from
  *	being evicted, and leaking one wedges the frame).
  */
-void __memp_fget_opt_release(ENV *env, DB_THREAD_INFO *ip, BH_SAMPLE *sample)
+void __memp_fget_opt_release(struct __env *env, DB_THREAD_INFO *ip, BH_SAMPLE *sample)
 {
     PIN_LIST *list, *lp;
 

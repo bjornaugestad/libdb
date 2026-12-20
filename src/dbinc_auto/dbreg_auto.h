@@ -22,7 +22,7 @@ typedef struct ___dbreg_register_args {
 } __dbreg_register_args;
 
 extern DB_LOG_RECSPEC __dbreg_register_desc[];
-static inline int __dbreg_register_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __dbreg_register_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                        uint32_t opcode, const struct db_dbt *name, const struct db_dbt *uid,
                                        int32_t fileid, DBTYPE ftype, db_pgno_t meta_pgno,
                                        uint32_t id)
@@ -35,7 +35,7 @@ static inline int __dbreg_register_log(ENV *env, DB_TXN *txnp, struct db_lsn *re
                          __dbreg_register_desc, opcode, name, uid, fileid, ftype, meta_pgno, id));
 }
 
-static inline int __dbreg_register_read(ENV *env, void *data, __dbreg_register_args **arg)
+static inline int __dbreg_register_read(struct __env *env, void *data, __dbreg_register_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __dbreg_register_desc,

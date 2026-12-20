@@ -79,7 +79,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, struct db_dbt *cookie)
     if (cookie == NULL || cookie->data == NULL || cookie->size < sizeof(DB_PGINFO))
         return EINVAL;
     DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     PAGE *pagep = (PAGE *)pp;
 
     ret = is_hmac = 0;
@@ -221,7 +221,7 @@ int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, struct db_dbt *cookie)
     if (cookie == NULL || cookie->data == NULL || cookie->size < sizeof(DB_PGINFO))
         return EINVAL;
     DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     PAGE *pagep = (PAGE *)pp;
 
     memset(&dummydb, 0, sizeof(struct db));
@@ -297,7 +297,7 @@ int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, struct db_dbt *cookie)
 /*
  *      Utility function to decrypt a db page.
  */
-int __db_decrypt_pg(ENV *env, struct db *dbp, PAGE *pagep)
+int __db_decrypt_pg(struct __env *env, struct db *dbp, PAGE *pagep)
 {
     size_t pg_len, pg_off;
 
@@ -346,7 +346,7 @@ int __db_decrypt_pg(ENV *env, struct db *dbp, PAGE *pagep)
 /*
  *	Utility function to encrypt and checksum a db page.
  */
-int __db_encrypt_and_checksum_pg(ENV *env, struct db *dbp, PAGE *pagep)
+int __db_encrypt_and_checksum_pg(struct __env *env, struct db *dbp, PAGE *pagep)
 {
     int ret;
     size_t pg_off, pg_len, sum_len;
@@ -466,7 +466,7 @@ int __db_byteswap(struct db *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pg
 
     if (dbp == NULL)
         return 0;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     pgend = (uint8_t *)h + pagesize;
 
@@ -649,7 +649,7 @@ out:
  *	where the page may be split into separate header and data parts.  In
  *	that case, pdata is not NULL we reconsitute
  */
-int __db_pageswap(ENV *env, struct db *dbp, void *pp, size_t len, struct db_dbt *pdata, int pgin)
+int __db_pageswap(struct __env *env, struct db *dbp, void *pp, size_t len, struct db_dbt *pdata, int pgin)
 {
     db_pgno_t pg;
     size_t pgsize;

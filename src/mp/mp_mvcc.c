@@ -27,7 +27,7 @@
 int __memp_bh_settxn(DB_MPOOL *dbmp, MPOOLFILE *mfp, BH *bhp, void *vtd)
 {
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     TXN_DETAIL *td = (TXN_DETAIL *)vtd;
 
     if (td == NULL) {
@@ -59,7 +59,7 @@ int __memp_skip_curadj(DBC *dbc, db_pgno_t pgno)
     int ret, skip;
     uint32_t bucket;
 
-    ENV *env = dbc->env;
+    struct __env *env = dbc->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     DB_MPOOLFILE *dbmfp = dbc->dbp->mpf;
     MPOOLFILE *mfp = dbmfp->mfp;
@@ -109,7 +109,7 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
     BH *frozen_bhp;
     BH_FROZEN_ALLOC *frozen_alloc;
     DB_FH *fhp;
-    ENV *env;
+    struct __env *env;
     MPOOL *c_mp;
     MPOOLFILE *mfp;
     db_mutex_t mutex;
@@ -329,7 +329,7 @@ static int __pgno_cmp(const void *a, const void *b)
 int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen_bhp, BH *alloc_bhp)
 {
     DB_FH *fhp;
-    ENV *env;
+    struct __env *env;
 #ifndef NDEBUG
     struct db_lsn vlsn;
 #endif

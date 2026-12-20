@@ -144,7 +144,7 @@ DB_LOG_RECSPEC __bam_merge_44_desc[] = {
     {LOGREC_DBT, SSZ(__bam_merge_44_args, data), "data", ""},
     {LOGREC_DBT, SSZ(__bam_merge_44_args, ind), "ind", ""},
     {LOGREC_Done, 0, "", ""}};
-int __bam_init_recover(ENV *env, DB_DISTAB *dtabp)
+int __bam_init_recover(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 

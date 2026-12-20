@@ -482,7 +482,7 @@ stop:
  */
 int __bam_pupdate(DBC *dbc, PAGE *lpg)
 {
-    const ENV *env = dbc->env;
+    const struct __env *env = dbc->env;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     int ret = 0;
 

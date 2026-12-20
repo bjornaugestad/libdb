@@ -32,7 +32,7 @@ int __db_truncate_pp(struct db *dbp, DB_TXN *txn, uint32_t *countp, uint32_t fla
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret, txn_local;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     handle_check = txn_local = 0;
 
     STRIP_AUTO_COMMIT(flags);
@@ -118,7 +118,7 @@ int __db_truncate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *cou
     uint32_t scount;
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DBC *dbc = NULL;
     ret = 0;
 

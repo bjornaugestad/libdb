@@ -50,7 +50,7 @@ int __bam_pgout(struct db *dbp, db_pgno_t pg, void *pp, struct db_dbt *cookie)
 /*
  *	Swap the bytes on the btree metadata page.
  */
-int __bam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
+int __bam_mswap(struct __env *env __attribute__((unused)), PAGE *pg)
 {
 
     __db_metaswap(pg);

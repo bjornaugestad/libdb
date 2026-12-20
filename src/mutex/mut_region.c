@@ -19,15 +19,15 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static size_t __mutex_align_size(ENV *);
-static int __mutex_region_init(ENV *, DB_MUTEXMGR *);
-static size_t __mutex_region_size(ENV *);
-static size_t __mutex_region_max(ENV *);
+static size_t __mutex_align_size(struct __env *);
+static int __mutex_region_init(struct __env *, DB_MUTEXMGR *);
+static size_t __mutex_region_size(struct __env *);
+static size_t __mutex_region_max(struct __env *);
 
 /*
  *	Open a mutex region.
  */
-int __mutex_open(ENV *env, int create_ok)
+int __mutex_open(struct __env *env, int create_ok)
 {
     DB_MUTEXMGR *mtxmgr;
     uint32_t cpu_count;
@@ -39,7 +39,7 @@ int __mutex_open(ENV *env, int create_ok)
         return 0;
 
     /*
-     * Initialize the ENV handle information if not already initialized.
+     * Initialize the struct __env handle information if not already initialized.
      *
      * Align mutexes on the byte boundaries specified by the application.
      */
@@ -115,7 +115,7 @@ err:
 /*
  *	Initialize a mutex region in shared memory.
  */
-static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
+static int __mutex_region_init(struct __env *env, DB_MUTEXMGR *mtxmgr)
 {
     DB_MUTEX *mutexp;
     db_mutex_t mutex;
@@ -241,7 +241,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
 /*
  *	Clean up after the mutex region on a close or failed open.
  */
-int __mutex_env_refresh(ENV *env)
+int __mutex_env_refresh(struct __env *env)
 {
 
     DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
@@ -274,7 +274,7 @@ int __mutex_env_refresh(ENV *env)
  *	Return how much memory each mutex will take up if an array of them
  *	are to be properly aligned, individually, within the array.
  */
-static size_t __mutex_align_size(ENV *env)
+static size_t __mutex_align_size(struct __env *env)
 {
 
     DB_ENV *dbenv = env->env_dbenv;
@@ -285,7 +285,7 @@ static size_t __mutex_align_size(ENV *env)
 /*
  *	 Return the amount of space needed for the mutex region.
  */
-static size_t __mutex_region_size(ENV *env)
+static size_t __mutex_region_size(struct __env *env)
 {
 
     DB_ENV *dbenv = env->env_dbenv;
@@ -301,7 +301,7 @@ static size_t __mutex_region_size(ENV *env)
 /*
  *	 Return the amount of space needed to reach the maximum size.
  */
-static size_t __mutex_region_max(ENV *env)
+static size_t __mutex_region_max(struct __env *env)
 {
     uint32_t max;
 

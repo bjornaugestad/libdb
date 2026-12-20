@@ -40,7 +40,7 @@ static int __fop_ondisk_swap __P((struct db *, struct db *, DB_TXN *, const char
 
 /*
  * Acquire the environment meta-data lock.  The parameters are the
- * environment (ENV), the locker id to use in acquiring the lock (ID)
+ * environment (struct __env), the locker id to use in acquiring the lock (ID)
  * and a pointer to a struct db_lock.
  *
  * !!!
@@ -49,18 +49,18 @@ static int __fop_ondisk_swap __P((struct db *, struct db *, DB_TXN *, const char
  * file at the same time may have unpredictable results.
  */
 #ifdef CRITICALPATH_10266
-#define GET_ENVLOCK(ENV, ID, L) (0)
+#define GET_ENVLOCK(env, ID, L) (0)
 #else
-#define GET_ENVLOCK(ENV, ID, L)                                                                    \
+#define GET_ENVLOCK(env, ID, L)                                                                    \
     do {                                                                                           \
         struct db_dbt __dbt;                                                                                 \
         uint32_t __lockval;                                                                        \
                                                                                                    \
-        if (env_locking_on((ENV))) {                                                                   \
+        if (env_locking_on((env))) {                                                                   \
             __lockval = 1;                                                                         \
             __dbt.data = &__lockval;                                                               \
             __dbt.size = sizeof(__lockval);                                                        \
-            if ((ret = __lock_get((ENV), (ID), 0, &__dbt, DB_LOCK_WRITE, (L))) != 0)               \
+            if ((ret = __lock_get((env), (ID), 0, &__dbt, DB_LOCK_WRITE, (L))) != 0)               \
                 goto err;                                                                          \
         }                                                                                          \
     } while (0)
@@ -99,7 +99,7 @@ static int __fop_ondisk_swap __P((struct db *, struct db *, DB_TXN *, const char
  * as a lock_vec call that releases the environment lock before acquiring the
  * handle lock.
  */
-int __fop_lock_handle(ENV *env, struct db *dbp, DB_LOCKER *locker, db_lockmode_t mode, struct db_lock *elockp,
+int __fop_lock_handle(struct __env *env, struct db *dbp, DB_LOCKER *locker, db_lockmode_t mode, struct db_lock *elockp,
     uint32_t flags)
 {
     struct db_dbt fileobj;
@@ -200,7 +200,7 @@ int __fop_file_setup(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char
     struct db_lock elock;
     DB_LOCKER *locker;
     DB_TXN *stxn;
-    ENV *env;
+    struct __env *env;
     size_t len;
     APPNAME aflags;
     uint32_t dflags, oflags;
@@ -717,7 +717,7 @@ static int __fop_set_pgsize(struct db *dbp, DB_FH *fhp, const char *name)
     uint32_t iopsize;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * Use the filesystem's optimum I/O size as the pagesize if a pagesize
@@ -766,7 +766,7 @@ int __fop_subdb_setup(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
     int ret, t_ret;
 
     struct db *mdbp = NULL;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     uint32_t mflags = flags | DB_RDONLY;
 retry:
@@ -923,7 +923,7 @@ int __fop_remove_setup( struct db *dbp, DB_TXN *txn, const char *name, uint32_t 
 {
     DB_FH *fhp;
     struct db_lock elock;
-    ENV *env;
+    struct __env *env;
     uint8_t mbuf[DBMETASIZE];
 
     env = dbp->env;
@@ -1041,7 +1041,7 @@ err:
 /*
  *	Read the meta-data page from a file and return it in buf.
  */
-int __fop_read_meta( ENV *env, const char *name, uint8_t *buf, size_t size, DB_FH *fhp, int errok, size_t *nbytesp)
+int __fop_read_meta( struct __env *env, const char *name, uint8_t *buf, size_t size, DB_FH *fhp, int errok, size_t *nbytesp)
 {
     size_t nr;
     int ret;
@@ -1122,7 +1122,7 @@ int __fop_dummy( struct db *dbp, DB_TXN *txn, const char *old, const char *new)
 {
     struct db *tmpdbp;
     DB_TXN *stxn;
-    ENV *env;
+    struct __env *env;
     char *back;
     int ret, t_ret;
     uint8_t mbuf[DBMETASIZE];
@@ -1187,7 +1187,7 @@ int __fop_dbrename(struct db *dbp, const char *old, const char *new)
     struct db_lock elock;
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     char *real_new = NULL;
     char *real_old = NULL;
     lock_init(&elock);
@@ -1240,7 +1240,7 @@ static int __fop_inmem_create( struct db *dbp, const char *name, DB_TXN *txn, ui
     int32_t lfid;
     uint32_t dflags, *p32;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     dflags = f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
 
     MAKE_INMEM(dbp);
@@ -1345,7 +1345,7 @@ static int __fop_ondisk_dummy( struct db *dbp, DB_TXN *txn, const char *name, ui
     int ret;
 
     char *realname = NULL;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     uint32_t dflags = f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
 
     ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &realname);
@@ -1423,7 +1423,7 @@ static int __fop_ondisk_swap( struct db *dbp, struct db *tmpdbp, DB_TXN *txn, co
     struct db_lock elock;
     struct db_lsn lsn;
     DB_TXN *parent;
-    ENV *env;
+    struct __env *env;
     uint8_t mbuf[DBMETASIZE];
     uint32_t child_txnid, dflags;
     int ret, t_ret;
@@ -1611,7 +1611,7 @@ static int __fop_inmem_swap(struct db *olddbp, struct db *backdbp, DB_TXN *txn, 
     struct db_lsn lsn;
     int ret, t_ret;
 
-    ENV *env = olddbp->env;
+    struct __env *env = olddbp->env;
     DB_TXN *parent = txn->parent;
 retry:
     lock_init(&elock);

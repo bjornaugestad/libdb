@@ -1,5 +1,3 @@
-#include <stdlib.h>
-#include <time.h>
 /*
  * See the file LICENSE for redistribution information.
  *
@@ -22,13 +20,15 @@
 #ifndef _DB_H_
 #define	_DB_H_
 
-#include <sys/types.h>
-#include <stdint.h>
+#include <stdlib.h>
+#include <pthread.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/types.h>
+#include <time.h>
 #include <unistd.h>
-#include <pthread.h>
 
 #include "dbinc/db_types.h"
 #include "dbinc/db_limits.h"
@@ -165,7 +165,7 @@ struct __db_mpoolfile {
      * by checkpoint or sync threads when using DB_MPOOLFILE structures
      * to flush buffers from the cache.
      */
-    ENV	       *env;		/* Environment */
+    struct __env	       *env;		/* Environment */
     MPOOLFILE      *mfp;		/* Underlying MPOOLFILE. */
 
     uint32_t	clear_len;	/* Cleared length on created pages. */
@@ -395,7 +395,7 @@ struct db {
      * Private: owned by struct db.
      *******************************************************/
     DB_ENV	*dbenv;			/* Backing public environment. */
-    ENV	*env;			/* Backing private environment. */
+    struct __env	*env;			/* Backing private environment. */
 
     DBTYPE	 type;			/* struct db access method type. */
 
@@ -446,7 +446,7 @@ struct db {
     DB_FH	*saved_open_fhp;	/* Saved file handle. */
 
     /*
-     * Linked list of DBP's, linked from the ENV, used to keep track
+     * Linked list of DBP's, linked from the struct __env, used to keep track
      * of all open db handles for cursor adjustment.
      *
      * !!!
@@ -729,7 +729,7 @@ struct db {
 struct __dbc {
     struct db *dbp;			/* Backing database */
     DB_ENV *dbenv;			/* Backing environment */
-    ENV *env;			/* Backing environment */
+    struct __env *env;			/* Backing environment */
 
     DB_THREAD_INFO *thread_info;	/* Thread that owns this cursor. */
     DB_TXN	 *txn;			/* Associated transaction. */
@@ -846,8 +846,8 @@ struct __dbc {
  * Database environment structure.
  *
  * This is the public database environment handle.  The private environment
- * handle is the ENV structure.   The user owns this structure, the library
- * owns the ENV structure.  The reason there are two structures is because
+ * handle is the struct __env structure.   The user owns this structure, the library
+ * owns the struct __env structure.  The reason there are two structures is because
  * the user's configuration outlives any particular DB_ENV->open call, and
  * separate structures allows us to easily discard internal information without
  * discarding the user's configuration.
@@ -879,7 +879,7 @@ typedef enum {
 } DB_BACKUP_CONFIG;
 
 struct __db_env {
-    ENV *env;			/* Linked ENV structure */
+    struct __env *env;			/* Linked struct __env structure */
 
     /*
      * The DB_ENV structure can be used concurrently, so field access is
@@ -988,7 +988,7 @@ struct __db_env {
 
     /*
      * The following fields are not strictly user-owned, but they outlive
-     * the ENV structure, and so are stored here.
+     * the struct __env structure, and so are stored here.
      */
     DB_FH		*registry;	/* DB_REGISTER file handle */
     uint32_t	registry_off;	/*
@@ -1239,7 +1239,7 @@ struct __db_channel {
 };
 
 struct __db_site {
-    ENV *env;
+    struct __env *env;
     int eid;
     const char *host;
     unsigned int port;

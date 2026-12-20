@@ -47,9 +47,9 @@ typedef struct __aio_uring_op {
     int op;       /* DB_IO_READ / DB_IO_WRITE. */
 } AIO_URING_OP;
 
-static int __aio_uring_submit(ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
-static int __aio_uring_reap(ENV *, DB_AIO_CONTEXT *, int, int);
-static int __aio_uring_destroy(ENV *, DB_AIO_CONTEXT *);
+static int __aio_uring_submit(struct __env *, DB_AIO_CONTEXT *, DB_AIO_OP *);
+static int __aio_uring_reap(struct __env *, DB_AIO_CONTEXT *, int, int);
+static int __aio_uring_destroy(struct __env *, DB_AIO_CONTEXT *);
 
 static const DB_AIO_BACKEND __aio_uring_backend = {"io_uring", __aio_uring_submit, __aio_uring_reap,
                                                    NULL, /* cancel: unused */
@@ -59,7 +59,7 @@ static const DB_AIO_BACKEND __aio_uring_backend = {"io_uring", __aio_uring_submi
  *	Bring up an io_uring and attach the backend to the context.
  */
 int __os_aio_uring_init(env, ctx)
-ENV *env;
+struct __env *env;
 DB_AIO_CONTEXT *ctx;
 {
     AIO_URING_STATE *st;
@@ -98,7 +98,7 @@ AIO_URING_STATE *st;
 }
 
 static int __aio_uring_submit(env, ctx, aio)
-ENV *env;
+struct __env *env;
 DB_AIO_CONTEXT *ctx;
 DB_AIO_OP *aio;
 {
@@ -148,7 +148,7 @@ DB_AIO_OP *aio;
  *	are outstanding, block for at least one completion first.
  */
 static int __aio_uring_reap(env, ctx, max, wait)
-ENV *env;
+struct __env *env;
 DB_AIO_CONTEXT *ctx;
 int max, wait;
 {
@@ -195,7 +195,7 @@ int max, wait;
 }
 
 static int __aio_uring_destroy(env, ctx)
-ENV *env;
+struct __env *env;
 DB_AIO_CONTEXT *ctx;
 {
     AIO_URING_STATE *st;
@@ -216,7 +216,7 @@ DB_AIO_CONTEXT *ctx;
  *	io_uring not configured; leave the context on the synchronous
  *	fallback.
  */
-int __os_aio_uring_init(ENV *env __attribute__((unused)), DB_AIO_CONTEXT *ctx __attribute__((unused)))
+int __os_aio_uring_init(struct __env *env __attribute__((unused)), DB_AIO_CONTEXT *ctx __attribute__((unused)))
 {
     return DB_OPNOTSUP;
 }

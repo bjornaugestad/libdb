@@ -18,7 +18,7 @@
 #include "dbinc/db_lsn.h"
 #include "dbinc/log.h"
 
-static void __rep_find_entry(ENV *, REP *, int, REP_LEASE_ENTRY **);
+static void __rep_find_entry(struct __env *, REP *, int, REP_LEASE_ENTRY **);
 
 /*
  * __rep_update_grant -
@@ -27,7 +27,7 @@ static void __rep_find_entry(ENV *, REP *, int, REP_LEASE_ENTRY **);
  *	hold the mtx_clientdb mutex.  Timespec given is in
  *	host local format.
  */
-int __rep_update_grant(ENV *env, struct timespec *ts)
+int __rep_update_grant(struct __env *env, struct timespec *ts)
 {
     struct db_dbt lease_dbt;
     DB_LOG *dblp;
@@ -92,7 +92,7 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
  *	Caller must hold the REP_SYSTEM (region) mutex, and (rep_elect) relies
  *      on us not dropping it.
  */
-int __rep_islease_granted(ENV *env)
+int __rep_islease_granted(struct __env *env)
 {
     struct timespec mytime;
 
@@ -113,7 +113,7 @@ int __rep_islease_granted(ENV *env)
  * held.  We need to acquire the env region mutex, so we need to
  * make sure we never acquire those mutexes in the opposite order.
  */
-int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
+int __rep_lease_table_alloc(struct __env *env, uint32_t nsites)
 {
     REP *rep = env->env_rep_handle->region;
     REGINFO *infop = env->env_reginfo;
@@ -152,7 +152,7 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
  * __rep_lease_grant -
  *	Handle incoming REP_LEASE_GRANT message on a master.
  */
-int __rep_lease_grant(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
+int __rep_lease_grant(struct __env *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
 {
     __rep_grant_info_args gi;
     struct timespec msg_time;
@@ -212,7 +212,7 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int 
 /*
  * Find the entry for the given EID.  Or the first empty one.
  */
-static void __rep_find_entry(ENV *env, REP *rep, int eid, REP_LEASE_ENTRY **lep)
+static void __rep_find_entry(struct __env *env, REP *rep, int eid, REP_LEASE_ENTRY **lep)
 {
     REP_LEASE_ENTRY *le, *table;
     uint32_t i;
@@ -241,7 +241,7 @@ static void __rep_find_entry(ENV *env, REP *rep, int eid, REP_LEASE_ENTRY **lep)
  *	to refresh the leases.  If that fails, then return the
  *	DB_REP_LEASE_EXPIRED error to the user.  No mutexes held.
  */
-int __rep_lease_check(ENV *env, int refresh)
+int __rep_lease_check(struct __env *env, int refresh)
 {
     REP_LEASE_ENTRY *le, *table;
     struct timespec curtime;
@@ -352,7 +352,7 @@ retry:
  *	leases.  That should not happen because the master should write
  *	a checkpoint when it starts, if there is no other perm record.
  */
-int __rep_lease_refresh(ENV *env)
+int __rep_lease_refresh(struct __env *env)
 {
     struct db_dbt rec;
     struct db_log_cursor *logc;
@@ -393,7 +393,7 @@ err:
  *	Proactively expire all leases granted to us.
  * Assume the caller holds the REP_SYSTEM (region) mutex.
  */
-int __rep_lease_expire(ENV *env)
+int __rep_lease_expire(struct __env *env)
 {
     REP_LEASE_ENTRY *le, *table;
     uint32_t i;
@@ -423,7 +423,7 @@ int __rep_lease_expire(ENV *env)
  *	Return the amount of time remaining on a granted lease.
  * Assume the caller holds the REP_SYSTEM (region) mutex.
  */
-db_timeout_t __rep_lease_waittime(ENV *env)
+db_timeout_t __rep_lease_waittime(struct __env *env)
 {
     struct timespec exptime, mytime;
 

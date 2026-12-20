@@ -18,7 +18,7 @@
 /*
  *	Return the current time-of-day clock in seconds and nanoseconds.
  */
-void __os_gettime(ENV *env, struct timespec *tp,
+void __os_gettime(struct __env *env, struct timespec *tp,
     clockid_t clock_id __attribute__((unused)))
 {
     int ret;

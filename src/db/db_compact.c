@@ -66,7 +66,7 @@ int __db_compact_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_
     struct db_dbt current = {0}, save_start = {0};
     struct db_compact save_data;
     DB_TXN *txn_orig = txn;
-    ENV *env = dbp->env;;
+    struct __env *env = dbp->env;;
     uint32_t factor = 0, retry = 0;
     int deadlock = 0, have_freelist = 0, isdone = 0, ret = 0, span = 0, t_ret;
 

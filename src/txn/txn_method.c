@@ -40,7 +40,7 @@ void __txn_env_destroy(DB_ENV *dbenv __attribute__((unused)))
 int __txn_get_tx_max(DB_ENV *dbenv, uint32_t *tx_maxp)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env) && !env_txn_on(env))
         return __env_not_config(env, "DB_ENV->get_tx_max", DB_INIT_TXN);
@@ -59,7 +59,7 @@ int __txn_get_tx_max(DB_ENV *dbenv, uint32_t *tx_maxp)
 int __txn_set_tx_max(DB_ENV *dbenv, uint32_t tx_max)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_tx_max", 1);
@@ -80,7 +80,7 @@ int __txn_get_tx_timestamp(DB_ENV *dbenv, time_t *timestamp)
 int __txn_set_tx_timestamp(DB_ENV *dbenv, time_t *timestamp)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_tx_timestamp", 1);

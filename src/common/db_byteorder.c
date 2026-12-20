@@ -32,7 +32,7 @@ int __db_isbigendian(void)
  *	Return if we need to do byte swapping, checking for illegal
  *	values.
  */
-int __db_byteorder(ENV *env, int lorder)
+int __db_byteorder(struct __env *env, int lorder)
 {
     switch (lorder) {
     case 0:

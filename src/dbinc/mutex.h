@@ -36,7 +36,7 @@ extern "C" {
  * True if no mutex is needed or it is marked exclusively locked.
  * This does not determine which thread holds the mutex.
  */
-static inline bool mutex_lock_satisfied(ENV *env, db_mutex_t mutex)
+static inline bool mutex_lock_satisfied(struct __env *env, db_mutex_t mutex)
 {
     return mutex == MUTEX_INVALID || !env_mutex_on(env) ||
         f_isset(env->env_dbenv->flags, DB_ENV_NOLOCKING) ||
@@ -117,7 +117,7 @@ static inline bool mutex_lock_satisfied(ENV *env, db_mutex_t mutex)
  * These have ANSI-style definitions because this file can be included by
  * C++ files, and extern "C" affects linkage only, not argument typing.
  */
-static inline int __db_pthread_mutex_trylock(ENV *env, db_mutex_t mutex)
+static inline int __db_pthread_mutex_trylock(struct __env *env, db_mutex_t mutex)
 {
     int ret;
     DB_MUTEX *mutexp;
@@ -139,7 +139,7 @@ static inline int __db_pthread_mutex_trylock(ENV *env, db_mutex_t mutex)
 }
 #define __mutex_rdlock(a, b) __db_pthread_mutex_readlock(a, b)
 #define __mutex_tryrdlock(a, b) __db_pthread_mutex_tryreadlock(a, b)
-static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
+static inline int __db_pthread_mutex_tryreadlock(struct __env *env, db_mutex_t mutex)
 {
     int ret;
     DB_MUTEX *mutexp;
@@ -209,7 +209,7 @@ static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
 #include "dbinc_auto/mutex_ext.h"
 
 /* A mutex that was never allocated does not need to be acquired. */
-static inline int mutex_lock(ENV *env, db_mutex_t mutex, const char *file, int line)
+static inline int mutex_lock(struct __env *env, db_mutex_t mutex, const char *file, int line)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
@@ -218,7 +218,7 @@ static inline int mutex_lock(ENV *env, db_mutex_t mutex, const char *file, int l
     return __mutex_lock(env, mutex);
 }
 
-static inline int mutex_readlock(ENV *env, db_mutex_t mutex, const char *file, int line)
+static inline int mutex_readlock(struct __env *env, db_mutex_t mutex, const char *file, int line)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
@@ -227,28 +227,28 @@ static inline int mutex_readlock(ENV *env, db_mutex_t mutex, const char *file, i
     return __mutex_rdlock(env, mutex);
 }
 
-static inline int mutex_unlock(ENV *env, db_mutex_t mutex)
+static inline int mutex_unlock(struct __env *env, db_mutex_t mutex)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
     return __mutex_unlock(env, mutex);
 }
 
-static inline int mutex_region_lock(ENV *env)
+static inline int mutex_region_lock(struct __env *env)
 {
     const DB_MUTEXREGION *region = env->env_mutex_handle->reginfo.primary;
 
     return mutex_lock(env, region->mtx_region, __FILE__, __LINE__);
 }
 
-static inline int mutex_region_unlock(ENV *env)
+static inline int mutex_region_unlock(struct __env *env)
 {
     const DB_MUTEXREGION *region = env->env_mutex_handle->reginfo.primary;
 
     return mutex_unlock(env, region->mtx_region);
 }
 
-static inline int mutex_wait(ENV *env, db_mutex_t mutex, db_timeout_t duration)
+static inline int mutex_wait(struct __env *env, db_mutex_t mutex, db_timeout_t duration)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
@@ -257,7 +257,7 @@ static inline int mutex_wait(ENV *env, db_mutex_t mutex, db_timeout_t duration)
 }
 
 /* Check the return value; DB_LOCK_NOTGRANTED means the mutex is busy. */
-static inline int mutex_trylock(ENV *env, db_mutex_t mutex, const char *file, int line)
+static inline int mutex_trylock(struct __env *env, db_mutex_t mutex, const char *file, int line)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
@@ -266,7 +266,7 @@ static inline int mutex_trylock(ENV *env, db_mutex_t mutex, const char *file, in
     return __mutex_trylock(env, mutex);
 }
 
-static inline int mutex_try_readlock(ENV *env, db_mutex_t mutex, const char *file, int line)
+static inline int mutex_try_readlock(struct __env *env, db_mutex_t mutex, const char *file, int line)
 {
     if (mutex == MUTEX_INVALID)
         return 0;

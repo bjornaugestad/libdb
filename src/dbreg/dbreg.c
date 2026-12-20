@@ -21,9 +21,9 @@
 #include "dbinc/txn.h"
 #include "dbinc/db_am.h"
 
-static int __dbreg_push_id(ENV *, int32_t);
-static int __dbreg_pop_id(ENV *, int32_t *);
-static int __dbreg_pluck_id(ENV *, int32_t);
+static int __dbreg_push_id(struct __env *, int32_t);
+static int __dbreg_pop_id(struct __env *, int32_t *);
+static int __dbreg_pluck_id(struct __env *, int32_t);
 
 /*
  * The dbreg subsystem, as its name implies, registers database handles so
@@ -92,7 +92,7 @@ static int __dbreg_pluck_id(ENV *, int32_t);
 int __dbreg_setup(struct db *dbp, const char *fname, const char *dname, uint32_t create_txnid)
 {
     DB_LOG *dblp;
-    ENV *env;
+    struct __env *env;
     FNAME *fnp;
 #ifdef HAVE_STATISTICS
     LOG *lp;
@@ -211,7 +211,7 @@ int __dbreg_teardown(struct db *dbp)
 /*
  *	Destroy an FNAME struct.
  */
-int __dbreg_teardown_int(ENV *env, FNAME *fnp)
+int __dbreg_teardown_int(struct __env *env, FNAME *fnp)
 {
     DB_LOG *dblp;
 #ifdef HAVE_STATISTICS
@@ -252,7 +252,7 @@ int __dbreg_new_id(struct db *dbp, DB_TXN *txn)
     int32_t id;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
     FNAME *fnp = dbp->log_filename;
@@ -283,7 +283,7 @@ int __dbreg_get_id(struct db *dbp, DB_TXN *txn, int32_t *idp)
     int32_t id;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
     FNAME *fnp = dbp->log_filename;
@@ -353,7 +353,7 @@ int __dbreg_assign_id(struct db *dbp, int32_t id, int deleted)
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
     FNAME *fnp = dbp->log_filename;
@@ -441,7 +441,7 @@ err:
 int __dbreg_revoke_id(struct db *dbp, int have_lock, int32_t force_id)
 {
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * If we are not in recovery but the file was opened for a recovery
@@ -460,7 +460,7 @@ int __dbreg_revoke_id(struct db *dbp, int have_lock, int32_t force_id)
  *	Revoke a log, in preparation for closing it, but without logging
  *	the close.
  */
-int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t force_id)
+int __dbreg_revoke_id_int(struct __env *env, FNAME *fnp, int have_lock, int push, int32_t force_id)
 {
     int32_t id;
 
@@ -516,7 +516,7 @@ int __dbreg_close_id(struct db *dbp, DB_TXN *txn, uint32_t op)
 {
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
     FNAME *fnp = dbp->log_filename;
@@ -582,7 +582,7 @@ no_log:
  *	Close down a dbreg id and log the unregistry.  This is called only
  * when a transaction has the last ref to the fname.
  */
-int __dbreg_close_id_int(ENV *env, FNAME *fnp, uint32_t op, int locked)
+int __dbreg_close_id_int(struct __env *env, FNAME *fnp, uint32_t op, int locked)
 {
     int ret, t_ret;
 
@@ -620,7 +620,7 @@ err:
  * out or, if there are pending transactions, just remove the mutex which
  * will get discarded later.
  */
-int __dbreg_failchk(ENV *env)
+int __dbreg_failchk(struct __env *env)
 {
     DB_ENV *dbenv;
     DB_LOG *dblp;
@@ -676,7 +676,7 @@ int __dbreg_failchk(ENV *env)
  *
  * Assumes caller holds the lp->mutex_filelist lock already.
  */
-int __dbreg_log_close(ENV *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
+int __dbreg_log_close(struct __env *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
 {
     struct db_dbt fid_dbt, r_name, *dbtp;
     struct db_lsn r_unused;
@@ -724,7 +724,7 @@ int __dbreg_log_close(ENV *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
  * The stack is protected by the mtx_filelist, and both functions assume it
  * is already locked.
  */
-static int __dbreg_push_id(ENV *env, int32_t id)
+static int __dbreg_push_id(struct __env *env, int32_t id)
 {
     int32_t *stack, *newstack;
     int ret;
@@ -763,7 +763,7 @@ static int __dbreg_push_id(ENV *env, int32_t id)
     return 0;
 }
 
-static int __dbreg_pop_id(ENV *env, int32_t *id)
+static int __dbreg_pop_id(struct __env *env, int32_t *id)
 {
     int32_t *stack;
 
@@ -788,7 +788,7 @@ static int __dbreg_pop_id(ENV *env, int32_t *id)
  * Returns success whether or not the particular id was found, and like
  * push and pop, assumes that the mtx_filelist is locked.
  */
-static int __dbreg_pluck_id(ENV *env, int32_t id)
+static int __dbreg_pluck_id(struct __env *env, int32_t id)
 {
     int32_t *stack;
     unsigned int i;
@@ -833,7 +833,7 @@ int __dbreg_log_id(struct db *dbp, DB_TXN *txn, int32_t id, int needlock)
     struct db_lsn unused;
     int i, ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
     FNAME *fnp = dbp->log_filename;

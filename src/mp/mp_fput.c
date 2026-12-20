@@ -55,7 +55,7 @@ int __memp_fput_pp(DB_MPOOLFILE *dbmfp, void *pgaddr, DB_CACHE_PRIORITY priority
     DB_THREAD_INFO *ip;
     int ret, t_ret;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
 
     if (flags != 0)
         return (__db_ferr(env, "DB_MPOOLFILE->put", 0));
@@ -83,7 +83,7 @@ int __memp_fput(DB_MPOOLFILE *dbmfp, DB_THREAD_INFO *ip, void *pgaddr, DB_CACHE_
     DB_ENV *dbenv;
     DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
-    ENV *env;
+    struct __env *env;
     MPOOL *c_mp;
     MPOOLFILE *mfp;
     PIN_LIST *list, *lp;
@@ -293,7 +293,7 @@ unpin:
 /*
  *	Unpin buffers pinned by a thread.
  */
-int __memp_unpin_buffers(ENV *env, DB_THREAD_INFO *ip)
+int __memp_unpin_buffers(struct __env *env, DB_THREAD_INFO *ip)
 {
     BH *bhp;
     DB_MPOOLFILE dbmf;
@@ -367,7 +367,7 @@ int __memp_wire(DB_MPOOLFILE *dbmfp, void *pgaddr, int *wiredp)
      * as (pages * PCT) / 100 so it does not round down to zero for caches
      * smaller than 100 buffers.
      */
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     MPOOL *c_mp = dbmp->reginfo[bhp->region].primary;
     int64_t limit = (int64_t)c_mp->pages * MPOOL_WIRED_MAX_PCT / 100;
@@ -397,7 +397,7 @@ int __memp_unwire(DB_MPOOLFILE *dbmfp, void *pgaddr)
         return 0;
 
     bhp->wired = 0;
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     MPOOL *c_mp = dbmp->reginfo[bhp->region].primary;
     (void)atomic_dec(&c_mp->wired_pages);

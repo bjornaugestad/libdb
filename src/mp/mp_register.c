@@ -17,14 +17,14 @@
 #include "dbinc/mp.h"
 
 /*
- *	ENV->memp_register pre/post processing.
+ *	struct __env->memp_register pre/post processing.
  */
 int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, struct db_dbt *),
     int (*pgout)(DB_ENV *, db_pgno_t, void *, struct db_dbt *))
 {
     DB_THREAD_INFO *ip;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_mpool_on(env))
         return __env_not_config(env, "DB_ENV->memp_register", DB_INIT_MPOOL);
@@ -45,9 +45,9 @@ int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t
 }
 
 /*
- *	ENV->memp_register.
+ *	struct __env->memp_register.
  */
-int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, struct db_dbt *),
+int __memp_register(struct __env *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, struct db_dbt *),
     int (*pgout)(DB_ENV *, db_pgno_t, void *, struct db_dbt *))
 {
     DB_MPREG *mpreg;

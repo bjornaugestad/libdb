@@ -15,7 +15,7 @@
 /*
  *	Return if the file exists.
  */
-int __os_exists(ENV *env, const char *path, int *isdirp)
+int __os_exists(struct __env *env, const char *path, int *isdirp)
 {
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
@@ -41,7 +41,7 @@ int __os_exists(ENV *env, const char *path, int *isdirp)
  *	Return file size and I/O size; abstracted to make it easier
  *	to replace.
  */
-int __os_ioinfo(ENV *env, const char *path, DB_FH *fhp, uint32_t *mbytesp, uint32_t *bytesp,
+int __os_ioinfo(struct __env *env, const char *path, DB_FH *fhp, uint32_t *mbytesp, uint32_t *bytesp,
     uint32_t *iosizep)
 {
     struct stat sb;

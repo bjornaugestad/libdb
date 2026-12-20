@@ -30,7 +30,7 @@ int __db_upgrade_pp(struct db *dbp, const char *fname, uint32_t flags)
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * !!!
@@ -105,7 +105,7 @@ static int __db_page_pass(struct db *dbp, char *real_name, uint32_t flags,
     size_t n;
     int dirty, ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /* Determine the last page of the file. */
     ret = __db_lastpgno(dbp, real_name, fhp, &pgno_last);
@@ -158,7 +158,7 @@ int __db_upgrade(struct db *dbp, const char *fname, uint32_t flags)
 {
     DBMETA *meta;
     DB_FH *fhp;
-    ENV *env;
+    struct __env *env;
     size_t n;
     int ret, t_ret, use_mp_open;
     uint8_t mbuf[256], tmpflags;
@@ -439,7 +439,7 @@ int __db_lastpgno(struct db *dbp, char *real_name, DB_FH *fhp, db_pgno_t *pgno_l
     uint32_t mbytes, bytes;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if ((ret = __os_ioinfo(env, real_name, fhp, &mbytes, &bytes, NULL)) != 0) {
         __db_err(env, ret, "%s", real_name);
@@ -471,7 +471,7 @@ static int __db_set_lastpgno(struct db *dbp, char *real_name, DB_FH *fhp)
     int ret;
     size_t n;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     ret = __os_seek(env, fhp, 0, 0, 0);
     if (ret != 0)
         return ret;

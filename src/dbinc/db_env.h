@@ -134,9 +134,9 @@ struct __env {
     int (*dbt_usercopy)
         __P((struct db_dbt *, uint32_t, void *, uint32_t, uint32_t));
 
-    int (*log_verify_wrap) __P((ENV *, const char *, uint32_t,
+    int (*log_verify_wrap) (struct __env *, const char *, uint32_t,
         const char *, const char *, time_t, time_t, uint32_t,  uint32_t,
-        uint32_t, uint32_t, int, int));
+        uint32_t, uint32_t, int, int);
 
     REGINFO	*env_reginfo;		/* REGINFO structure reference */
 
@@ -171,33 +171,31 @@ struct __env {
     uint32_t flags;
 };
 
-uint32_t env_get_flags(const ENV *env);
-
-uint32_t env_isset_flags(const ENV *env, uint32_t mask);
-
-void env_set_flags(ENV *env, uint32_t mask);
-
-void env_clear_flags(ENV *env, uint32_t mask);
 
 /* Operations and predicates for environment state and configured subsystems. */
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
-int env_enter(ENV *env, DB_THREAD_INFO **ipp);
-void env_leave(ENV *env, DB_THREAD_INFO *ip);
+// TODO: Why are these env functions in db_env.h? Move to env.h? boa.
+uint32_t env_get_flags(const struct __env *env);
+uint32_t env_isset_flags(const struct __env *env, uint32_t mask);
+void env_set_flags(struct __env *env, uint32_t mask);
+void env_clear_flags(struct __env *env, uint32_t mask);
+int env_enter(struct __env *env, DB_THREAD_INFO **ipp);
+void env_leave(struct __env *env, DB_THREAD_INFO *ip);
 
-bool env_open_called(const ENV *env);
-bool env_alive_on(const ENV *env);
-uint32_t env_cdb_locking(const ENV *env);
-bool env_crypto_on(const ENV *env);
-bool env_locking_on(const ENV *env);
-bool env_logging_on(const ENV *env);
-bool env_mpool_on(const ENV *env);
-bool env_mutex_on(const ENV *env);
-bool env_rep_on(const ENV *env);
-bool env_txn_on(const ENV *env);
-bool env_is_recovering(const ENV *env);
+bool env_open_called(const struct __env *env);
+bool env_alive_on(const struct __env *env);
+uint32_t env_cdb_locking(const struct __env *env);
+bool env_crypto_on(const struct __env *env);
+bool env_locking_on(const struct __env *env);
+bool env_logging_on(const struct __env *env);
+bool env_mpool_on(const struct __env *env);
+bool env_mutex_on(const struct __env *env);
+bool env_rep_on(const struct __env *env);
+bool env_txn_on(const struct __env *env);
+bool env_is_recovering(const struct __env *env);
 
 #if defined(__cplusplus)
 }

@@ -30,13 +30,13 @@
 /*
  * Replication is configured only after its shared region exists.
  */
-bool env_rep_on(const ENV *env)
+bool env_rep_on(const struct __env *env)
 {
     return env->env_rep_handle != NULL && env->env_rep_handle->region != NULL;
 }
 
 /* Guarantee that only one application type is ever set. */
-static int rep_set_app_type(ENV *env, bool repmgr)
+static int rep_set_app_type(struct __env *env, bool repmgr)
 {
 #ifdef HAVE_REPLICATION_THREADS
     DB_REP *db_rep = env->env_rep_handle;
@@ -61,37 +61,37 @@ static int rep_set_app_type(ENV *env, bool repmgr)
     return 0;
 }
 
-int rep_set_app_repmgr(ENV *env)
+int rep_set_app_repmgr(struct __env *env)
 {
     return rep_set_app_type(env, true);
 }
 
-int rep_set_app_baseapi(ENV *env)
+int rep_set_app_baseapi(struct __env *env)
 {
     return rep_set_app_type(env, false);
 }
 
-static int __rep_abort_prepared(ENV *);
-static int __rep_await_condition __P((ENV *, struct rep_waitgoal *, db_timeout_t));
+static int __rep_abort_prepared(struct __env *);
+static int __rep_await_condition __P((struct __env *, struct rep_waitgoal *, db_timeout_t));
 static int __rep_bt_cmp(struct db *, const struct db_dbt *, const struct db_dbt *);
-static int __rep_check_applied __P((ENV *, DB_THREAD_INFO *, DB_COMMIT_INFO *,
+static int __rep_check_applied __P((struct __env *, DB_THREAD_INFO *, DB_COMMIT_INFO *,
                                     struct rep_waitgoal *));
-static void __rep_config_map(ENV *, uint32_t *, uint32_t *);
-static uint32_t __rep_conv_vers(ENV *, uint32_t);
-static int __rep_read_lsn_history __P((ENV *, DB_THREAD_INFO *, DB_TXN **, DBC **, uint32_t,
+static void __rep_config_map(struct __env *, uint32_t *, uint32_t *);
+static uint32_t __rep_conv_vers(struct __env *, uint32_t);
+static int __rep_read_lsn_history __P((struct __env *, DB_THREAD_INFO *, DB_TXN **, DBC **, uint32_t,
                                        __rep_lsn_hist_data_args *, struct rep_waitgoal *,
                                        uint32_t));
-static int __rep_restore_prepared(ENV *);
-static int __rep_save_lsn_hist(ENV *, DB_THREAD_INFO *, struct db_lsn *);
+static int __rep_restore_prepared(struct __env *);
+static int __rep_save_lsn_hist(struct __env *, DB_THREAD_INFO *, struct db_lsn *);
 /*
- *	Replication-specific initialization of the ENV structure.
+ *	Replication-specific initialization of the struct __env structure.
  */
 int __rep_env_create(DB_ENV *dbenv)
 {
     DB_REP *db_rep;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     db_rep = calloc(1, sizeof(DB_REP));
     ret = 0;
@@ -135,12 +135,12 @@ int __rep_env_create(DB_ENV *dbenv)
 }
 
 /*
- *	Replication-specific destruction of the ENV structure.
+ *	Replication-specific destruction of the struct __env structure.
  */
 void __rep_env_destroy(DB_ENV *dbenv)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env->env_rep_handle != NULL) {
 #ifdef HAVE_REPLICATION_THREADS
@@ -160,7 +160,7 @@ int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
     REP *rep;
     uint32_t mapped;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
 #undef OK_FLAGS
 #define OK_FLAGS                                                                                   \
@@ -205,7 +205,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
     uint32_t mapped, orig;
     int ret, t_ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
 
@@ -344,7 +344,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
     return ret;
 }
 
-static void __rep_config_map(ENV *env __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
+static void __rep_config_map(struct __env *env __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
     if (fld_isset(*inflagsp, DB_REP_CONF_AUTOINIT)) {
@@ -394,7 +394,7 @@ static void __rep_config_map(ENV *env __attribute__((unused)), uint32_t *inflags
 int __rep_start_pp(DB_ENV *dbenv, struct db_dbt *dbt, uint32_t flags)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (!env_rep_on(env))
@@ -455,7 +455,7 @@ int __rep_start_pp(DB_ENV *dbenv, struct db_dbt *dbt, uint32_t flags)
  * clients that reference non-existent files whose creation was backed out
  * during a synchronizing recovery.
  */
-int __rep_start_int(ENV *env, struct db_dbt *dbt, uint32_t flags)
+int __rep_start_int(struct __env *env, struct db_dbt *dbt, uint32_t flags)
 {
     struct db *dbp;
     struct db_log_cursor *logc;
@@ -979,7 +979,7 @@ out:
 /*
  * Write the current generation's base LSN into the history database.
  */
-static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *lsnp)
+static int __rep_save_lsn_hist(struct __env *env, DB_THREAD_INFO *ip, struct db_lsn *lsnp)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1051,7 +1051,7 @@ err:
  * be more flexible/resilient to mis-matching INMEM settings, even though we
  * recommend against that.
  */
-int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbname, uint32_t flags,
+int __rep_open_sysdb(struct __env *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbname, uint32_t flags,
     struct db **dbpp)
 {
     struct db *dbp;
@@ -1131,7 +1131,7 @@ found:
  *
  * Assumes caller holds appropriate mutex.
  */
-int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
+int __rep_client_dbinit(struct __env *env, int startup, repdb_t which)
 {
     struct db *dbp, **rdbpp;
     DB_THREAD_INFO *ip;
@@ -1248,7 +1248,7 @@ static int __rep_bt_cmp(struct db *dbp __attribute__((unused)), const struct db_
  * they cannot/should not call txn_recover and handle prepared transactions
  * themselves.
  */
-static int __rep_abort_prepared(ENV *env)
+static int __rep_abort_prepared(struct __env *env)
 {
 #define PREPLISTSIZE 50
     DB_LOG *dblp;
@@ -1292,7 +1292,7 @@ static int __rep_abort_prepared(ENV *env)
  * old master prepared but did not resolve, which we need to restore to an
  * active state.
  */
-static int __rep_restore_prepared(ENV *env)
+static int __rep_restore_prepared(struct __env *env)
 {
     struct db_dbt rec;
     struct db_log_cursor *logc;
@@ -1520,7 +1520,7 @@ int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
     DB_THREAD_INFO *ip;
     REP *rep;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (env_open_called(env) && db_rep->region == NULL)
@@ -1557,7 +1557,7 @@ int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
     DB_THREAD_INFO *ip;
     REP *rep;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (env_open_called(env) && db_rep->region == NULL)
@@ -1590,7 +1590,7 @@ int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
 {
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (env_open_called(env) && db_rep->region == NULL)
@@ -1608,7 +1608,7 @@ int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
     return ret;
 }
 
-int __rep_set_nsites_int(ENV *env, uint32_t n)
+int __rep_set_nsites_int(struct __env *env, uint32_t n)
 {
     DB_REP *db_rep = env->env_rep_handle;
 
@@ -1641,7 +1641,7 @@ int __rep_get_nsites(DB_ENV *dbenv, uint32_t *n)
 {
     REP *rep;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (env_open_called(env) && db_rep->region == NULL)
@@ -1663,7 +1663,7 @@ int __rep_set_priority(DB_ENV *dbenv, uint32_t priority)
     REP *rep;
     uint32_t prev;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (env_open_called(env) && db_rep->region == NULL)
@@ -1686,7 +1686,7 @@ int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
 {
     REP *rep;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (env_open_called(env) && db_rep->region == NULL)
@@ -1703,7 +1703,7 @@ int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
 int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
     int ret = 0;
@@ -1811,7 +1811,7 @@ int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
 int __rep_get_timeout(DB_ENV *dbenv, int which, db_timeout_t *timeout)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
@@ -1865,7 +1865,7 @@ int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
     DB_THREAD_INFO *ip;
     REP *rep;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (env_open_called(env) && db_rep->region == NULL)
@@ -1907,7 +1907,7 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
     LOG *lp;
     REP *rep;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (env_open_called(env) && db_rep->region == NULL)
@@ -1954,7 +1954,7 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
     int (*f_send)(DB_ENV *, const struct db_dbt *, const struct db_dbt *, const struct db_lsn *, int, uint32_t))
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
     int ret = 0;
 
@@ -1992,7 +1992,7 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
 /*
  *	Set the internal values for the transport function for replication.
  */
-int __rep_set_transport_int(ENV *env, int eid,
+int __rep_set_transport_int(struct __env *env, int eid,
     int (*f_send)(DB_ENV *, const struct db_dbt *, const struct db_dbt *, const struct db_lsn *, int, uint32_t))
 {
     REP *rep;
@@ -2012,7 +2012,7 @@ int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clo
     DB_THREAD_INFO *ip;
     REP *rep;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (env_open_called(env) && db_rep->region == NULL)
@@ -2041,7 +2041,7 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
     DB_THREAD_INFO *ip;
     REP *rep;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
     int ret = 0;
 
@@ -2110,7 +2110,7 @@ int __rep_flush(DB_ENV *dbenv)
     DB_THREAD_INFO *ip;
     int ret, t_ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
     if (!env_rep_on(env))
@@ -2159,7 +2159,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
     int master, ret;
     uint32_t repflags, type;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
 
@@ -2246,7 +2246,7 @@ out:
     return ret;
 }
 
-int __rep_txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
+int __rep_txn_applied(struct __env *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
     db_timeout_t timeout)
 {
     struct timespec limit, now, t;
@@ -2370,7 +2370,7 @@ out:
  * We normally return 0, regardless of whether the wait terminated because the
  * condition was satisfied or the timeout expired.
  */
-static int __rep_await_condition(ENV *env, struct rep_waitgoal *reasonp, db_timeout_t duration)
+static int __rep_await_condition(struct __env *env, struct rep_waitgoal *reasonp, db_timeout_t duration)
 {
     struct __rep_waiter *waiter;
     int ret;
@@ -2427,7 +2427,7 @@ static int __rep_await_condition(ENV *env, struct rep_waitgoal *reasonp, db_time
  * caller's duty to figure out whether to wait or not in that case.  Here we
  * only do an immediate check of the current state of affairs.
  */
-static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
+static int __rep_check_applied(struct __env *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
     struct rep_waitgoal *reasonp)
 {
     __rep_lsn_hist_data_args hist, hist2;
@@ -2632,7 +2632,7 @@ out:
  * The txn and dbc handles are owned by caller, though we create them if
  * necessary.  Caller is responsible for closing them.
  */
-static int __rep_read_lsn_history(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txn, DBC **dbc,
+static int __rep_read_lsn_history(struct __env *env, DB_THREAD_INFO *ip, DB_TXN **txn, DBC **dbc,
     uint32_t gen, __rep_lsn_hist_data_args *gen_infop, struct rep_waitgoal *reasonp, uint32_t flags)
 {
     DB_REP *db_rep;
@@ -2745,7 +2745,7 @@ err:
  *	Convert from a log version to the replication message version
  *	that release used.
  */
-static uint32_t __rep_conv_vers(ENV *env __attribute__((unused)), uint32_t log_ver)
+static uint32_t __rep_conv_vers(struct __env *env __attribute__((unused)), uint32_t log_ver)
 {
 
     /*

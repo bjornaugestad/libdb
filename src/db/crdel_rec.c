@@ -22,7 +22,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static inline int rec_read_crdel_metasub(ENV *env, struct rec_state *s,
+static inline int rec_read_crdel_metasub(struct __env *env, struct rec_state *s,
     void *td, void *data, __crdel_metasub_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -35,7 +35,7 @@ static inline int rec_read_crdel_metasub(ENV *env, struct rec_state *s,
 /*
  *	Recovery function for metasub.
  */
-int __crdel_metasub_recover( ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __crdel_metasub_recover( struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops op, void *info)
 {
     __crdel_metasub_args *argp;
@@ -130,7 +130,7 @@ out:
 /*
  *	Recovery function for inmem_create.
  */
-int __crdel_inmem_create_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
+int __crdel_inmem_create_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     int do_close, ret, t_ret;
 
@@ -222,7 +222,7 @@ out:
 /*
  *	Recovery function for inmem_rename.
  */
-int __crdel_inmem_rename_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
+int __crdel_inmem_rename_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     int ret;
 
@@ -252,7 +252,7 @@ int __crdel_inmem_rename_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *l
 /*
  *	Recovery function for inmem_remove.
  */
-int __crdel_inmem_remove_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
+int __crdel_inmem_remove_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     int ret;
 

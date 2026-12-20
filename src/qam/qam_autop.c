@@ -13,42 +13,42 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-int __qam_incfirst_print(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __qam_incfirst_print(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_incfirst", __qam_incfirst_desc, info));
 }
 
-int __qam_mvptr_print(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __qam_mvptr_print(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_mvptr", __qam_mvptr_desc, info));
 }
 
-int __qam_del_print(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __qam_del_print(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_del", __qam_del_desc, info));
 }
 
-int __qam_add_print(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __qam_add_print(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_add", __qam_add_desc, info));
 }
 
-int __qam_delext_print(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __qam_delext_print(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_delext", __qam_delext_desc, info));
 }
 
-int __qam_init_print(ENV *env, DB_DISTAB *dtabp)
+int __qam_init_print(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 

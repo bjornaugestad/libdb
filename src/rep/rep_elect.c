@@ -31,16 +31,16 @@
 
 #define I_HAVE_WON(rep, winner) ((rep)->rep_votes >= (rep)->rep_nvotes && winner == (rep)->rep_eid)
 
-static void __rep_cmp_vote __P((ENV *, REP *, int, struct db_lsn *, uint32_t, uint32_t, uint32_t, uint32_t,
+static void __rep_cmp_vote __P((struct __env *, REP *, int, struct db_lsn *, uint32_t, uint32_t, uint32_t, uint32_t,
                                 uint32_t));
-static int __rep_elect_init(ENV *, uint32_t, uint32_t, int *, uint32_t *);
-static int __rep_fire_elected(ENV *, REP *, uint32_t);
-static void __rep_elect_master(ENV *, REP *);
-static int __rep_grow_sites(ENV *, uint32_t);
-static void __rep_send_vote __P((ENV *, struct db_lsn *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
+static int __rep_elect_init(struct __env *, uint32_t, uint32_t, int *, uint32_t *);
+static int __rep_fire_elected(struct __env *, REP *, uint32_t);
+static void __rep_elect_master(struct __env *, REP *);
+static int __rep_grow_sites(struct __env *, uint32_t);
+static void __rep_send_vote __P((struct __env *, struct db_lsn *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                                  uint32_t, int, uint32_t, uint32_t));
-static int __rep_tally(ENV *, REP *, int, uint32_t *, uint32_t, int);
-static int __rep_wait(ENV *, db_timeout_t *, int, uint32_t, uint32_t);
+static int __rep_tally(struct __env *, REP *, int, uint32_t *, uint32_t, int);
+static int __rep_wait(struct __env *, db_timeout_t *, int, uint32_t, uint32_t);
 
 /*
  *	Called after master failure to hold/participate in an election for
@@ -49,7 +49,7 @@ static int __rep_wait(ENV *, db_timeout_t *, int, uint32_t, uint32_t);
 int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32_t flags)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
     int ret = 0;
 
@@ -98,7 +98,7 @@ int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32
  *	Internal processing to hold/participate in an election for
  *	a new master after master failure.
  */
-int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t flags __attribute__((unused)))
+int __rep_elect_int(struct __env *env, uint32_t given_nsites, uint32_t nvotes, uint32_t flags __attribute__((unused)))
 {
     struct db_log_cursor *logc;
     struct db_lsn lsn;
@@ -622,7 +622,7 @@ envleave:
 /*
  *	Handle incoming vote1 message on a client.
  */
-int __rep_vote1(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
+int __rep_vote1(struct __env *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
 {
     struct db_dbt data_dbt;
     DB_LOG *dblp;
@@ -836,7 +836,7 @@ err:
 /*
  *	Handle incoming vote2 message on a client.
  */
-int __rep_vote2(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
+int __rep_vote2(struct __env *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
 {
     struct db_lsn lsn;
     REP_OLD_VOTE_INFO *ovi;
@@ -952,7 +952,7 @@ err:
  *
  *	!!! Caller must hold REP_SYSTEM_LOCK.
  */
-static int __rep_tally(ENV *env, REP *rep, int eid, uint32_t *countp, uint32_t egen, int phase)
+static int __rep_tally(struct __env *env, REP *rep, int eid, uint32_t *countp, uint32_t egen, int phase)
 {
     REP_VTALLY *tally, *vtp;
     uint32_t i;
@@ -1009,7 +1009,7 @@ static int __rep_tally(ENV *env, REP *rep, int eid, uint32_t *countp, uint32_t e
  *	Compare incoming vote1 message on a client.  Called with the db_rep
  *	mutex held.
  */
-static void __rep_cmp_vote(ENV *env, REP *rep, int eid, struct db_lsn *lsnp, uint32_t priority,
+static void __rep_cmp_vote(struct __env *env, REP *rep, int eid, struct db_lsn *lsnp, uint32_t priority,
     uint32_t gen, uint32_t data_gen, uint32_t tiebreaker, uint32_t flags)
 {
     int better, cmp, electable;
@@ -1133,7 +1133,7 @@ static void __rep_cmp_vote(ENV *env, REP *rep, int eid, struct db_lsn *lsnp, uin
  *
  * Caller holds the REP_SYSTEM mutex, and relies on us not dropping it.
  */
-static int __rep_elect_init(ENV *env, uint32_t nsites, uint32_t nvotes, int *beginp,
+static int __rep_elect_init(struct __env *env, uint32_t nsites, uint32_t nvotes, int *beginp,
     uint32_t *otally)
 {
 
@@ -1185,7 +1185,7 @@ err:
  *	Set up for new master from election.  Must be called with
  *	the replication region mutex held.
  */
-static void __rep_elect_master(ENV *env, REP *rep)
+static void __rep_elect_master(struct __env *env, REP *rep)
 {
     if (f_isset(rep->rep_flags, REP_F_MASTERELECT | REP_F_MASTER)) {
         /* We've been through here already; avoid double counting. */
@@ -1199,7 +1199,7 @@ static void __rep_elect_master(ENV *env, REP *rep)
                  (unsigned long)rep->rep_gen));
 }
 
-static int __rep_fire_elected(ENV *env, REP *rep, uint32_t egen)
+static int __rep_fire_elected(struct __env *env, REP *rep, uint32_t egen)
 {
     REP_EVENT_LOCK(env);
     if (rep->rep_notified_egen < egen) {
@@ -1227,7 +1227,7 @@ static int __rep_fire_elected(ENV *env, REP *rep, uint32_t egen)
  * In all cases we simply return 0, and the caller should check the state of the
  * world (generally under mutex protection) to decide what to do next.
  */
-static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t egen,
+static int __rep_wait(struct __env *env, db_timeout_t *timeoutp, int full_elect, uint32_t egen,
     uint32_t flags)
 {
 
@@ -1275,7 +1275,7 @@ static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t
  * we need to make sure that we *never* acquire those mutexes in the
  * opposite order.
  */
-static int __rep_grow_sites(ENV *env, uint32_t nsites)
+static int __rep_grow_sites(struct __env *env, uint32_t nsites)
 {
     int ret, *tally;
 
@@ -1335,7 +1335,7 @@ static int __rep_grow_sites(ENV *env, uint32_t nsites)
 /*
  *	Send this site's vote for the election.
  */
-static void __rep_send_vote(ENV *env, struct db_lsn *lsnp, uint32_t nsites, uint32_t nvotes, uint32_t pri,
+static void __rep_send_vote(struct __env *env, struct db_lsn *lsnp, uint32_t nsites, uint32_t nvotes, uint32_t pri,
     uint32_t tie, uint32_t egen, uint32_t data_gen, int eid, uint32_t vtype, uint32_t flags)
 {
     DB_REP *db_rep;

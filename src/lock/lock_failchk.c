@@ -23,7 +23,7 @@
  *	read locks for lockers owned by dead threads.  Write locks for
  *	dead transactional lockers will be freed when we abort the transaction.
  */
-int __lock_failchk(ENV *env)
+int __lock_failchk(struct __env *env)
 {
     DB_ENV *dbenv;
     DB_LOCKER *lip;

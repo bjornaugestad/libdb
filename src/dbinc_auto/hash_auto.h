@@ -39,7 +39,7 @@ static inline int __ham_insdel_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *
         __ham_insdel_desc, opcode, pgno, ndx, pagelsn, keytype, key, datatype, data));
 }
 
-static inline int __ham_insdel_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_insdel_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                     __ham_insdel_args **arg)
 {
     *arg = NULL;
@@ -61,7 +61,7 @@ typedef struct ___ham_insdel_42_args {
 } __ham_insdel_42_args;
 
 extern DB_LOG_RECSPEC __ham_insdel_42_desc[];
-static inline int __ham_insdel_42_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_insdel_42_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                        __ham_insdel_42_args **arg)
 {
     *arg = NULL;
@@ -97,7 +97,7 @@ static inline int __ham_newpage_log(struct db *dbp, DB_TXN *txnp, struct db_lsn 
         __ham_newpage_desc, opcode, prev_pgno, prevlsn, new_pgno, pagelsn, next_pgno, nextlsn));
 }
 
-static inline int __ham_newpage_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_newpage_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                      __ham_newpage_args **arg)
 {
     *arg = NULL;
@@ -128,7 +128,7 @@ static inline int __ham_splitdata_log(struct db *dbp, DB_TXN *txnp, struct db_ls
                              __ham_splitdata_desc, opcode, pgno, pageimage, pagelsn));
 }
 
-static inline int __ham_splitdata_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_splitdata_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                        __ham_splitdata_args **arg)
 {
     *arg = NULL;
@@ -165,7 +165,7 @@ static inline int __ham_replace_log(struct db *dbp, DB_TXN *txnp, struct db_lsn 
         __ham_replace_desc, pgno, ndx, pagelsn, off, oldtype, olditem, newtype, newitem));
 }
 
-static inline int __ham_replace_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_replace_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                      __ham_replace_args **arg)
 {
     *arg = NULL;
@@ -188,7 +188,7 @@ typedef struct ___ham_replace_42_args {
 } __ham_replace_42_args;
 
 extern DB_LOG_RECSPEC __ham_replace_42_desc[];
-static inline int __ham_replace_42_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_replace_42_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                         __ham_replace_42_args **arg)
 {
     *arg = NULL;
@@ -224,7 +224,7 @@ static inline int __ham_copypage_log(struct db *dbp, DB_TXN *txnp, struct db_lsn
         __ham_copypage_desc, pgno, pagelsn, next_pgno, nextlsn, nnext_pgno, nnextlsn, page));
 }
 
-static inline int __ham_copypage_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_copypage_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                       __ham_copypage_args **arg)
 {
     *arg = NULL;
@@ -248,7 +248,7 @@ typedef struct ___ham_metagroup_42_args {
 } __ham_metagroup_42_args;
 
 extern DB_LOG_RECSPEC __ham_metagroup_42_desc[];
-static inline int __ham_metagroup_42_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_metagroup_42_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                           __ham_metagroup_42_args **arg)
 {
     *arg = NULL;
@@ -287,7 +287,7 @@ static inline int __ham_metagroup_log(struct db *dbp, DB_TXN *txnp, struct db_ls
         last_pgno));
 }
 
-static inline int __ham_metagroup_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_metagroup_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                        __ham_metagroup_args **arg)
 {
     *arg = NULL;
@@ -307,7 +307,7 @@ typedef struct ___ham_groupalloc_42_args {
 } __ham_groupalloc_42_args;
 
 extern DB_LOG_RECSPEC __ham_groupalloc_42_desc[];
-static inline int __ham_groupalloc_42_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_groupalloc_42_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                            __ham_groupalloc_42_args **arg)
 {
     *arg = NULL;
@@ -339,7 +339,7 @@ static inline int __ham_groupalloc_log(struct db *dbp, DB_TXN *txnp, struct db_l
                              __ham_groupalloc_desc, meta_lsn, start_pgno, num, unused, last_pgno));
 }
 
-static inline int __ham_groupalloc_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_groupalloc_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                         __ham_groupalloc_args **arg)
 {
     *arg = NULL;
@@ -370,7 +370,7 @@ static inline int __ham_changeslot_log(struct db *dbp, DB_TXN *txnp, struct db_l
                              __ham_changeslot_desc, meta_lsn, slot, old, new));
 }
 
-static inline int __ham_changeslot_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_changeslot_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                         __ham_changeslot_args **arg)
 {
     *arg = NULL;
@@ -401,7 +401,7 @@ static inline int __ham_contract_log(struct db *dbp, DB_TXN *txnp, struct db_lsn
                              __ham_contract_desc, meta, meta_lsn, bucket, pgno));
 }
 
-static inline int __ham_contract_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_contract_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                       __ham_contract_args **arg)
 {
     *arg = NULL;
@@ -436,7 +436,7 @@ static inline int __ham_curadj_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *
                              __ham_curadj_desc, pgno, indx, len, dup_off, add, is_dup, order));
 }
 
-static inline int __ham_curadj_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_curadj_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                     __ham_curadj_args **arg)
 {
     *arg = NULL;
@@ -468,7 +468,7 @@ static inline int __ham_chgpg_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *r
                              __ham_chgpg_desc, mode, old_pgno, new_pgno, old_indx, new_indx));
 }
 
-static inline int __ham_chgpg_read(ENV *env, struct db **dbpp, void *td, void *data,
+static inline int __ham_chgpg_read(struct __env *env, struct db **dbpp, void *td, void *data,
                                    __ham_chgpg_args **arg)
 {
     *arg = NULL;

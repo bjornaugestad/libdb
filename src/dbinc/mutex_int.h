@@ -151,7 +151,7 @@ static inline void mutex_reset_flags(DB_MUTEX *mutexp, memory_order order)
 }
 
 /* Private environments store pointers; shared environments store indices. */
-static inline DB_MUTEX *mutex_get(const ENV *env, db_mutex_t mutex)
+static inline DB_MUTEX *mutex_get(const struct __env *env, db_mutex_t mutex)
 {
     if (env_isset_flags(env, ENV_PRIVATE))
         return (DB_MUTEX *)mutex;

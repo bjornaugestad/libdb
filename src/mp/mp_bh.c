@@ -27,7 +27,7 @@
 #include "sim_inject.h" /* DST planted-bug harness. */
 #endif
 
-static int __memp_pgwrite(ENV *, DB_MPOOLFILE *, DB_MPOOL_HASH *, BH *);
+static int __memp_pgwrite(struct __env *, DB_MPOOLFILE *, DB_MPOOL_HASH *, BH *);
 
 /*
  *	Write the page associated with a given buffer header.
@@ -38,7 +38,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
     DB_MPREG *mpreg;
     int opened, ret;
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     opened = 0;
 
     /*
@@ -226,7 +226,7 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
     size_t len, nr;
     int ret;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     MPOOLFILE *mfp = dbmfp->mfp;
     uint32_t pagesize = mfp->pagesize;
 
@@ -303,7 +303,7 @@ err:
  *	page image (c->buf) to write; otherwise the caller skips the I/O and
  *	calls __memp_pgwrite_finish directly.  Returns 0 or an errno.
  */
-static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *bhp,
+static int __memp_pgwrite_prep(struct __env *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *bhp,
     MEMP_PGW *c, int *do_iop)
 {
     struct db_lsn lsn;
@@ -406,7 +406,7 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
 static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
 {
 
-    ENV *env = c->env;
+    struct __env *env = c->env;
     BH *bhp = c->bhp;
     DB_MPOOL_HASH *hp = c->hp;
     int ret = io_ret;
@@ -462,7 +462,7 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
 /*
  *	Write a page to a file.
  */
-static int __memp_pgwrite(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *bhp)
+static int __memp_pgwrite(struct __env *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *bhp)
 {
     MEMP_PGW c;
     size_t nw;
@@ -506,7 +506,7 @@ static int __memp_pgwrite(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *
  *	result only; the finish + reference release run in the reaping thread
  *	(via __memp_aio_drain), so no latches are taken in this callback.
  */
-static void __memp_aio_writeback_done(ENV *env __attribute__((unused)), void *cookie, int io_ret)
+static void __memp_aio_writeback_done(struct __env *env __attribute__((unused)), void *cookie, int io_ret)
 {
 
     MEMP_AIO_W *w = cookie;
@@ -522,7 +522,7 @@ static void __memp_aio_writeback_done(ENV *env __attribute__((unused)), void *co
 static int __memp_aio_writeback_finish(DB_MPOOL *dbmp, MEMP_AIO_W *w)
 {
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     int ret = __memp_pgwrite_finish(&w->ctx, 1, w->io_ret);
 
     DB_MPOOLFILE *dbmfp = w->dbmfp;
@@ -565,7 +565,7 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
     size_t nw;
     int do_io, ret;
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     *deferredp = 0;
 
     /* Only an already-open durable handle takes the async fast path. */
@@ -655,7 +655,7 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
  *	clear BH_DIRTY for it (that is precisely the false durable frontier),
  *	so it is reported as an I/O error, failing this caller's checkpoint.
  */
-int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, MEMP_AIO_W *w, int n,
+int __memp_aio_drain(struct __env *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, MEMP_AIO_W *w, int n,
     int *errp)
 {
     int got, j, t_ret;
@@ -706,7 +706,7 @@ int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
     DB_MPREG *mpreg;
     int ftype, ret;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     MPOOLFILE *mfp = dbmfp->mfp;
 
@@ -751,7 +751,7 @@ err:
 int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH *hp, BH *bhp,
     uint32_t flags)
 {
-    ENV *env;
+    struct __env *env;
 #ifndef NDEBUG
     struct db_lsn vlsn;
 #endif

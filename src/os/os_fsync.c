@@ -33,7 +33,7 @@ int fd;
 /*
  *	Flush a file descriptor.
  */
-int __os_fsync(ENV *env, DB_FH *fhp)
+int __os_fsync(struct __env *env, DB_FH *fhp)
 {
     int ret;
 

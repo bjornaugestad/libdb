@@ -33,11 +33,11 @@ typedef struct {
 } BH_TRACK;
 
 static int __bhcmp(const void *, const void *);
-static int __memp_close_flush_files(ENV *, int);
-static int __memp_sync_files(ENV *);
+static int __memp_close_flush_files(struct __env *, int);
+static int __memp_sync_files(struct __env *);
 
-int __memp_walk_files(ENV *env, MPOOL *mp,
-    int (*func)(ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t), void *arg, uint32_t *countp,
+int __memp_walk_files(struct __env *env, MPOOL *mp,
+    int (*func)(struct __env *, MPOOLFILE *, void *, uint32_t *, uint32_t), void *arg, uint32_t *countp,
     uint32_t flags)
 {
     MPOOLFILE *mfp;
@@ -69,7 +69,7 @@ int __memp_walk_files(ENV *env, MPOOL *mp,
  *	Force discard all mpoolfiles. When closing a private environment, we
  *	always want to discard all mpoolfiles to avoid memory leak.
  */
-int __memp_discard_all_mpfs(ENV *env, MPOOL *mp)
+int __memp_discard_all_mpfs(struct __env *env, MPOOL *mp)
 {
     int i, ret, t_ret;
 
@@ -95,14 +95,14 @@ int __memp_discard_all_mpfs(ENV *env, MPOOL *mp)
 }
 
 /*
- *	ENV->memp_sync pre/post processing.
+ *	struct __env->memp_sync pre/post processing.
  */
 int __memp_sync_pp(DB_ENV *dbenv, struct db_lsn *lsnp)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_mpool_on(env))
         return __env_not_config(env, "memp_sync", DB_INIT_MPOOL);
@@ -123,9 +123,9 @@ int __memp_sync_pp(DB_ENV *dbenv, struct db_lsn *lsnp)
 }
 
 /*
- *	ENV->memp_sync.
+ *	struct __env->memp_sync.
  */
-int __memp_sync(ENV *env, uint32_t flags, struct db_lsn *lsnp)
+int __memp_sync(struct __env *env, uint32_t flags, struct db_lsn *lsnp)
 {
     int interrupted, ret;
 
@@ -165,7 +165,7 @@ int __memp_fsync_pp(DB_MPOOLFILE *dbmfp)
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbmfp->env;
+    struct __env *env = dbmfp->env;
 
     MPF_ILLEGAL_BEFORE_OPEN(dbmfp, "DB_MPOOLFILE->sync");
 
@@ -235,7 +235,7 @@ int __mp_xxx_fh(DB_MPOOLFILE *dbmfp, DB_FH **fhp)
 /*
  *	Mpool sync internal function.
  */
-int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_t flags,
+int __memp_sync_int(struct __env *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_t flags,
     uint32_t *wrote_totalp, int *interruptedp)
 {
     BH *bhp;
@@ -790,7 +790,7 @@ err:
     return ret;
 }
 
-static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp __attribute__((unused)), uint32_t flags __attribute__((unused)))
+static int __memp_sync_file(struct __env *env, MPOOLFILE *mfp, void *argp, uint32_t *countp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     DB_MPOOLFILE *dbmfp;
     int ret, t_ret;
@@ -921,7 +921,7 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
 /*
  *	Sync all the files in the environment, open or not.
  */
-static int __memp_sync_files(ENV *env)
+static int __memp_sync_files(struct __env *env)
 {
     MPOOLFILE *mfp, *next_mfp;
     int i, need_discard_pass, ret;
@@ -980,7 +980,7 @@ int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
     int ret, t_ret;
     char *rpath;
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
 
     /*
      * We need to be holding the hash lock: we're using the path name
@@ -1014,7 +1014,7 @@ int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
 /*
  *	Close files opened only to flush buffers.
  */
-static int __memp_close_flush_files(ENV *env, int dosync)
+static int __memp_close_flush_files(struct __env *env, int dosync)
 {
     DB_MPOOLFILE *dbmfp;
     MPOOLFILE *mfp;

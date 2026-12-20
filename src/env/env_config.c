@@ -331,7 +331,7 @@ static int __config_scan(char *input, char *argv[CFG_SLOTS], const struct db_con
 /*
  *	Parse a single NAME VALUE pair.
  */
-static int __config_parse(ENV *env, char *s, int lc)
+static int __config_parse(struct __env *env, char *s, int lc)
 {
     DB_ENV *dbenv;
     DB_SITE *site;
@@ -660,7 +660,7 @@ format:
 /*
  *	Read the DB_CONFIG file.
  */
-int __env_read_db_config(ENV *env)
+int __env_read_db_config(struct __env *env)
 {
     FILE *fp;
     int lc, ret;

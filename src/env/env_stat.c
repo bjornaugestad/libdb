@@ -24,24 +24,24 @@
 #include "dbinc/txn.h"
 
 #ifdef HAVE_STATISTICS
-static int __env_print_all(ENV *, uint32_t);
-static int __env_print_dbenv_all(ENV *, uint32_t);
-static int __env_print_env_all(ENV *, uint32_t);
-static int __env_print_fh(ENV *);
-static int __env_print_stats(ENV *, uint32_t);
-static int __env_print_thread(ENV *);
-static int __env_stat_print(ENV *, uint32_t);
+static int __env_print_all(struct __env *, uint32_t);
+static int __env_print_dbenv_all(struct __env *, uint32_t);
+static int __env_print_env_all(struct __env *, uint32_t);
+static int __env_print_fh(struct __env *);
+static int __env_print_stats(struct __env *, uint32_t);
+static int __env_print_thread(struct __env *);
+static int __env_stat_print(struct __env *, uint32_t);
 static const char *__reg_type(reg_type_t);
 
 /*
- *	ENV->stat_print pre/post processor.
+ *	struct __env->stat_print pre/post processor.
  */
 int __env_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_open_called(env))
         return __db_mi_open(env, "DB_ENV->stat_print", 0);
@@ -59,9 +59,9 @@ int __env_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 }
 
 /*
- *	ENV->stat_print method.
+ *	struct __env->stat_print method.
  */
-static int __env_stat_print(ENV *env, uint32_t flags)
+static int __env_stat_print(struct __env *env, uint32_t flags)
 {
     time_t now;
     int ret;
@@ -151,7 +151,7 @@ static int __env_stat_print(ENV *env, uint32_t flags)
 /*
  *	Display the default environment statistics.
  */
-static int __env_print_stats(ENV *env, uint32_t flags)
+static int __env_print_stats(struct __env *env, uint32_t flags)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -191,12 +191,12 @@ static int __env_print_stats(ENV *env, uint32_t flags)
 /*
  *	Display the debugging environment statistics.
  */
-static int __env_print_all(ENV *env, uint32_t flags)
+static int __env_print_all(struct __env *env, uint32_t flags)
 {
     int ret, t_ret;
 
     /*
-     * There are two structures -- DB_ENV and ENV.
+     * There are two structures -- DB_ENV and struct __env.
      */
     ret = __env_print_dbenv_all(env, flags);
     if ((t_ret = __env_print_env_all(env, flags)) != 0 && ret == 0)
@@ -208,7 +208,7 @@ static int __env_print_all(ENV *env, uint32_t flags)
 /*
  *	Display the debugging environment statistics.
  */
-static int __env_print_dbenv_all(ENV *env, uint32_t flags)
+static int __env_print_dbenv_all(struct __env *env, uint32_t flags)
 {
     static const FN db_env_fn[] = {{DB_ENV_AUTO_COMMIT, "DB_ENV_AUTO_COMMIT"},
                                    {DB_ENV_CDB_ALLDB, "DB_ENV_CDB_ALLDB"},
@@ -252,7 +252,7 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
     db_msgbuf_init(&mb);
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-    stat_print_pointer(env, "ENV", dbenv->env);
+    stat_print_pointer(env, "struct __env", dbenv->env);
     __mutex_print_debug_single(env, "DB_ENV handle mutex", dbenv->mtx_db_env, flags);
     stat_print_isset(env, "Errcall", dbenv->db_errcall != NULL);
     stat_print_isset(env, "Errfile", dbenv->db_errfile != NULL);
@@ -343,7 +343,7 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
 /*
  *	Display the debugging environment statistics.
  */
-static int __env_print_env_all(ENV *env, uint32_t flags)
+static int __env_print_env_all(struct __env *env, uint32_t flags)
 {
     static const FN env_fn[] = {{ENV_CDB, "ENV_CDB"},
                                 {ENV_DBLOCAL, "ENV_DBLOCAL"},
@@ -389,7 +389,7 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     stat_print_pointer(env, "DB_ENV", env->env_dbenv);
-    __mutex_print_debug_single(env, "ENV handle mutex", env->env_mtx_env, flags);
+    __mutex_print_debug_single(env, "struct __env handle mutex", env->env_mtx_env, flags);
 
     stat_print_string(env, "Home", env->env_db_home);
     __db_prflags(env, NULL, env->env_open_flags, ofn, NULL, "\tOpen flags");
@@ -409,7 +409,7 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
     stat_print_ulong(env, "Thread hash buckets", (unsigned long)env->env_thr_nbucket);
     stat_print_isset(env, "Thread hash table", env->env_thr_hashtab != NULL);
 
-    __mutex_print_debug_single(env, "ENV list of struct db handles mutex", env->env_mtx_dblist, flags);
+    __mutex_print_debug_single(env, "struct __env list of struct db handles mutex", env->env_mtx_dblist, flags);
     stat_print_long(env, "struct db reference count", (long)env->env_db_ref);
 
     __mutex_print_debug_single(env, "MT mutex", env->env_mtx_mt, flags);
@@ -472,7 +472,7 @@ static char *__env_thread_state_print(DB_THREAD_STATE state)
 /*
  *	Display the thread block state.
  */
-static int __env_print_thread(ENV *env)
+static int __env_print_thread(struct __env *env)
 {
     BH *bhp;
     DB_ENV *dbenv;
@@ -528,7 +528,7 @@ static int __env_print_thread(ENV *env)
 /*
  *	Display statistics for all handles open in this environment.
  */
-static int __env_print_fh(ENV *env)
+static int __env_print_fh(struct __env *env)
 {
     DB_FH *fhp;
 
@@ -554,7 +554,7 @@ static int __env_print_fh(ENV *env)
 /*
  *	Print out a file handle.
  */
-void __db_print_fh(ENV *env, const char *tag, DB_FH *fh, uint32_t flags)
+void __db_print_fh(struct __env *env, const char *tag, DB_FH *fh, uint32_t flags)
 {
     static const FN fn[] = {{DB_FH_NOSYNC, "DB_FH_NOSYNC"},
                             {DB_FH_OPENED, "DB_FH_OPENED"},
@@ -587,7 +587,7 @@ void __db_print_fh(ENV *env, const char *tag, DB_FH *fh, uint32_t flags)
 /*
  *	Print out a file ID.
  */
-void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
+void __db_print_fileid(struct __env *env, uint8_t *id, const char *suffix)
 {
     struct db_msgbuf mb;
     int i;
@@ -626,7 +626,7 @@ void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
  *	region-derived bound (the SSI marker sweep ceiling, for example) should
  *	pass that as max instead of 0.
  */
-void __db_util_pct(ENV *env, const char *msg, unsigned long inuse, unsigned long max)
+void __db_util_pct(struct __env *env, const char *msg, unsigned long inuse, unsigned long max)
 {
     if (max == 0) {
         __db_msg(env, "%lu/unlimited\t%s (no maximum configured)", inuse, msg);
@@ -644,7 +644,7 @@ void __db_util_pct(ENV *env, const char *msg, unsigned long inuse, unsigned long
 /*
  *	Display a big value.
  */
-void __db_dl(ENV *env, const char *msg, unsigned long value)
+void __db_dl(struct __env *env, const char *msg, unsigned long value)
 {
     /*
      * Two formats: if less than 10 million, display as the number, if
@@ -668,7 +668,7 @@ void __db_dl(ENV *env, const char *msg, unsigned long value)
  *	mutex id: when a subsystem gets its own latch (RFC 0015 M1) it drops out
  *	of the list, and a latch nobody else shares is not tagged at all.
  */
-const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
+const char *__env_regenv_tag(struct __env *env, db_mutex_t mutex, char *buf, size_t len)
 {
     db_mutex_t regenv;
 
@@ -688,7 +688,7 @@ const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
 /*
  *	Display a big value, and related percentage.
  */
-void __db_dl_pct(ENV *env, const char *msg, unsigned long value, int pct, const char *tag)
+void __db_dl_pct(struct __env *env, const char *msg, unsigned long value, int pct, const char *tag)
 {
     struct db_msgbuf mb;
 
@@ -713,7 +713,7 @@ void __db_dl_pct(ENV *env, const char *msg, unsigned long value, int pct, const 
 /*
  *	Display a big number of bytes.
  */
-void __db_dlbytes(ENV *env, const char *msg, unsigned long gbytes, unsigned long mbytes, unsigned long bytes)
+void __db_dlbytes(struct __env *env, const char *msg, unsigned long gbytes, unsigned long mbytes, unsigned long bytes)
 {
     struct db_msgbuf mb;
     const char *sep;
@@ -759,7 +759,7 @@ void __db_dlbytes(ENV *env, const char *msg, unsigned long gbytes, unsigned long
 /*
  *	Print out underlying shared region information.
  */
-void __db_print_reginfo(ENV *env, REGINFO *infop, const char *s, uint32_t flags)
+void __db_print_reginfo(struct __env *env, REGINFO *infop, const char *s, uint32_t flags)
 {
     static const FN fn[] = {{REGION_CREATE, "REGION_CREATE"},
                             {REGION_CREATE_OK, "REGION_CREATE_OK"},
@@ -811,7 +811,7 @@ static const char *__reg_type(reg_type_t t)
 /*
  *	Common error routine when library not built with statistics.
  */
-int __db_stat_not_built(const ENV *env)
+int __db_stat_not_built(const struct __env *env)
 {
     __db_errx(env, DB_STR("1554", "Library build did not include statistics support"));
     return DB_OPNOTSUP;

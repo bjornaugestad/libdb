@@ -94,7 +94,7 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, struct 
     int allocated, ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     QUEUE *t = (QUEUE *)dbp->q_internal;
     allocated = ret = 0;
 
@@ -200,7 +200,7 @@ static int __qamc_put(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_
     int exact, ret, t_ret, writelock;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     if (pgnop != NULL)
         *pgnop = PGNO_INVALID;
@@ -563,7 +563,7 @@ static int __qamc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_
     int exact, inorder, is_first, ret, t_ret, wait, with_delete;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     lock_init(&lock);

@@ -17,7 +17,7 @@
 /*
  *	Panic if the page's lsn in past the end of the current log.
  */
-int __log_check_page_lsn(ENV *env, struct db *dbp, struct db_lsn *lsnp)
+int __log_check_page_lsn(struct __env *env, struct db *dbp, struct db_lsn *lsnp)
 {
 
     LOG *lp = env->env_lg_handle->reginfo.primary;

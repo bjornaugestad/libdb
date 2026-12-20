@@ -16,7 +16,7 @@
 /*
  *	Acquire/release a lock on a byte in a file.
  */
-int __os_fdlock(ENV *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
+int __os_fdlock(struct __env *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
 {
     struct flock fl;
     int ret;

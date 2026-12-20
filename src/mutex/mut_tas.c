@@ -91,7 +91,7 @@ static uint32_t __db_tas_backoff_max(void)
 /*
  *	Initialize a test-and-set mutex.
  */
-int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
+int __db_tas_mutex_init(struct __env *env, db_mutex_t mutex, uint32_t flags)
 {
     int ret;
 
@@ -122,7 +122,7 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 /*
  *     Internal function to lock a mutex, or just try to lock it without waiting
  */
-inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout_t timeout,
+inline static int __db_tas_mutex_lock_int(struct __env *env, db_mutex_t mutex, db_timeout_t timeout,
     int nowait)
 {
     DB_ENV *dbenv;
@@ -289,7 +289,7 @@ loop: /* Attempt to acquire the resource for N spins. */
 /*
  *	Lock on a mutex, blocking if necessary.
  */
-int __db_tas_mutex_lock(ENV *env, db_mutex_t mutex, db_timeout_t timeout)
+int __db_tas_mutex_lock(struct __env *env, db_mutex_t mutex, db_timeout_t timeout)
 {
     return (__db_tas_mutex_lock_int(env, mutex, timeout, 0));
 }
@@ -304,7 +304,7 @@ int __db_tas_mutex_lock(ENV *env, db_mutex_t mutex, db_timeout_t timeout)
  *	This will work for DB_MUTEX_SHARED, though it always tries
  *	for exclusive access.
  */
-int __db_tas_mutex_trylock(ENV *env, db_mutex_t mutex)
+int __db_tas_mutex_trylock(struct __env *env, db_mutex_t mutex)
 {
     return (__db_tas_mutex_lock_int(env, mutex, 0, 1));
 }
@@ -312,7 +312,7 @@ int __db_tas_mutex_trylock(ENV *env, db_mutex_t mutex)
 /*
  *    Internal function to get a shared lock on a latch, blocking if necessary.
  */
-static inline int __db_tas_mutex_readlock_int(ENV *env, db_mutex_t mutex, int nowait)
+static inline int __db_tas_mutex_readlock_int(struct __env *env, db_mutex_t mutex, int nowait)
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;
@@ -431,7 +431,7 @@ loop: /* Attempt to acquire the resource for N spins. */
 /*
  *	Get a shared lock on a latch, waiting if necessary.
  */
-int __db_tas_mutex_readlock(ENV *env, db_mutex_t mutex)
+int __db_tas_mutex_readlock(struct __env *env, db_mutex_t mutex)
 {
     return (__db_tas_mutex_readlock_int(env, mutex, 0));
 }
@@ -439,7 +439,7 @@ int __db_tas_mutex_readlock(ENV *env, db_mutex_t mutex)
 /*
  *	Try to get a shared lock on a latch; don't wait when busy.
  */
-int __db_tas_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
+int __db_tas_mutex_tryreadlock(struct __env *env, db_mutex_t mutex)
 {
     return (__db_tas_mutex_readlock_int(env, mutex, 1));
 }
@@ -453,7 +453,7 @@ int __db_tas_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
  *	release, it increments mutexp->wait and pthread_cond_wait()'s. The
  *	last shared unlock calls __db_pthread_mutex_unlock() to wake it.
  */
-int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
+int __db_tas_mutex_unlock(struct __env *env, db_mutex_t mutex)
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;
@@ -531,7 +531,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
 /*
  *	Destroy a mutex.
  */
-int __db_tas_mutex_destroy(ENV *env, db_mutex_t mutex)
+int __db_tas_mutex_destroy(struct __env *env, db_mutex_t mutex)
 {
 #ifdef HAVE_MUTEX_HYBRID
     int ret;

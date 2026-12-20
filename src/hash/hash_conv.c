@@ -61,7 +61,7 @@ int __ham_pgout(struct db *dbp, db_pgno_t pg, void *pp, struct db_dbt *cookie)
 /*
  *	Swap the bytes on the hash metadata page.
  */
-int __ham_mswap( ENV *env __attribute__((unused)), void *pg)
+int __ham_mswap( struct __env *env __attribute__((unused)), void *pg)
 {
     int i;
 

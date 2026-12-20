@@ -20,67 +20,67 @@ void backup_clear_flags(DB_BACKUP *backup, uint32_t mask)
     backup->dbb_flags &= ~mask;
 }
 
-uint32_t env_get_flags(const ENV *env)
+uint32_t env_get_flags(const struct __env *env)
 {
     return env->flags;
 }
 
-uint32_t env_isset_flags(const ENV *env, uint32_t mask)
+uint32_t env_isset_flags(const struct __env *env, uint32_t mask)
 {
     return env->flags & mask;
 }
 
-void env_set_flags(ENV *env, uint32_t mask)
+void env_set_flags(struct __env *env, uint32_t mask)
 {
     env->flags |= mask;
 }
 
-void env_clear_flags(ENV *env, uint32_t mask)
+void env_clear_flags(struct __env *env, uint32_t mask)
 {
     env->flags &= ~mask;
 }
 
-bool env_open_called(const ENV *env)
+bool env_open_called(const struct __env *env)
 {
     return env_isset_flags(env, ENV_OPEN_CALLED) != 0;
 }
 
-bool env_alive_on(const ENV *env)
+bool env_alive_on(const struct __env *env)
 {
     return env->env_dbenv->is_alive != NULL;
 }
 
-uint32_t env_cdb_locking(const ENV *env)
+uint32_t env_cdb_locking(const struct __env *env)
 {
     return env_isset_flags(env, ENV_CDB);
 }
 
-bool env_crypto_on(const ENV *env)
+bool env_crypto_on(const struct __env *env)
 {
     return env->env_crypto_handle != NULL;
 }
 
-bool env_locking_on(const ENV *env)
+bool env_locking_on(const struct __env *env)
 {
     return env->env_lk_handle != NULL;
 }
 
-bool env_logging_on(const ENV *env)
+bool env_logging_on(const struct __env *env)
 {
     return env->env_lg_handle != NULL;
 }
 
-bool env_mpool_on(const ENV *env)
+bool env_mpool_on(const struct __env *env)
 {
     return env->env_mp_handle != NULL;
 }
 
-bool env_mutex_on(const ENV *env)
+bool env_mutex_on(const struct __env *env)
 {
     return env->env_mutex_handle != NULL;
 }
 
-bool env_txn_on(const ENV *env)
+bool env_txn_on(const struct __env *env)
 {
     return env->env_tx_handle != NULL;
 }

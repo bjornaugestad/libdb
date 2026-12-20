@@ -15,7 +15,7 @@
 /*
  *	Remove a file.
  */
-int __os_unlink(ENV *env, const char *path, int overwrite_test)
+int __os_unlink(struct __env *env, const char *path, int overwrite_test)
 {
     int ret;
 
@@ -47,7 +47,7 @@ int __os_unlink(ENV *env, const char *path, int overwrite_test)
      * XXX
      * We shouldn't be testing for an errno of ENOENT here, but ENOENT
      * signals that a file is missing, and we attempt to unlink things
-     * (such as v. 2.x environment regions, in ENV->remove) that we
+     * (such as v. 2.x environment regions, in struct __env->remove) that we
      * are expecting not to be there.  Reporting errors in these cases
      * is annoying.
      */

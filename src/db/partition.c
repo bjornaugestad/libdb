@@ -32,7 +32,7 @@
 #include "dbinc/db_am.h"
 #ifdef HAVE_PARTITION
 
-static void partition_alloc_error(ENV *env, size_t size)
+static void partition_alloc_error(struct __env *env, size_t size)
 {
     __db_errx(env, DB_STR_A("0644", "Partition open failed to allocate %zu bytes", "%zu"), size);
 }
@@ -141,7 +141,7 @@ int __partition_set(struct db *dbp, uint32_t parts, struct db_dbt *keys, uint32_
     int ret;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "struct db->set_partition");
-    ENV *env = dbp->dbenv->env;
+    struct __env *env = dbp->dbenv->env;
 
     if (parts < 2) {
         __db_errx(env, DB_STR("0646", "Must specify at least 2 partitions."));
@@ -185,7 +185,7 @@ int __partition_set_dirs(struct db *dbp, const char **dirp)
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "struct db->set_partition_dirs");
     DB_ENV *dbenv = dbp->dbenv;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     uint32_t ndirs = 1;
     uint32_t slen = 0;
@@ -258,7 +258,7 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
     void *dp;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /* Need to just read the main database. */
     dbp->p_internal = NULL;
@@ -409,7 +409,7 @@ static int __partition_chk_meta(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn,
     lock_init(&metalock);
     DB_PARTITION *part = dbp->p_internal;
     DB_MPOOLFILE *mpf = dbp->mpf;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     ret = 0;
 
     /* Get a cursor on the main db.  */
@@ -509,7 +509,7 @@ int __partition_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char
     int ret;
 
     DB_PARTITION *part = dbp->p_internal;
-    ENV *env = dbp->dbenv->env;
+    struct __env *env = dbp->dbenv->env;
     char *name = NULL;
 
     if ((ret = __partition_chk_meta(dbp, ip, txn, flags)) != 0 && do_open)
@@ -653,7 +653,7 @@ int __partition_get_dirs( struct db *dbp, const char ***dirpp)
     uint32_t i;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     if ((part = dbp->p_internal) == NULL) {
         *dirpp = NULL;
         return 0;
@@ -743,7 +743,7 @@ static int __partc_get_pp(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uin
     int ignore_lease, ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
     flags_clear(&flags, DB_IGNORE_LEASE);
@@ -849,7 +849,7 @@ int __partc_init( DBC *dbc)
 {
     int ret;
 
-    ENV *env = dbc->env;
+    struct __env *env = dbc->env;
 
     /* Allocate/initialize the internal structure. */
     if (dbc->internal == NULL) {
@@ -1253,7 +1253,7 @@ int __part_lsn_reset( struct db *dbp, DB_THREAD_INFO *ip)
 /*
  *	reset the fileid on each partition.
  */
-int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32_t nparts, int encrypted)
+int __part_fileid_reset( struct __env *env, DB_THREAD_INFO *ip, const char *fname, uint32_t nparts, int encrypted)
 {
     int ret;
     uint32_t part_id;
@@ -1454,7 +1454,7 @@ static int __part_rr( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
     int ret, t_ret;
     char *np;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     ret = 0;
 
     if (subdb != NULL && name != NULL) {
@@ -1556,7 +1556,7 @@ int __part_verify( struct db *dbp, VRFY_DBINFO *vdp, const char *fname, void *ha
     uint32_t i;
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     lp = rp = NULL;
     DBC *dbc = NULL;
     DB_THREAD_INFO *ip = vdp->thread_info;
@@ -1666,7 +1666,7 @@ int __part_testdocopy(struct db *dbp, const char *name)
 /*
  *	Error when a Berkeley struct db build doesn't include partitioning.
  */
-int __db_no_partition(ENV *env)
+int __db_no_partition(struct __env *env)
 {
     __db_errx(
         env, DB_STR("0664", "library build did not include support for the database partitioning"));
@@ -1720,7 +1720,7 @@ int __partition_init( struct db *dbp, uint32_t flags)
 /*
  *	reset the fileid on each partition.
  */
-int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32_t nparts, int encrypted)
+int __part_fileid_reset( struct __env *env, DB_THREAD_INFO *ip, const char *fname, uint32_t nparts, int encrypted)
 {
     return (__db_no_partition(env));
 }

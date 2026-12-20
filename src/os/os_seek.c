@@ -16,7 +16,7 @@
 /*
  *	Seek to a page/byte offset in the file.
  */
-int __os_seek(const ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relative)
+int __os_seek(const struct __env *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relative)
 {
     off_t offset;
     int ret;

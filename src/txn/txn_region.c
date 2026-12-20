@@ -25,7 +25,7 @@
 /*
  *	Initialize a transaction region in shared memory.
  */
-static int __txn_init(ENV *env, DB_TXNMGR *mgr)
+static int __txn_init(struct __env *env, DB_TXNMGR *mgr)
 {
     struct db_lsn last_ckp;
     DB_TXNREGION *region;
@@ -147,7 +147,7 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
 /*
  *	Open a transaction region.
  */
-int __txn_open(ENV *env)
+int __txn_open(struct __env *env)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
@@ -201,7 +201,7 @@ err:
  *	max_lsn given or the beginning of the last log file.  (The
  *	log system looked through the last log file when it started up.)
  */
-int __txn_findlastckp(ENV *env, struct db_lsn *lsnp, struct db_lsn *max_lsn)
+int __txn_findlastckp(struct __env *env, struct db_lsn *lsnp, struct db_lsn *max_lsn)
 {
     struct db_dbt dbt;
     struct db_log_cursor *logc;
@@ -257,7 +257,7 @@ err:
 /*
  *	Clean up after the transaction system on a close or failed open.
  */
-int __txn_env_refresh(ENV *env)
+int __txn_env_refresh(struct __env *env)
 {
     DB_TXN *txn;
     uint32_t txnid;
@@ -357,7 +357,7 @@ int __txn_env_refresh(ENV *env)
 /*
  *	Return the number of mutexes the txn region will need.
  */
-uint32_t __txn_region_mutex_count(ENV *env __attribute__((unused)))
+uint32_t __txn_region_mutex_count(struct __env *env __attribute__((unused)))
 {
     /*
      * We need  a mutex for DB_TXNMGR structure, two mutexes for
@@ -368,7 +368,7 @@ uint32_t __txn_region_mutex_count(ENV *env __attribute__((unused)))
 /*
  *	Return the number of additional mutexes the txn region will need.
  */
-uint32_t __txn_region_mutex_max(ENV *env)
+uint32_t __txn_region_mutex_max(struct __env *env)
 {
     uint32_t count;
 
@@ -383,7 +383,7 @@ uint32_t __txn_region_mutex_max(ENV *env)
 /*
  *	 Return the amount of space needed for the txn region.
  */
-size_t __txn_region_size(ENV *env)
+size_t __txn_region_size(struct __env *env)
 {
 
     DB_ENV *dbenv = env->env_dbenv;
@@ -403,7 +403,7 @@ size_t __txn_region_size(ENV *env)
 /*
  *	 Return the additional amount of space needed for the txn region.
  */
-size_t __txn_region_max(ENV *env)
+size_t __txn_region_max(struct __env *env)
 {
     uint32_t count;
 
@@ -421,7 +421,7 @@ size_t __txn_region_max(ENV *env)
  *	Set the current transaction ID and current maximum unused ID (for
  *	testing purposes only).
  */
-int __txn_id_set(ENV *env, uint32_t cur_txnid, uint32_t max_txnid)
+int __txn_id_set(struct __env *env, uint32_t cur_txnid, uint32_t max_txnid)
 {
 
     if (!env_txn_on(env))
@@ -450,7 +450,7 @@ int __txn_id_set(ENV *env, uint32_t cur_txnid, uint32_t max_txnid)
  *	 Find the oldest "read LSN" of any active transaction'
  *	 MVCC changes older than this can safely be discarded from the cache.
  */
-int __txn_oldest_reader(ENV *env, struct db_lsn *lsnp)
+int __txn_oldest_reader(struct __env *env, struct db_lsn *lsnp)
 {
     struct db_lsn old_lsn;
     DB_TXNMGR *mgr;
@@ -490,7 +490,7 @@ int __txn_oldest_reader(ENV *env, struct db_lsn *lsnp)
  *	shared claim both could free the same detail.  Ordering here is
  *	TXN_SYSTEM_LOCK -> mvcc_mtx, matching __txn_end.
  */
-int __txn_reap_si_details(ENV *env)
+int __txn_reap_si_details(struct __env *env)
 {
     DB_TXNMGR *mgr;
     TXN_DETAIL *td, *next_td;
@@ -567,7 +567,7 @@ int __txn_reap_si_details(ENV *env)
  *	cached mutex and a freshly-allocated one are indistinguishable to the
  *	next writer (the same property P13 relies on for locker mutexes).
  */
-int __txn_mvcc_mtx_free(ENV *env, DB_TXNREGION *region, db_mutex_t *mtxp)
+int __txn_mvcc_mtx_free(struct __env *env, DB_TXNREGION *region, db_mutex_t *mtxp)
 {
     db_mutex_t *mv;
     static int reuse = -1;
@@ -592,7 +592,7 @@ int __txn_mvcc_mtx_free(ENV *env, DB_TXNREGION *region, db_mutex_t *mtxp)
 /*
  *	Add to the count of buffers created by the given transaction.
  */
-int __txn_add_buffer(ENV *env, TXN_DETAIL *td)
+int __txn_add_buffer(struct __env *env, TXN_DETAIL *td)
 {
     DB_ASSERT(env, td != NULL);
 
@@ -609,7 +609,7 @@ int __txn_add_buffer(ENV *env, TXN_DETAIL *td)
 /*
  *	Remove a buffer from a transaction -- free the transaction if necessary.
  */
-int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
+int __txn_remove_buffer(struct __env *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
 {
 
     DB_ASSERT(env, td != NULL);

@@ -21,12 +21,12 @@
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
 
-static int __rep_internal_init(ENV *, uint32_t);
+static int __rep_internal_init(struct __env *, uint32_t);
 
 /*
  *	Handle a REP_VERIFY message.
  */
-int __rep_verify(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid, time_t savetime)
+int __rep_verify(struct __env *env, __rep_control_args *rp, struct db_dbt *rec, int eid, time_t savetime)
 {
     struct db_dbt mylog;
     struct db_log_cursor *logc;
@@ -196,7 +196,7 @@ out:
     return ret;
 }
 
-static int __rep_internal_init(ENV *env, uint32_t abbrev)
+static int __rep_internal_init(struct __env *env, uint32_t abbrev)
 {
     int master, ret;
 
@@ -236,7 +236,7 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
 /*
  *	Handle a REP_VERIFY_FAIL message.
  */
-int __rep_verify_fail(ENV *env, __rep_control_args *rp)
+int __rep_verify_fail(struct __env *env, __rep_control_args *rp)
 {
     int clnt_lock_held, lockout, master, ret;
 
@@ -363,7 +363,7 @@ unlock:
 /*
  *	Handle a REP_VERIFY_REQ message.
  */
-int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
+int __rep_verify_req(struct __env *env, __rep_control_args *rp, int eid)
 {
     struct db_dbt *d, data_dbt;
     struct db_log_cursor *logc;
@@ -409,7 +409,7 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
     return (__logc_close(logc));
 }
 
-int __rep_dorecovery(ENV *env, struct db_lsn *lsnp, struct db_lsn *trunclsnp)
+int __rep_dorecovery(struct __env *env, struct db_lsn *lsnp, struct db_lsn *trunclsnp)
 {
     struct db_dbt mylog;
     struct db_log_cursor *logc;
@@ -550,7 +550,7 @@ err:
  * everything else has exited the library.  If not, set up the world
  * correctly and move forward.
  */
-int __rep_verify_match(ENV *env, struct db_lsn *reclsnp, time_t savetime)
+int __rep_verify_match(struct __env *env, struct db_lsn *reclsnp, time_t savetime)
 {
     struct db_lsn trunclsn;
     DB_THREAD_INFO *ip;

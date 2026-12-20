@@ -11,14 +11,14 @@
 #include "dbinc/db_am.h"
 #include "dbinc_auto/repmgr_auto.h"
 
-int __repmgr_member_print(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
+int __repmgr_member_print(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__repmgr_member", __repmgr_member_desc, info));
 }
 
-int __repmgr_init_print(ENV *env, DB_DISTAB *dtabp)
+int __repmgr_init_print(struct __env *env, DB_DISTAB *dtabp)
 {
     int ret;
 

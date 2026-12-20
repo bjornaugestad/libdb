@@ -361,7 +361,7 @@ typedef struct __db_lockpart { /* SHARED */
  * by the environment, as opposed to the internal one laid out in the region.)
  */
 struct __db_locktab {
-    ENV *env;                /* Environment. */
+    struct __env *env;                /* Environment. */
     REGINFO reginfo;         /* Region information. */
     uint8_t *conflicts;     /* Pointer to conflict matrix. */
     DB_LOCKPART *part_array; /* Beginning of partition array. */

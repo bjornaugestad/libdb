@@ -27,12 +27,12 @@ static void envq_init(struct __envq *head)
     head->tqh_last = &head->tqh_first;
 }
 
-static ENV *envq_next(const ENV *elem)
+static struct __env *envq_next(const struct __env *elem)
 {
     return elem->links.tqe_next;
 }
 
-static void envq_insert_head(struct __envq *head, ENV *elem)
+static void envq_insert_head(struct __envq *head, struct __env *elem)
 {
     elem->links.tqe_next = head->tqh_first;
     if (elem->links.tqe_next != NULL)
@@ -43,7 +43,7 @@ static void envq_insert_head(struct __envq *head, ENV *elem)
     elem->links.tqe_prev = &head->tqh_first;
 }
 
-static void envq_remove(struct __envq *head, ENV *elem)
+static void envq_remove(struct __envq *head, struct __env *elem)
 {
     if (elem->links.tqe_next != NULL)
         elem->links.tqe_next->links.tqe_prev = elem->links.tqe_prev;
@@ -60,9 +60,9 @@ static void envq_remove(struct __envq *head, ENV *elem)
 /*
  *	Return the environment associated with a given XA rmid.
  */
-int __db_rmid_to_env(int rmid, ENV **envp)
+int __db_rmid_to_env(int rmid, struct __env **envp)
 {
-    ENV *env;
+    struct __env *env;
 
     *envp = NULL;
     if (envq_empty(&DB_GLOBAL(envq)))
@@ -89,7 +89,7 @@ int __db_rmid_to_env(int rmid, ENV **envp)
 /*
  *	Return the txn that corresponds to this XID.
  */
-int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
+int __db_xid_to_txn(struct __env *env, XID *xid, TXN_DETAIL **tdp)
 {
 
     DB_TXNMGR *mgr = env->env_tx_handle;
@@ -117,7 +117,7 @@ int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
 /*
  *	Create a mapping between the specified rmid and environment.
  */
-void __db_map_rmid(int rmid, ENV *env)
+void __db_map_rmid(int rmid, struct __env *env)
 {
     env->env_xa_rmid = rmid;
     envq_insert_head(&DB_GLOBAL(envq), env);
@@ -128,7 +128,7 @@ void __db_map_rmid(int rmid, ENV *env)
  */
 int __db_unmap_rmid(int rmid)
 {
-    ENV *e;
+    struct __env *e;
 
     for (e = envq_first(&DB_GLOBAL(envq)); e->env_xa_rmid != rmid; e = envq_next(e))
         ;
@@ -144,7 +144,7 @@ int __db_unmap_rmid(int rmid)
  *	Destroy the mapping for the specified XID.
  */
 
-void __db_unmap_xid(ENV *env, XID *xid __attribute__((unused)), size_t off)
+void __db_unmap_xid(struct __env *env, XID *xid __attribute__((unused)), size_t off)
 {
 
 

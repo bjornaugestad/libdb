@@ -68,7 +68,7 @@ int __ham_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
 {
     int ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DBC *dbc = NULL;
 
     /*
@@ -127,7 +127,7 @@ int __ham_metachk(struct db *dbp, const char *name, HMETA *hashm)
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * At this point, all we know is that the magic number is for a Hash.
@@ -226,7 +226,7 @@ static db_pgno_t __ham_init_meta(struct db *dbp, HMETA *meta, db_pgno_t pgno, st
     db_pgno_t nbuckets;
     unsigned int i, l2;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     HASH *hashp = dbp->h_internal;
 
     if (hashp->h_hash == NULL)
@@ -319,7 +319,7 @@ int __ham_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, 
     int ret;
     db_pgno_t lpgno;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HMETA *meta = NULL;
     PAGE *page = NULL;
@@ -426,7 +426,7 @@ int __ham_new_subdb(struct db *mdbp, struct db *dbp, DB_THREAD_INFO *ip, DB_TXN 
     PAGE *h;
     int i, ret, t_ret;
 
-    ENV *env = mdbp->env;
+    struct __env *env = mdbp->env;
     DB_MPOOLFILE *mpf = mdbp->mpf;
     DBC *dbc = NULL;
     HMETA *meta = NULL;

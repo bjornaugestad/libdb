@@ -139,7 +139,7 @@ int __hamc_init(DBC *dbc)
     HASH_CURSOR *new_curs;
     int ret;
 
-    ENV *env = dbc->env;
+    struct __env *env = dbc->env;
     new_curs = calloc(1, sizeof(struct cursor_t));
     ret = 0;
     if (new_curs == NULL) {
@@ -424,7 +424,7 @@ static int __hamc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
 
     /* Clear OR'd in additional bits so we can check for flag equality. */
@@ -1501,7 +1501,7 @@ int __ham_overwrite( DBC *dbc, struct db_dbt *nval, uint32_t flags)
     int ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     if (f_isset(hcp->flags, H_ISDUP)) {
         /*
@@ -1772,7 +1772,7 @@ int __ham_lookup( DBC *dbc, const struct db_dbt *key, uint32_t sought, db_lockmo
  *	Initialize a dbt using some possibly already allocated storage
  *	for items.
  */
-int __ham_init_dbt( ENV *env, struct db_dbt *dbt, uint32_t size, void **bufp, uint32_t *sizep)
+int __ham_init_dbt( struct __env *env, struct db_dbt *dbt, uint32_t size, void **bufp, uint32_t *sizep)
 {
     int ret;
 
@@ -2031,7 +2031,7 @@ int __ham_get_clist(struct db *dbp, db_pgno_t pgno, uint32_t indx, DBC ***listp)
     uint32_t count;
     struct __ham_get_clist_args args;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     args.listp = NULL;
     args.nalloc = args.nused = 0;
 

@@ -21,7 +21,7 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static inline int rec_read_bam_split(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_split(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_split_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -30,7 +30,7 @@ static inline int rec_read_bam_split(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_split_48(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_split_48(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_split_48_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -39,7 +39,7 @@ static inline int rec_read_bam_split_48(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_split_42(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_split_42(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_split_42_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -48,7 +48,7 @@ static inline int rec_read_bam_split_42(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_rsplit(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_rsplit(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_rsplit_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -57,7 +57,7 @@ static inline int rec_read_bam_rsplit(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_cadjust(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_cadjust(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_cadjust_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -66,7 +66,7 @@ static inline int rec_read_bam_cadjust(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_cdel(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_cdel(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_cdel_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -75,7 +75,7 @@ static inline int rec_read_bam_cdel(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_repl(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_repl(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_repl_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -84,7 +84,7 @@ static inline int rec_read_bam_repl(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_irep(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_irep(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_irep_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -93,7 +93,7 @@ static inline int rec_read_bam_irep(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_root(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_root(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_root_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -102,7 +102,7 @@ static inline int rec_read_bam_root(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_curadj(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_curadj(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_curadj_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -111,7 +111,7 @@ static inline int rec_read_bam_curadj(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_rcuradj(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_rcuradj(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_rcuradj_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -120,7 +120,7 @@ static inline int rec_read_bam_rcuradj(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_merge_44(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_merge_44(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_merge_44_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -129,7 +129,7 @@ static inline int rec_read_bam_merge_44(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_bam_relink_43(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_relink_43(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_relink_43_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -145,7 +145,7 @@ static inline int rec_read_bam_relink_43(ENV *env, struct rec_state *s,
 /*
  *	Recovery function for split.
  */
-int __bam_split_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_split_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_split_args *argp;
     struct rec_state rec;
@@ -455,7 +455,7 @@ out: /* Free any pages that are left. */
 /*
  *	Recovery function for split.
  */
-int __bam_split_48_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_split_48_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_split_48_args *argp;
     struct rec_state rec;
@@ -764,7 +764,7 @@ out: /* Free any pages that are left. */
 /*
  *	Recovery function for split.
  */
-int __bam_split_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_split_42_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_split_42_args *argp;
     struct rec_state rec;
@@ -1049,7 +1049,7 @@ out: /* Free any pages that weren't dirtied. */
 /*
  *	Recovery function for a reverse split.
  */
-int __bam_rsplit_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_rsplit_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_rsplit_args *argp;
     struct rec_state rec;
@@ -1159,7 +1159,7 @@ out:
     return rec_close(rec.args, rec.dbc, ret);
 }
 
-static inline int rec_read_bam_adj(ENV *env, struct rec_state *s,
+static inline int rec_read_bam_adj(struct __env *env, struct rec_state *s,
     void *td, void *data, __bam_adj_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -1171,7 +1171,7 @@ static inline int rec_read_bam_adj(ENV *env, struct rec_state *s,
 /*
  *	Recovery function for adj.
  */
-int __bam_adj_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_adj_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_adj_args *argp;
     struct rec_state rec;
@@ -1239,7 +1239,7 @@ out:
  *	Recovery function for the adjust of a count change in an internal
  *	page.
  */
-int __bam_cadjust_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_cadjust_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_cadjust_args *argp;
     struct rec_state rec;
@@ -1316,7 +1316,7 @@ out:
 /*
  *	Recovery function for the intent-to-delete of a cursor record.
  */
-int __bam_cdel_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_cdel_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_cdel_args *argp;
     struct rec_state rec;
@@ -1385,7 +1385,7 @@ out:
 /*
  *	Recovery function for page item replacement.
  */
-int __bam_repl_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_repl_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_repl_args *argp;
     BKEYDATA *bk;
@@ -1505,7 +1505,7 @@ out:
 /*
  *	Recovery function for internal page item replacement.
  */
-int __bam_irep_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_irep_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_irep_args *argp;
     BINTERNAL *bn;
@@ -1575,7 +1575,7 @@ out:
 /*
  *	Recovery function for setting the root page on the meta-data page.
  */
-int __bam_root_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_root_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_root_args *argp;
     struct rec_state rec;
@@ -1642,7 +1642,7 @@ out:
  *	Transaction abort function to undo cursor adjustments.
  *	This should only be triggered by subtransaction aborts.
  */
-int __bam_curadj_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_curadj_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_curadj_args *argp;
     struct rec_state rec;
@@ -1700,7 +1700,7 @@ out:
  *	Transaction abort function to undo cursor adjustments in rrecno.
  *	This should only be triggered by subtransaction aborts.
  */
-int __bam_rcuradj_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_rcuradj_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_rcuradj_args *argp;
     struct rec_state rec;
@@ -1783,7 +1783,7 @@ out:
 /*
  *	Recovery function for merge.
  */
-int __bam_merge_44_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_merge_44_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_merge_44_args *argp;
     BKEYDATA *bk;
@@ -1954,7 +1954,7 @@ out:
 /*
  *	Recovery function for relink.
  */
-int __bam_relink_43_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __bam_relink_43_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_relink_43_args *argp;
     struct rec_state rec;

@@ -71,7 +71,7 @@ out:
     return ret;
 }
 
-static inline int rec_read_qam_incfirst(ENV *env, struct rec_state *s,
+static inline int rec_read_qam_incfirst(struct __env *env, struct rec_state *s,
     void *td, void *data, __qam_incfirst_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -80,7 +80,7 @@ static inline int rec_read_qam_incfirst(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_qam_mvptr(ENV *env, struct rec_state *s,
+static inline int rec_read_qam_mvptr(struct __env *env, struct rec_state *s,
     void *td, void *data, __qam_mvptr_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -89,7 +89,7 @@ static inline int rec_read_qam_mvptr(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_qam_del(ENV *env, struct rec_state *s,
+static inline int rec_read_qam_del(struct __env *env, struct rec_state *s,
     void *td, void *data, __qam_del_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -98,7 +98,7 @@ static inline int rec_read_qam_del(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_qam_delext(ENV *env, struct rec_state *s,
+static inline int rec_read_qam_delext(struct __env *env, struct rec_state *s,
     void *td, void *data, __qam_delext_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -107,7 +107,7 @@ static inline int rec_read_qam_delext(ENV *env, struct rec_state *s,
     return ret;
 }
 
-static inline int rec_read_qam_add(ENV *env, struct rec_state *s,
+static inline int rec_read_qam_add(struct __env *env, struct rec_state *s,
     void *td, void *data, __qam_add_args **args)
 {
     int ret = rec_read(env, s, td, data,
@@ -120,7 +120,7 @@ static inline int rec_read_qam_add(ENV *env, struct rec_state *s,
 /*
  *	Recovery function for incfirst.
  */
-int __qam_incfirst_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __qam_incfirst_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __qam_incfirst_args *argp;
     struct rec_state rec;
@@ -216,7 +216,7 @@ out:
 /*
  *	Recovery function for mvptr.
  */
-int __qam_mvptr_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __qam_mvptr_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __qam_mvptr_args *argp;
     struct rec_state rec;
@@ -350,7 +350,7 @@ out:
  *	Recovery function for del.
  *		Non-extent version or if there is no data (zero len).
  */
-int __qam_del_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __qam_del_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __qam_del_args *argp;
     struct rec_state rec;
@@ -464,7 +464,7 @@ out:
 /*
  *	Recovery function for del in an extent based queue.
  */
-int __qam_delext_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __qam_delext_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __qam_delext_args *argp;
     struct rec_state rec;
@@ -580,7 +580,7 @@ out:
 /*
  *	Recovery function for add.
  */
-int __qam_add_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __qam_add_recover(struct __env *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __qam_add_args *argp;
     struct rec_state rec;

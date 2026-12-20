@@ -56,14 +56,14 @@
 #endif
 
 /*
- *	ENV->txn_checkpoint pre/post processing.
+ *	struct __env->txn_checkpoint pre/post processing.
  */
 int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_txn_on(env))
         return __env_not_config(env, "txn_checkpoint", DB_INIT_TXN);
@@ -89,9 +89,9 @@ int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32
 }
 
 /*
- *	ENV->txn_checkpoint.
+ *	struct __env->txn_checkpoint.
  */
-int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags)
+int __txn_checkpoint(struct __env *env, uint32_t kbytes, uint32_t minutes, uint32_t flags)
 {
     DB_LOG *dblp;
     struct db_lsn ckp_lsn, last_ckp, msg_lsn;
@@ -378,7 +378,7 @@ err:
  *	 must be starting after we set the initial value of lsnp in the caller.
  *	 All txns must initialize their begin_lsn before writing to the log.
  */
-int __txn_getactive(ENV *env, struct db_lsn *lsnp)
+int __txn_getactive(struct __env *env, struct db_lsn *lsnp)
 {
     TXN_DETAIL *td;
 
@@ -416,7 +416,7 @@ int __txn_getactive(ENV *env, struct db_lsn *lsnp)
 /*
  *	Get the LSN of the last transaction checkpoint.
  */
-int __txn_getckp(ENV *env, struct db_lsn *lsnp)
+int __txn_getckp(struct __env *env, struct db_lsn *lsnp)
 {
 
     DB_TXNMGR *mgr = env->env_tx_handle;
@@ -438,7 +438,7 @@ int __txn_getckp(ENV *env, struct db_lsn *lsnp)
  * at the end of a normal checkpoint and also when a replication client
  * receives a checkpoint record.
  */
-int __txn_updateckp(ENV *env, struct db_lsn *lsnp)
+int __txn_updateckp(struct __env *env, struct db_lsn *lsnp)
 {
 
     DB_TXNMGR *mgr = env->env_tx_handle;

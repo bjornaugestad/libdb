@@ -35,7 +35,7 @@ static int __db_associate_arg __P((struct db *, struct db *, int (*)(struct db *
 static int __dbc_del_arg(DBC *, uint32_t);
 static int __dbc_pget_arg(DBC *, struct db_dbt *, uint32_t);
 static int __dbc_put_arg(DBC *, struct db_dbt *, struct db_dbt *, uint32_t);
-static int __db_curinval(const ENV *);
+static int __db_curinval(const struct __env *);
 static int __db_cursor_arg(struct db *, uint32_t);
 static int __db_del_arg(struct db *, struct db_dbt *, uint32_t);
 static int __db_get_arg(const struct db *, struct db_dbt *, struct db_dbt *, uint32_t);
@@ -79,7 +79,7 @@ int __db_associate_pp(struct db *dbp, DB_TXN *txn, struct db *sdbp,
     uint32_t cq_i;
     int handle_check, ret, t_ret, txn_local;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     txn_local = 0;
 
     STRIP_AUTO_COMMIT(flags);
@@ -153,7 +153,7 @@ static int __db_associate_arg(struct db *dbp, struct db *sdbp,
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if (sdbp->type == DB_HEAP) {
         __db_errx(env, "Heap databases may not be used as secondary databases");
@@ -218,7 +218,7 @@ int __db_close_pp(struct db *dbp, uint32_t flags)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     ret = 0;
 
     /*
@@ -263,7 +263,7 @@ int __db_cursor_pp(struct db *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
     REGENV *renv;
     int rep_blocked, ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     (*dbcp) = NULL;
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->cursor");
@@ -333,7 +333,7 @@ int __db_cursor(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uin
     db_lockmode_t mode;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if (MULTIVERSION(dbp) && txn == NULL &&
         (flags_isset(flags, DB_TXN_SNAPSHOT | DB_TXN_SERIALIZABLE) ||
@@ -395,7 +395,7 @@ err:
 static int __db_cursor_arg(struct db *dbp, uint32_t flags)
 {
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * DB_READ_COMMITTED and DB_READ_UNCOMMITTED require locking.
@@ -435,7 +435,7 @@ int __db_del_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *key, uint32_t flags)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret, txn_local;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     txn_local = 0;
 
     STRIP_AUTO_COMMIT(flags);
@@ -493,7 +493,7 @@ static int __db_del_arg(struct db *dbp, struct db_dbt *key, uint32_t flags)
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /* Check for changes to a read-only tree. */
     if (DB_IS_READONLY(dbp))
@@ -564,7 +564,7 @@ int __db_fd_pp(struct db *dbp, int *fdp)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->fd");
 
@@ -614,7 +614,7 @@ int __db_get_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *key, struct db_dbt *
     DB_THREAD_INFO *ip;
     int handle_check, ignore_lease, ret, t_ret, txn_local;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     uint32_t mode = 0;
     txn_local = 0;
 
@@ -748,7 +748,7 @@ static int __db_get_arg(const struct db *dbp, struct db_dbt *key, struct db_dbt 
 {
     int dirty, multi, ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * Check for read-modify-write validity.  DB_RMW doesn't make sense
@@ -889,7 +889,7 @@ int db_get_multiple(struct db *dbp, DB_TXN *txn, struct db_dbt *keys, struct db_
 {
     DBC *dbc;
     DB_THREAD_INFO *ip;
-    ENV *env;
+    struct __env *env;
     uint32_t i, mode;
     int handle_check, ignore_lease, ret, t_ret;
 
@@ -1043,7 +1043,7 @@ int __db_join_pp(struct db *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = primary->env;
+    struct __env *env = primary->env;
 
     int enter_ret = env_enter(env, &ip);
     if (enter_ret != 0)
@@ -1077,7 +1077,7 @@ static int __db_join_arg(struct db *primary, DBC **curslist, uint32_t flags)
     DB_TXN *txn;
     int i;
 
-    ENV *env = primary->env;
+    struct __env *env = primary->env;
 
     switch (flags) {
     case 0:
@@ -1112,7 +1112,7 @@ int __db_key_range_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *key, struct db
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->key_range");
 
@@ -1196,7 +1196,7 @@ int __db_open_pp(struct db *dbp, DB_TXN *txn, const char *fname, const char *dna
     DB_THREAD_INFO *ip;
     int handle_check, nosync, remove_me, ret, t_ret, txn_local;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     nosync = 1;
     handle_check = remove_me = txn_local = 0;
 
@@ -1321,7 +1321,7 @@ static int __db_open_arg(struct db *dbp, DB_TXN *txn, const char *fname, const c
     uint32_t ok_flags;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /* Validate arguments. */
 #undef OKFLAGS
@@ -1478,7 +1478,7 @@ int __db_pget_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *skey, struct db_dbt
     DB_THREAD_INFO *ip;
     int handle_check, ignore_lease, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->pget");
 
@@ -1584,7 +1584,7 @@ static int __db_pget_arg(struct db *dbp, struct db_dbt *pkey, uint32_t flags)
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if (!f_isset(dbp->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0601", "struct db->pget may only be used on secondary indices"));
@@ -1645,7 +1645,7 @@ int __db_put_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *key, struct db_dbt *
     DB_THREAD_INFO *ip;
     int handle_check, ret, txn_local, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     txn_local = 0;
 
     STRIP_AUTO_COMMIT(flags);
@@ -1700,7 +1700,7 @@ static int __db_put_arg(struct db *dbp, struct db_dbt *key, struct db_dbt *data,
 {
     int ret, returnkey;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     returnkey = 0;
 
     /* Check for changes to a read-only tree. */
@@ -1827,7 +1827,7 @@ int __db_compact_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *start, struct db
     int handle_check, ret, t_ret;
     uint32_t count;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->compact");
 
@@ -1919,7 +1919,7 @@ int __db_associate_foreign_pp(struct db *fdbp, struct db *dbp,
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     PANIC_CHECK(env);
     STRIP_AUTO_COMMIT(flags);
@@ -1955,7 +1955,7 @@ static int __db_associate_foreign_arg(struct db *fdbp, struct db *dbp,
     int (*callback)(struct db *, const struct db_dbt *, struct db_dbt *, const struct db_dbt *, int *), uint32_t flags)
 {
 
-    ENV *env = fdbp->env;
+    struct __env *env = fdbp->env;
 
     if (f_isset(fdbp->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0610", "Secondary indices may not be used as foreign databases"));
@@ -1995,7 +1995,7 @@ int __db_sync_pp(struct db *dbp, uint32_t flags)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->sync");
 
@@ -2038,7 +2038,7 @@ int __dbc_close_pp(DBC *dbc)
     int handle_check, ret, t_ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_TXN *txn = dbc->txn;
 
     /*
@@ -2086,7 +2086,7 @@ int __dbc_cmp_pp(DBC *dbc, DBC *other_cursor, int *result, uint32_t flags)
 
     struct db *dbp = dbc->dbp;
     struct db *odbp = other_cursor->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if (flags != 0)
         return (__db_ferr(env, "DBcursor->cmp", 0));
@@ -2118,7 +2118,7 @@ int __dbc_count_pp(DBC *dbc, db_recno_t *recnop, uint32_t flags)
     DB_THREAD_INFO *ip;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * !!!
@@ -2150,7 +2150,7 @@ int __dbc_del_pp(DBC *dbc, uint32_t flags)
     int ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     ret = __dbc_del_arg(dbc, flags);
     if (ret != 0)
@@ -2180,7 +2180,7 @@ static int __dbc_del_arg(DBC *dbc, uint32_t flags)
 {
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /* Check for changes to a read-only tree. */
     if (DB_IS_READONLY(dbp))
@@ -2220,7 +2220,7 @@ int __dbc_dup_pp(DBC *dbc, DBC **dbcp, uint32_t flags)
     int rep_blocked, ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * !!!
@@ -2264,7 +2264,7 @@ int __dbc_get_pp(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t fla
     int ignore_lease, ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
     flags_clear(&flags, DB_IGNORE_LEASE);
@@ -2301,7 +2301,7 @@ int __dbc_get_arg(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t fl
     int dirty, multi, ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * Typically in checking routines that modify the flags, we have
@@ -2461,7 +2461,7 @@ int __db_secondary_close_pp(struct db *dbp, uint32_t flags)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     ret = 0;
 
     /*
@@ -2506,7 +2506,7 @@ int __dbc_pget_pp(DBC *dbc, struct db_dbt *skey, struct db_dbt *pkey, struct db_
     int ignore_lease, ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
     flags_clear(&flags, DB_IGNORE_LEASE);
@@ -2542,7 +2542,7 @@ static int __dbc_pget_arg(DBC *dbc, struct db_dbt *pkey, uint32_t flags)
     int ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     if (!f_isset(dbp->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0624", "DBcursor->pget may only be used on secondary indices"));
@@ -2609,7 +2609,7 @@ int __dbc_put_pp(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t fla
     int ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     ret = __dbc_put_arg(dbc, key, data, flags);
     if (ret != 0) {
@@ -2648,7 +2648,7 @@ static int __dbc_put_arg(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint
     int key_flags, ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     key_flags = 0;
 
     /* Check for changes to a read-only tree. */
@@ -2758,7 +2758,7 @@ static int __dbt_ferr(const struct db *dbp, const char *name, const struct db_db
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * Check for invalid struct db_dbt flags.  We allow any of the flags to be
@@ -2804,7 +2804,7 @@ static int __dbt_ferr(const struct db *dbp, const char *name, const struct db_db
 /*
  *	Report that a cursor is in an invalid state.
  */
-static int __db_curinval(const ENV *env)
+static int __db_curinval(const struct __env *env)
 {
     __db_errx(env, DB_STR("0631", "Cursor position must be set before performing this operation"));
     return EINVAL;
@@ -2813,7 +2813,7 @@ static int __db_curinval(const ENV *env)
 /*
  *	Handle DB_AUTO_COMMIT initialization.
  */
-int __db_txn_auto_init(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnidp)
+int __db_txn_auto_init(struct __env *env, DB_THREAD_INFO *ip, DB_TXN **txnidp)
 {
     /*
      * Method calls where applications explicitly specify DB_AUTO_COMMIT
@@ -2845,7 +2845,7 @@ int __db_txn_auto_init(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnidp)
 /*
  *	Resolve local transactions.
  */
-int __db_txn_auto_resolve(ENV *env, DB_TXN *txn, int nosync, int ret)
+int __db_txn_auto_resolve(struct __env *env, DB_TXN *txn, int nosync, int ret)
 {
     int t_ret;
 

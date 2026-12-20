@@ -57,7 +57,7 @@ int __db_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
     struct db *tdbp;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     uint32_t id = TXN_INVALID;
 
     /*
@@ -389,7 +389,7 @@ err:
  *
  *	Return 0 on success, >0 (errno).
  */
-int __db_chk_meta(ENV *env, struct db *dbp, DBMETA *meta, uint32_t flags)
+int __db_chk_meta(struct __env *env, struct db *dbp, DBMETA *meta, uint32_t flags)
 {
     struct db_lsn swap_lsn;
     int is_hmac, ret, swapped;
@@ -480,7 +480,7 @@ lsn_retry:
  * Take a buffer containing a meta-data page and figure out if it's
  * valid, and if so, initialize the dbp from the meta-data page.
  */
-int __db_meta_setup(ENV *env, struct db *dbp, const char *name, DBMETA *meta, uint32_t oflags,
+int __db_meta_setup(struct __env *env, struct db *dbp, const char *name, DBMETA *meta, uint32_t oflags,
     uint32_t flags)
 {
 
@@ -726,7 +726,7 @@ err:
 static int __db_handle_lock(struct db *dbp)
 {
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     int ret = 0;
     uint32_t old_flags = dbp->flags;
 

@@ -21,17 +21,17 @@
 #include "dbinc/log.h"
 #include "dbinc/txn.h"
 
-static int __env_des_get(ENV *, REGINFO *, REGINFO *, REGION **);
-static int __env_faultmem(ENV *, void *, size_t, int);
-static int __env_sys_attach(ENV *, REGINFO *, REGION *);
-static int __env_sys_detach(ENV *, REGINFO *, int);
+static int __env_des_get(struct __env *, REGINFO *, REGINFO *, REGION **);
+static int __env_faultmem(struct __env *, void *, size_t, int);
+static int __env_sys_attach(struct __env *, REGINFO *, REGION *);
+static int __env_sys_detach(struct __env *, REGINFO *, int);
 static void __env_des_destroy(REGION *);
-static void __env_remove_file(ENV *);
+static void __env_remove_file(struct __env *);
 
 /*
  *	Join/create the environment
  */
-int __env_attach(ENV *env, uint32_t *init_flagsp, int create_ok, int retry_ok)
+int __env_attach(struct __env *env, uint32_t *init_flagsp, int create_ok, int retry_ok)
 {
     DB_ENV *dbenv;
     REGENV rbuf, *renv;
@@ -54,7 +54,7 @@ loop:
     renv = NULL;
     rp = NULL;
 
-    /* Set up the ENV's REG_INFO structure. */
+    /* Set up the struct __env's REG_INFO structure. */
     infop = calloc(1, sizeof(REGINFO));
     ret = 0;
     if (infop == NULL) {
@@ -585,7 +585,7 @@ retry: /* Close any open file handle. */
 /*
  *	Turn on the created environment.
  */
-int __env_turn_on(ENV *env)
+int __env_turn_on(struct __env *env)
 {
 
     REGINFO *infop = env->env_reginfo;
@@ -607,7 +607,7 @@ int __env_turn_on(ENV *env)
 /*
  *	Turn off the environment.
  */
-int __env_turn_off(ENV *env, uint32_t flags)
+int __env_turn_off(struct __env *env, uint32_t flags)
 {
     int ret, t_ret;
 
@@ -661,7 +661,7 @@ int __env_turn_off(ENV *env, uint32_t flags)
 /*
  *	Set/clear unrecoverable error.
  */
-void __env_panic_set(const ENV *env, int on)
+void __env_panic_set(const struct __env *env, int on)
 {
     if (env != NULL && env->env_reginfo != NULL)
         ((REGENV *)env->env_reginfo->primary)->panic = on ? 1 : 0;
@@ -670,7 +670,7 @@ void __env_panic_set(const ENV *env, int on)
 /*
  *	Increment the environment's reference count.
  */
-int __env_ref_increment(ENV *env)
+int __env_ref_increment(struct __env *env)
 {
     int ret;
 
@@ -698,7 +698,7 @@ int __env_ref_increment(ENV *env)
 /*
  *	Decrement the environment's reference count.
  */
-int __env_ref_decrement(ENV *env)
+int __env_ref_decrement(struct __env *env)
 {
     REGINFO *infop;
 
@@ -735,7 +735,7 @@ int __env_ref_decrement(ENV *env)
 int __env_ref_get(DB_ENV *dbenv, uint32_t *countp)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     REGINFO *infop = env->env_reginfo;
     REGENV *renv = infop->primary;
     *countp = renv->refcnt;
@@ -745,7 +745,7 @@ int __env_ref_get(DB_ENV *dbenv, uint32_t *countp)
 /*
  *	Detach from the environment.
  */
-int __env_detach(ENV *env, int destroy)
+int __env_detach(struct __env *env, int destroy)
 {
     REGION rp;
     int ret, t_ret;
@@ -783,7 +783,7 @@ int __env_detach(ENV *env, int destroy)
     }
 
     /*
-     * Set the ENV->env_reginfo field to NULL.  BDB uses the ENV->env_reginfo
+     * Set the struct __env->env_reginfo field to NULL.  BDB uses the struct __env->env_reginfo
      * field to decide if the underlying region can be accessed or needs
      * cleanup.  We're about to destroy what it references, so it needs to
      * be cleared.
@@ -796,7 +796,7 @@ int __env_detach(ENV *env, int destroy)
     if (infop->name != NULL)
         free(infop->name);
 
-    /* Discard the ENV->env_reginfo field's memory. */
+    /* Discard the struct __env->env_reginfo field's memory. */
     free(infop);
 
     return ret;
@@ -805,7 +805,7 @@ int __env_detach(ENV *env, int destroy)
 /*
  *	Remove an environment.
  */
-int __env_remove_env(ENV *env)
+int __env_remove_env(struct __env *env)
 {
     REGINFO *infop, reginfo;
     REGION *rp;
@@ -891,7 +891,7 @@ remfiles:
 /*
  *	Discard any region files in the filesystem.
  */
-static void __env_remove_file(ENV *env)
+static void __env_remove_file(struct __env *env)
 {
     int cnt, fcnt, lastrm, ret;
     const char *dir;
@@ -986,7 +986,7 @@ static void __env_remove_file(ENV *env)
 /*
  *	Join/create a region.
  */
-int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
+int __env_region_attach(struct __env *env, REGINFO *infop, size_t init, size_t max)
 {
     REGION *rp;
     int ret;
@@ -1064,7 +1064,7 @@ err: /* Discard the underlying region. */
 /*
  *	Share the primary region.
  */
-int __env_region_share(ENV *env, REGINFO *infop)
+int __env_region_share(struct __env *env, REGINFO *infop)
 {
 
     REGINFO *envinfo = env->env_reginfo;
@@ -1086,7 +1086,7 @@ int __env_region_share(ENV *env, REGINFO *infop)
 /*
  *	Detach from a region.
  */
-int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
+int __env_region_detach(struct __env *env, REGINFO *infop, int destroy)
 {
     REGION_MEM *mem, *next;
 
@@ -1131,7 +1131,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
 /*
  *	Prep and call the underlying OS attach function.
  */
-static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
+static int __env_sys_attach(struct __env *env, REGINFO *infop, REGION *rp)
 {
     int ret;
 
@@ -1209,7 +1209,7 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
 /*
  *	Prep and call the underlying OS detach function.
  */
-static int __env_sys_detach(ENV *env, REGINFO *infop, int destroy)
+static int __env_sys_detach(struct __env *env, REGINFO *infop, int destroy)
 {
 
     /* If a region is private, free the memory. */
@@ -1225,7 +1225,7 @@ static int __env_sys_detach(ENV *env, REGINFO *infop, int destroy)
  *	Return a reference to the shared information for a REGION,
  *	optionally creating a new entry.
  */
-static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **rpp)
+static int __env_des_get(struct __env *env, REGINFO *env_infop, REGINFO *infop, REGION **rpp)
 {
     REGION *rp, *empty_slot, *first_type;
     uint32_t i, maxid;
@@ -1321,7 +1321,7 @@ static void __env_des_destroy(REGION *rp)
 /*
  *	Fault the region into memory.
  */
-static int __env_faultmem( ENV *env, void *addr, size_t size, int created)
+static int __env_faultmem( struct __env *env, void *addr, size_t size, int created)
 {
     uint8_t *p, *t;
 

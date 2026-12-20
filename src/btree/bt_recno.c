@@ -583,7 +583,7 @@ int __ramc_put(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags
     void *arg;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
@@ -956,7 +956,7 @@ static int __ram_source(struct db *dbp)
     char *source;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     BTREE *t = dbp->bt_internal;
 
     /* Find the real name, and swap out the one we had before. */
@@ -993,7 +993,7 @@ int __ram_writeback(struct db *dbp)
     int ret, t_ret;
 
     BTREE *t = dbp->bt_internal;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     FILE *fp = NULL;
     uint8_t *pad = NULL;
 

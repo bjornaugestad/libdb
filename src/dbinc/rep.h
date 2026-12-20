@@ -998,8 +998,8 @@ static inline void inputq_init(struct __repmgr_q_header *head)
 #define APP_IS_BASEAPI(env) 1
 #endif /* HAVE_REPLICATION_THREADS */
 
-int rep_set_app_repmgr(ENV *env);
-int rep_set_app_baseapi(ENV *env);
+int rep_set_app_repmgr(struct __env *env);
+int rep_set_app_baseapi(struct __env *env);
 
 /*
  * Control structure flags for replication communication infrastructure.

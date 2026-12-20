@@ -29,7 +29,7 @@
 #include "dbinc/qam.h"
 #include "dbinc/db_verify.h"
 
-static void __db_proff(ENV *, struct db_msgbuf *, void *);
+static void __db_proff(struct __env *, struct db_msgbuf *, void *);
 #ifdef HAVE_STATISTICS
 static void __db_prdb(struct db *, uint32_t);
 static int __db_prtree __P((struct db *, DB_TXN *, uint32_t, db_pgno_t, db_pgno_t));
@@ -55,7 +55,7 @@ int __db_dumptree(struct db *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t f
     uint32_t flags;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     for (flags = 0; *op != '\0'; ++op)
         switch (*op) {
@@ -145,7 +145,7 @@ static void __db_prdb(struct db *dbp, uint32_t flags)
     QUEUE *q;
     HEAP *hp;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     db_msgbuf_init(&mb);
     __db_msg(env, "In-memory struct db structure:");
@@ -333,7 +333,7 @@ const FN *__db_get_flags_fn(void)
 /*
  *	Print out common metadata information.
  */
-static void __db_meta(ENV *env, struct db *dbp, DBMETA *dbmeta, FN const *fn, uint32_t flags)
+static void __db_meta(struct __env *env, struct db *dbp, DBMETA *dbmeta, FN const *fn, uint32_t flags)
 {
     DB_MPOOLFILE *mpf;
     struct db_msgbuf mb;
@@ -402,7 +402,7 @@ static void __db_meta(ENV *env, struct db *dbp, DBMETA *dbmeta, FN const *fn, ui
 /*
  *	Print out the btree meta-data page.
  */
-static int __db_bmeta(ENV *env, struct db *dbp, BTMETA *h, uint32_t flags)
+static int __db_bmeta(struct __env *env, struct db *dbp, BTMETA *h, uint32_t flags)
 {
     static const FN fn[] = {{BTM_DUP, "duplicates"},
                             {BTM_RECNO, "recno"},
@@ -427,7 +427,7 @@ static int __db_bmeta(ENV *env, struct db *dbp, BTMETA *h, uint32_t flags)
 /*
  *	Print out the hash meta-data page.
  */
-static int __db_hmeta(ENV *env, struct db *dbp, HMETA *h, uint32_t flags)
+static int __db_hmeta(struct __env *env, struct db *dbp, HMETA *h, uint32_t flags)
 {
     static const FN fn[] = {{DB_HASH_DUP, "duplicates"},
                             {DB_HASH_SUBDB, "multiple-databases"},
@@ -461,7 +461,7 @@ static int __db_hmeta(ENV *env, struct db *dbp, HMETA *h, uint32_t flags)
 /*
  *	Print out the queue meta-data page.
  */
-static int __db_qmeta(ENV *env, struct db *dbp, QMETA *h, uint32_t flags)
+static int __db_qmeta(struct __env *env, struct db *dbp, QMETA *h, uint32_t flags)
 {
 
     __db_meta(env, dbp, (DBMETA *)h, NULL, flags);
@@ -478,7 +478,7 @@ static int __db_qmeta(ENV *env, struct db *dbp, QMETA *h, uint32_t flags)
 /*
  *	Print out the heap meta-data page.
  */
-static int __db_heapmeta(ENV *env, struct db *dbp, HEAPMETA *h, uint32_t flags)
+static int __db_heapmeta(struct __env *env, struct db *dbp, HEAPMETA *h, uint32_t flags)
 {
     __db_meta(env, dbp, (DBMETA *)h, NULL, flags);
 
@@ -501,7 +501,7 @@ static int __db_heapint(struct db *dbp, HEAPPG *h, uint32_t flags __attribute__(
     uint32_t i, max;
     uint8_t avail;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     db_msgbuf_init(&mb);
     count = printed = 0;
 
@@ -538,7 +538,7 @@ static int __db_heapint(struct db *dbp, HEAPPG *h, uint32_t flags __attribute__(
 /*
  *	-- Print out a page.
  */
-int __db_prpage_int(ENV *env, struct db_msgbuf *mbp, struct db *dbp, char *lead, PAGE *h, uint32_t pagesize,
+int __db_prpage_int(struct __env *env, struct db_msgbuf *mbp, struct db *dbp, char *lead, PAGE *h, uint32_t pagesize,
     uint8_t *data, uint32_t flags)
 {
     BINTERNAL *bi;
@@ -823,7 +823,7 @@ type_err:
 /*
  *	Print out a data element.
  */
-void __db_prbytes(ENV *env, struct db_msgbuf *mbp, uint8_t *bytes, uint32_t len)
+void __db_prbytes(struct __env *env, struct db_msgbuf *mbp, uint8_t *bytes, uint32_t len)
 {
     uint8_t *p;
     uint32_t i, not_printable;
@@ -873,7 +873,7 @@ void __db_prbytes(ENV *env, struct db_msgbuf *mbp, uint8_t *bytes, uint32_t len)
 /*
  *	Print out an off-page element.
  */
-static void __db_proff(ENV *env, struct db_msgbuf *mbp, void *vp)
+static void __db_proff(struct __env *env, struct db_msgbuf *mbp, void *vp)
 {
 
     BOVERFLOW *bo = vp;
@@ -895,7 +895,7 @@ static void __db_proff(ENV *env, struct db_msgbuf *mbp, void *vp)
 /*
  *	Print out flags values.
  */
-void __db_prflags(ENV *env, struct db_msgbuf *mbp, uint32_t flags, FN const *fn, const char *prefix,
+void __db_prflags(struct __env *env, struct db_msgbuf *mbp, uint32_t flags, FN const *fn, const char *prefix,
     const char *suffix)
 {
     struct db_msgbuf mb;
@@ -1019,7 +1019,7 @@ int __db_dump_pp(struct db *dbp, const char *subname, int (*callback)(void *, co
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->dump");
 
@@ -1059,7 +1059,7 @@ int __db_dump(struct db *dbp, const char *subname, int (*callback)(void *, const
     int is_recno, is_heap, ret, t_ret;
     void *pointer;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     is_heap = 0;
 
     if ((ret = __db_prheader(dbp, subname, pflag, keyflag, handle, callback, NULL, 0)) != 0)
@@ -1244,7 +1244,7 @@ int __db_prheader(struct db *dbp, const char *subname, int pflag, int keyflag, v
 {
     struct db_dbt dbt;
     DBTYPE dbtype;
-    ENV *env;
+    struct __env *env;
     VRFY_PAGEINFO *pip;
     uint32_t flags, tmp_u_int32;
     size_t buflen;

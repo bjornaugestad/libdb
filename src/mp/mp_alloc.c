@@ -50,7 +50,7 @@ int __memp_alloc(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, size_t len, rof
     uint8_t *endp;
     void *p;
 
-    ENV *env = dbmp->env;
+    struct __env *env = dbmp->env;
     MPOOL *c_mp = infop->primary;
     dbht = R_ADDR(infop, c_mp->htab);
     hp_end = &dbht[c_mp->htab_buckets];
@@ -766,7 +766,7 @@ void __memp_free(REGINFO *infop, void *buf)
  *	frozen, or momentarily latched by another thread) is simply skipped;
  *	it will be revisited at the next checkpoint or by eviction.
  */
-int __memp_purge_obsolete(ENV *env)
+int __memp_purge_obsolete(struct __env *env)
 {
     BH *bhp, *current_bhp, *oldest_bhp;
     struct db_lsn oldest_reader, vlsn;
@@ -927,7 +927,7 @@ retry_bucket:
  *	blocked eviction.  DB_ENV->set_isalive is what buys the improvement, and
  *	that is already the documented requirement for failchk.
  */
-int __memp_bh_pinned(ENV *env, REGINFO *infop, BH *bhp)
+int __memp_bh_pinned(struct __env *env, REGINFO *infop, BH *bhp)
 {
     DB_HASHTAB *htab;
     DB_THREAD_INFO *ip;

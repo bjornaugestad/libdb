@@ -29,7 +29,7 @@ static int __db_subdb_rename __P((struct db *, DB_THREAD_INFO *, DB_TXN *, const
                                   const char *, uint32_t));
 
 /*
- *	ENV->dbrename pre/post processing.
+ *	struct __env->dbrename pre/post processing.
  */
 int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *subdb,
     const char *newname, uint32_t flags)
@@ -37,7 +37,7 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret, txn_local;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     struct db *dbp = NULL;
     txn_local = 0;
     handle_check = 0;
@@ -139,7 +139,7 @@ int __db_rename_pp(struct db *dbp, const char *name, const char *subdb, const ch
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     handle_check = 0;
 
     /*
@@ -208,7 +208,7 @@ int __db_rename_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
 {
     int ret;
     const char *old, *real_name;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     char *allocated_name = NULL;
 
     DB_TEST_RECOVERY(dbp, DB_TEST_PREDESTROY, ret, name);
@@ -294,7 +294,7 @@ static int __db_subdb_rename(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, co
 
     struct db *mdbp = NULL;
     PAGE *meta = NULL;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * We have not opened this dbp so it isn't marked as a subdb,

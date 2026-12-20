@@ -27,7 +27,7 @@ int __ham_30_hashmeta(struct db *dbp, char *real_name, uint8_t * obuf)
     uint32_t fillf, i, maxb, max_entry, nelem;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     memset(&newmeta, 0, sizeof(newmeta));
 
     HASHHDR *oldmeta = (HASHHDR *)obuf;
@@ -107,7 +107,7 @@ int __ham_30_sizefix(struct db *dbp, DB_FH * fhp, char *realname, uint8_t * meta
     int ret;
     size_t nw;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     memset(buf, 0, DB_MAX_PGSIZE);
 
     HMETA30 *meta = (HMETA30 *)metabuf;

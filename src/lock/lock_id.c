@@ -46,14 +46,14 @@ static int __lock_locker_mutex_reuse(void)
 }
 
 /*
- *	ENV->lock_id pre/post processing.
+ *	struct __env->lock_id pre/post processing.
  */
 int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_locking_on(env))
         return __env_not_config(env, "DB_ENV->lock_id", DB_INIT_LOCK);
@@ -67,9 +67,9 @@ int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
 }
 
 /*
- *	ENV->lock_id.
+ *	struct __env->lock_id.
  */
-int __lock_id(ENV *env, uint32_t *idp, DB_LOCKER **lkp)
+int __lock_id(struct __env *env, uint32_t *idp, DB_LOCKER **lkp)
 {
     uint32_t id, *ids, s;
     int nids, ret;
@@ -184,7 +184,7 @@ void __lock_set_thread_id(void *lref_arg, pid_t pid, db_threadid_t tid)
 }
 
 /*
- *	ENV->lock_id_free pre/post processing.
+ *	struct __env->lock_id_free pre/post processing.
  */
 int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
 {
@@ -192,7 +192,7 @@ int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_locking_on(env))
         return __env_not_config(env, "DB_ENV->lock_id_free", DB_INIT_LOCK);
@@ -234,7 +234,7 @@ err:
 /*
  *	Free a locker id.
  */
-int __lock_id_free(ENV *env, DB_LOCKER *sh_locker)
+int __lock_id_free(struct __env *env, DB_LOCKER *sh_locker)
 {
 
     DB_LOCKTAB *lt = env->env_lk_handle;
@@ -259,7 +259,7 @@ err:
  *	Set the current locker ID and current maximum unused ID (for
  *	testing purposes only).
  */
-int __lock_id_set(ENV *env, uint32_t cur_id, uint32_t max_id)
+int __lock_id_set(struct __env *env, uint32_t cur_id, uint32_t max_id)
 {
 
     if (!env_locking_on(env))
@@ -284,7 +284,7 @@ int __lock_getlocker(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER **re
 {
     int ret;
 
-    ENV *env = lt->env;
+    struct __env *env = lt->env;
     DB_LOCKREGION *region = lt->reginfo.primary;
 
     /*
@@ -384,7 +384,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
     uint32_t i, indx, nlockers, s;
     int ret;
 
-    ENV *env = lt->env;
+    struct __env *env = lt->env;
     DB_LOCKREGION *region = lt->reginfo.primary;
 
     LOCKER_HASH(lt, region, locker, indx);
@@ -598,7 +598,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
 /*
  *	Put a locker entry in for a child transaction.
  */
-int __lock_addfamilylocker(ENV *env, uint32_t pid, uint32_t id, uint32_t is_family)
+int __lock_addfamilylocker(struct __env *env, uint32_t pid, uint32_t id, uint32_t is_family)
 {
     DB_LOCKER *lockerp, *mlockerp;
     int ret;
@@ -666,7 +666,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
     uint32_t indx;
     int ret;
 
-    ENV *env = lt->env;
+    struct __env *env = lt->env;
 
     if (SH_LIST_FIRST(&sh_locker->heldby, __db_lock) != NULL) {
         __db_errx(env, DB_STR("2047", "Freeing locker with locks"));
@@ -800,7 +800,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
  *	as soon as si_ref reaches zero, so the marker-count observation has to
  *	happen (and does) in __lock_siclean_obj, not here.
  */
-int __lock_sireap_lockers(ENV *env)
+int __lock_sireap_lockers(struct __env *env)
 {
     DB_LOCKER *sh_locker, *next_locker;
     uint32_t s;
@@ -852,7 +852,7 @@ int __lock_freelocker(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
     int ret;
 
     DB_LOCKREGION *region = lt->reginfo.primary;
-    ENV *env = lt->env;
+    struct __env *env = lt->env;
 
     if (sh_locker == NULL)
         return 0;
@@ -902,7 +902,7 @@ int __lock_familyremove(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
 {
 
     DB_LOCKREGION *region = lt->reginfo.primary;
-    ENV *env = lt->env;
+    struct __env *env = lt->env;
 
     LOCK_LOCKERS(env, region);
     int ret = __lock_freelocker_int(lt, region, sh_locker, 0);

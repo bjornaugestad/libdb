@@ -103,7 +103,7 @@ int __db_vrfy_ovfl_structure(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, u
     int isbad, ret, seen_cnt, t_ret;
     uint32_t refcount;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     struct db *pgset = vdp->pgset;
     DB_ASSERT(env, pgset != NULL);
     isbad = 0;

@@ -43,10 +43,10 @@ extern "C" {
  */
 struct __db_cipher {
     unsigned int (*adj_size)(size_t);
-    int (*close)(ENV *, void *);
-    int (*decrypt)(ENV *, void *, void *, uint8_t *, size_t);
-    int (*encrypt)(ENV *, void *, void *, uint8_t *, size_t);
-    int (*init)(ENV *, DB_CIPHER *);
+    int (*close)(struct __env *, void *);
+    int (*decrypt)(struct __env *, void *, void *, uint8_t *, size_t);
+    int (*encrypt)(struct __env *, void *, void *, uint8_t *, size_t);
+    int (*init)(struct __env *, DB_CIPHER *);
 
     uint8_t mac_key[DB_MAC_KEY]; /* MAC key. */
     void *data;                   /* Algorithm-specific information */

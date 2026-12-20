@@ -185,7 +185,7 @@ struct __add_recycle_params {
 
 struct __ckp_verify_params {
     struct db_lsn lsn, ckp_lsn;
-    ENV *env;
+    struct __env *env;
 };
 
 /* Helper macros. */

@@ -28,14 +28,14 @@ struct io_info {
     int maxfd;
 };
 
-static int __repmgr_conn_work(ENV *, REPMGR_CONNECTION *, void *);
-static int prepare_io(ENV *, REPMGR_CONNECTION *, void *);
+static int __repmgr_conn_work(struct __env *, REPMGR_CONNECTION *, void *);
+static int prepare_io(struct __env *, REPMGR_CONNECTION *, void *);
 
 /*
  * Starts the thread described in the argument, and stores the resulting thread
  * ID therein.
  */
-int __repmgr_thread_start(ENV *env, REPMGR_RUNNABLE *runnable)
+int __repmgr_thread_start(struct __env *env, REPMGR_RUNNABLE *runnable)
 {
     pthread_attr_t *attrp;
 #if defined(_POSIX_THREAD_ATTR_STACKSIZE) && defined(DB_STACKSIZE)
@@ -99,7 +99,7 @@ int __repmgr_set_nonblocking(int fd)
  * Caller must hold the db_rep->mutex, if this thread synchronization is to work
  * properly.
  */
-int __repmgr_wake_waiters(ENV *env __attribute__((unused)), waiter_t *waiter)
+int __repmgr_wake_waiters(struct __env *env __attribute__((unused)), waiter_t *waiter)
 {
     return (pthread_cond_broadcast(waiter));
 }
@@ -109,7 +109,7 @@ int __repmgr_wake_waiters(ENV *env __attribute__((unused)), waiter_t *waiter)
  * wait forever.)  All calls share just the one db_rep->mutex, but use whatever
  * waiter_t the caller passes us.
  */
-int __repmgr_await_cond(ENV *env, PREDICATE pred, void *ctx, db_timeout_t timeout,
+int __repmgr_await_cond(struct __env *env, PREDICATE pred, void *ctx, db_timeout_t timeout,
     waiter_t *wait_condition)
 {
     struct timespec deadline;
@@ -140,7 +140,7 @@ int __repmgr_await_cond(ENV *env, PREDICATE pred, void *ctx, db_timeout_t timeou
  *
  * Caller holds mutex; we drop it while waiting.
  */
-int __repmgr_await_gmdbop(ENV *env)
+int __repmgr_await_gmdbop(struct __env *env)
 {
     int ret;
 
@@ -154,7 +154,7 @@ int __repmgr_await_gmdbop(ENV *env)
 /*
  *	Computes a deadline time a certain distance into the future.
  */
-void __repmgr_compute_wait_deadline(ENV *env, struct timespec *result, db_timeout_t wait)
+void __repmgr_compute_wait_deadline(struct __env *env, struct timespec *result, db_timeout_t wait)
 {
     /*
      * The result is suitable for the pthread_cond_timewait call.  (That
@@ -194,7 +194,7 @@ void __repmgr_compute_wait_deadline(ENV *env, struct timespec *result, db_timeou
  * !!!
  * Caller must hold repmgr->mutex.
  */
-int __repmgr_await_drain(ENV *env, REPMGR_CONNECTION *conn, db_timeout_t timeout)
+int __repmgr_await_drain(struct __env *env, REPMGR_CONNECTION *conn, db_timeout_t timeout)
 {
     struct timespec deadline;
 
@@ -266,7 +266,7 @@ int __repmgr_destroy_mutex_pf(mgr_mutex_t *mutex)
     return (pthread_mutex_destroy(mutex));
 }
 
-int __repmgr_init(ENV *env)
+int __repmgr_init(struct __env *env)
 {
     DB_REP *db_rep;
     struct sigaction sigact;
@@ -338,7 +338,7 @@ err:
     return ret;
 }
 
-int __repmgr_deinit(ENV *env)
+int __repmgr_deinit(struct __env *env)
 {
     int ret, t_ret;
 
@@ -367,12 +367,12 @@ int __repmgr_deinit(ENV *env)
     return ret;
 }
 
-int __repmgr_init_waiters(ENV *env __attribute__((unused)), waiter_t *waiters)
+int __repmgr_init_waiters(struct __env *env __attribute__((unused)), waiter_t *waiters)
 {
     return (pthread_cond_init(waiters, NULL));
 }
 
-int __repmgr_destroy_waiters(ENV *env __attribute__((unused)), waiter_t *waiters)
+int __repmgr_destroy_waiters(struct __env *env __attribute__((unused)), waiter_t *waiters)
 {
     return (pthread_cond_destroy(waiters));
 }
@@ -405,7 +405,7 @@ int __repmgr_signal(cond_var_t *v)
  * !!!
  * Caller must hold mutex.
  */
-int __repmgr_wake_msngers(ENV *env, unsigned int n __attribute__((unused)))
+int __repmgr_wake_msngers(struct __env *env, unsigned int n __attribute__((unused)))
 {
 
 
@@ -416,7 +416,7 @@ int __repmgr_wake_msngers(ENV *env, unsigned int n __attribute__((unused)))
 /*
  * Can be called either with or without the mutex being held.
  */
-int __repmgr_wake_main_thread(ENV *env)
+int __repmgr_wake_main_thread(struct __env *env)
 {
     uint8_t any_value = 0;
 
@@ -469,7 +469,7 @@ int __repmgr_readv(int fd, db_iovec_t *iovec, int buf_count, size_t *byte_count_
     return 0;
 }
 
-int __repmgr_select_loop(ENV *env)
+int __repmgr_select_loop(struct __env *env)
 {
     struct timeval select_timeout, *select_timeout_p;
     DB_REP *db_rep;
@@ -583,7 +583,7 @@ out:
  * Examines a connection to see what sort of I/O to ask for.  Clean up defunct
  * connections.
  */
-static int prepare_io(ENV *env, REPMGR_CONNECTION *conn, void *info_)
+static int prepare_io(struct __env *env, REPMGR_CONNECTION *conn, void *info_)
 {
 
     struct io_info *info = info_;
@@ -612,7 +612,7 @@ static int prepare_io(ENV *env, REPMGR_CONNECTION *conn, void *info_)
 /*
  * Examine a connection, to see what work needs to be done.
  */
-static int __repmgr_conn_work(ENV *env, REPMGR_CONNECTION *conn, void *info_)
+static int __repmgr_conn_work(struct __env *env, REPMGR_CONNECTION *conn, void *info_)
 {
 
     int ret = 0;

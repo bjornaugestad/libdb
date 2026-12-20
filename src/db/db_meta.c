@@ -96,7 +96,7 @@ int __db_new(DBC *dbc, uint32_t type, struct db_lock *lockp, PAGE **pagepp)
 
     DBMETA *meta = NULL;
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     PAGE *h = NULL;
     newnext = PGNO_INVALID;
@@ -855,7 +855,7 @@ int __db_free_truncate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t
 
     db_pglist_t *list = NULL;
     DBMETA *meta = NULL;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     PAGE *h = NULL;
     uint32_t nelems = 0;
@@ -972,7 +972,7 @@ int __db_lprint(DBC *dbc)
 {
     struct db *dbp;
     struct db_lockreq req;
-    ENV *env;
+    struct __env *env;
 
     dbp = dbc->dbp;
     env = dbp->env;
@@ -996,7 +996,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
     int has_timeout, i, ret;
 
     dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_TXN *txn = dbc->txn;
 
     /*
@@ -1151,7 +1151,7 @@ do_couple:
  *	Determine if this locker holds a particular lock.
  *	Returns 0 if lock is held, non-zero otherwise.
  */
-int __db_haslock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, db_pgno_t pgno,
+int __db_haslock(struct __env *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, db_pgno_t pgno,
     db_lockmode_t mode, uint32_t type)
 {
     struct db_dbt lkdata;
@@ -1172,7 +1172,7 @@ int __db_haslock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, db_pgno_t pgn
  *	Determine if this locker holds a particular page lock.
  *	Returns 0 if lock is held, non-zero otherwise.
  */
-int __db_has_pagelock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, PAGE *pagep,
+int __db_has_pagelock(struct __env *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, PAGE *pagep,
     db_lockmode_t mode)
 {
     int ret;
@@ -1224,7 +1224,7 @@ int __db_lput(DBC *dbc, struct db_lock *lockp)
     else
         action = 0;
 
-    ENV *env = dbc->env;
+    struct __env *env = dbc->env;
     switch (action) {
     case LCK_COUPLE:
         ret = __lock_put(env, lockp);

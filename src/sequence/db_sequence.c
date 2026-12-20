@@ -34,7 +34,7 @@
  * Version 1 always stored things in native format so if we detect this we
  * upgrade on the fly and write the record back at open time.
  */
-static void seq_swap_in(const ENV *env, struct db_sequence *seq)
+static void seq_swap_in(const struct __env *env, struct db_sequence *seq)
 {
     if (!env_isset_flags(env, ENV_LITTLEENDIAN)) {
         memcpy(&seq->seq_record, seq->seq_data.data, sizeof(seq->seq_record));
@@ -42,7 +42,7 @@ static void seq_swap_in(const ENV *env, struct db_sequence *seq)
     }
 }
 
-static void seq_swap_out(const ENV *env, struct db_sequence *seq)
+static void seq_swap_out(const struct __env *env, struct db_sequence *seq)
 {
     if (!env_isset_flags(env, ENV_LITTLEENDIAN)) {
         struct db_seq_record record = seq->seq_record;
@@ -56,7 +56,7 @@ bool db_sequence_is_open(const struct db_sequence *seq)
     return seq->seq_key.data != NULL;
 }
 
-static int __seq_chk_cachesize(ENV *, int32_t, db_seq_t, db_seq_t);
+static int __seq_chk_cachesize(struct __env *, int32_t, db_seq_t, db_seq_t);
 static int __seq_close(struct db_sequence *, uint32_t);
 static int __seq_close_pp(struct db_sequence *, uint32_t);
 static int __seq_get(struct db_sequence *, DB_TXN *, int32_t, db_seq_t *, uint32_t);
@@ -80,7 +80,7 @@ static int __seq_set_range(struct db_sequence *, db_seq_t, db_seq_t);
 int db_sequence_create(struct db_sequence **seqp, struct db *dbp, uint32_t flags)
 {
     struct db_sequence *seq;
-    ENV *env;
+    struct __env *env;
     int ret;
 
     env = dbp->env;
@@ -141,7 +141,7 @@ static int __seq_open_pp(struct db_sequence *seq, DB_TXN *txn, struct db_dbt *ke
     struct db *dbp;
     struct db_seq_record *rp;
     DB_THREAD_INFO *ip;
-    ENV *env;
+    struct __env *env;
     uint32_t tflags;
     int handle_check, txn_local, ret, t_ret;
 #define SEQ_OPEN_FLAGS (DB_CREATE | DB_EXCL | DB_THREAD)
@@ -382,7 +382,7 @@ static int __seq_set_cachesize(struct db_sequence *seq, int32_t cachesize)
 {
     int ret;
 
-    ENV *env = seq->seq_dbp->env;
+    struct __env *env = seq->seq_dbp->env;
 
     if (cachesize < 0) {
         __db_errx(env, DB_STR("4007", "Cache size must be >= 0"));
@@ -420,7 +420,7 @@ static int __seq_set_flags(struct db_sequence *seq, uint32_t flags)
 {
     int ret;
 
-    ENV *env = seq->seq_dbp->env;
+    struct __env *env = seq->seq_dbp->env;
     struct db_seq_record *rp = seq->seq_rp;
 
     if (db_sequence_is_open(seq))
@@ -444,7 +444,7 @@ static int __seq_set_flags(struct db_sequence *seq, uint32_t flags)
 static int __seq_initial_value(struct db_sequence *seq, db_seq_t value)
 {
 
-    ENV *env = seq->seq_dbp->env;
+    struct __env *env = seq->seq_dbp->env;
     if (db_sequence_is_open(seq))
         return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->initial_value", 1);
 
@@ -478,7 +478,7 @@ static int __seq_get_range(struct db_sequence *seq, db_seq_t *minp, db_seq_t *ma
 static int __seq_set_range(struct db_sequence *seq, db_seq_t min, db_seq_t max)
 {
 
-    ENV *env = seq->seq_dbp->env;
+    struct __env *env = seq->seq_dbp->env;
     if (db_sequence_is_open(seq))
         return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->set_range", 1);
 
@@ -505,7 +505,7 @@ static int __seq_update(struct db_sequence *seq, DB_THREAD_INFO *ip, DB_TXN *txn
     int ret, txn_local, need_mutex;
 
     struct db *dbp = seq->seq_dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     need_mutex = 0;
     data = &seq->seq_data;
 
@@ -663,7 +663,7 @@ static int __seq_get(struct db_sequence *seq, DB_TXN *txn, int32_t delta, db_seq
     int handle_check, ret, t_ret;
 
     struct db *dbp = seq->seq_dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     struct db_seq_record *rp = seq->seq_rp;
     ret = 0;
 
@@ -770,7 +770,7 @@ static int __seq_get_key(struct db_sequence *seq, struct db_dbt *key)
 static int __seq_close_pp(struct db_sequence *seq, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env = seq->seq_dbp->env;
+    struct __env *env = seq->seq_dbp->env;
 
     int enter_ret = env_enter(env, &ip);
     if (enter_ret != 0)
@@ -789,7 +789,7 @@ static int __seq_close(struct db_sequence *seq, uint32_t flags)
     int ret, t_ret;
 
     ret = 0;
-    ENV *env = seq->seq_dbp->env;
+    struct __env *env = seq->seq_dbp->env;
 
     if (flags != 0)
         ret = __db_ferr(env, "DB_SEQUENCE->close", 0);
@@ -818,7 +818,7 @@ static int __seq_remove(struct db_sequence *seq, DB_TXN *txn, uint32_t flags)
     int handle_check, ret, t_ret, txn_local;
 
     struct db *dbp = seq->seq_dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     txn_local = 0;
 
     if (!db_sequence_is_open(seq))
@@ -876,7 +876,7 @@ err:
 /*
  *	Validate the cache size vs. the range.
  */
-static int __seq_chk_cachesize(ENV *env, int32_t cachesize, db_seq_t max, db_seq_t min)
+static int __seq_chk_cachesize(struct __env *env, int32_t cachesize, db_seq_t max, db_seq_t min)
 {
     /*
      * It's an error to specify caches larger than the sequence range.

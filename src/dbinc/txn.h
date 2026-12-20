@@ -187,7 +187,7 @@ struct __db_txnmgr {
     uint32_t n_discards; /* Number of txns discarded. */
 
     /* These fields are never updated after creation, so not protected. */
-    ENV *env;        /* Environment. */
+    struct __env *env;        /* Environment. */
     REGINFO reginfo; /* Region information. */
 };
 

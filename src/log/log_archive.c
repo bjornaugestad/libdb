@@ -23,20 +23,20 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __absname(ENV *, char *, char *, char **);
-static int __build_data(ENV *, char *, char ***);
+static int __absname(struct __env *, char *, char *, char **);
+static int __build_data(struct __env *, char *, char ***);
 static int __cmpfunc(const void *, const void *);
-static int __usermem(ENV *, char ***);
+static int __usermem(struct __env *, char ***);
 
 /*
- *	ENV->log_archive pre/post processing.
+ *	struct __env->log_archive pre/post processing.
  */
 int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_ENV->log_archive", DB_INIT_LOG);
@@ -62,9 +62,9 @@ int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
 }
 
 /*
- *	ENV->log_archive.  Internal.
+ *	struct __env->log_archive.  Internal.
  */
-int __log_archive(ENV *env, char ***listp, uint32_t flags)
+int __log_archive(struct __env *env, char ***listp, uint32_t flags)
 {
     struct db_dbt rec;
     DB_LOG *dblp;
@@ -247,7 +247,7 @@ err:
 /*
  *	Get the stable lsn based on where checkpoints are.
  */
-int __log_get_stable_lsn(ENV *env, struct db_lsn *stable_lsn, int group_wide)
+int __log_get_stable_lsn(struct __env *env, struct db_lsn *stable_lsn, int group_wide)
 {
     struct db_dbt rec;
     struct db_log_cursor *logc;
@@ -316,7 +316,7 @@ err:
 /*
  *	Delete any non-essential log files.
  */
-void __log_autoremove(ENV *env)
+void __log_autoremove(struct __env *env)
 {
     int ret;
     char **begin, **list;
@@ -344,7 +344,7 @@ void __log_autoremove(ENV *env)
 /*
  *	Build a list of datafiles for return.
  */
-static int __build_data(ENV *env, char *pref, char ***listp)
+static int __build_data(struct __env *env, char *pref, char ***listp)
 {
     struct db_dbt rec;
     struct db_log_cursor *logc;
@@ -518,7 +518,7 @@ err1:
 /*
  *	Return an absolute path name for the file.
  */
-static int __absname(ENV *env, char *pref, char *name, char **newnamep)
+static int __absname(struct __env *env, char *pref, char *name, char **newnamep)
 {
     int isabspath, ret;
     char *newname;
@@ -548,7 +548,7 @@ static int __absname(ENV *env, char *pref, char *name, char **newnamep)
  *	Create a single chunk of memory that holds the returned information.
  *	If the user has their own malloc routine, use it.
  */
-static int __usermem(ENV *env, char ***listp)
+static int __usermem(struct __env *env, char ***listp)
 {
     size_t len;
     int ret;

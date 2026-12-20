@@ -24,7 +24,7 @@ int __bam_30_btreemeta(struct db *dbp, char *real_name, uint8_t *buf)
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     BTMETA30 *newmeta = (BTMETA30 *)buf;
     BTMETA2X *oldmeta = (BTMETA2X *)buf;

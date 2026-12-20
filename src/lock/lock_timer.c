@@ -21,7 +21,7 @@
  * this transaction expires or the amount of time a lock for this transaction
  * is permitted to wait.
  */
-int __lock_set_timeout(ENV *env, DB_LOCKER *locker, db_timeout_t timeout, uint32_t op)
+int __lock_set_timeout(struct __env *env, DB_LOCKER *locker, db_timeout_t timeout, uint32_t op)
 {
 
     if (locker == NULL)
@@ -39,7 +39,7 @@ int __lock_set_timeout(ENV *env, DB_LOCKER *locker, db_timeout_t timeout, uint32
  * the time that this transaction expires or the amount of time that a lock
  * for this transaction is permitted to wait.
  */
-int __lock_set_timeout_internal(ENV *env, DB_LOCKER *sh_locker, db_timeout_t timeout, uint32_t op)
+int __lock_set_timeout_internal(struct __env *env, DB_LOCKER *sh_locker, db_timeout_t timeout, uint32_t op)
 {
     DB_LOCKREGION *region = env->env_lk_handle->reginfo.primary;
 
@@ -70,7 +70,7 @@ int __lock_set_timeout_internal(ENV *env, DB_LOCKER *sh_locker, db_timeout_t tim
  * return EINVAL if the parent does not exist or did not
  * have a current txn timeout set.
  */
-int __lock_inherit_timeout(ENV *env, DB_LOCKER *parent, DB_LOCKER *locker)
+int __lock_inherit_timeout(struct __env *env, DB_LOCKER *parent, DB_LOCKER *locker)
 {
 
     int ret = 0;

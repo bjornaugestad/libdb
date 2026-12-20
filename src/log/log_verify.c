@@ -30,7 +30,7 @@
 
 #define FIRST_OFFSET(env) (sizeof(LOGP) + (env_crypto_on(env) ? HDR_CRYPTO_SZ : HDR_NORMAL_SZ))
 
-static int __env_init_verify(ENV *, uint32_t, DB_DISTAB *);
+static int __env_init_verify(struct __env *, uint32_t, DB_DISTAB *);
 
 int __log_verify_pp(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig)
 {
@@ -87,7 +87,7 @@ int __log_verify(DB_ENV *dbenv, DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_INFO *
     fwdscroll = 1;
     max_fileno = (uint32_t)-1;
     goprev = 0;
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     struct db_log_cursor *logc = NULL;
     memset(&dtab, 0, sizeof(dtab));
     memset(&data, 0, sizeof(data));
@@ -333,7 +333,7 @@ err:
 /*
  * __env_init_verify--
  */
-static int __env_init_verify(ENV *env, uint32_t version, DB_DISTAB *dtabp)
+static int __env_init_verify(struct __env *env, uint32_t version, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -395,7 +395,7 @@ err:
  *      script languages. It's much easier to implement the swig layer
  *      when we split up the C structure.
  */
-int __log_verify_wrap(ENV *env, const char *envhome, uint32_t cachesize, const char *dbfile,
+int __log_verify_wrap(struct __env *env, const char *envhome, uint32_t cachesize, const char *dbfile,
     const char *dbname, time_t stime, time_t etime, uint32_t stfile, uint32_t stoffset,
     uint32_t efile, uint32_t eoffset, int caf, int verbose)
 {

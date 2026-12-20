@@ -27,7 +27,7 @@
  *	available; callers MUST handle failure rather than silently falling back
  *	to a weak source.
  */
-int __os_csprng(ENV *env __attribute__((unused)), void *buf, size_t len)
+int __os_csprng(struct __env *env __attribute__((unused)), void *buf, size_t len)
 {
     ssize_t n;
 

@@ -31,7 +31,7 @@ static int __db_subdb_remove __P((struct db *, DB_THREAD_INFO *, DB_TXN *, const
                                   uint32_t));
 
 /*
- *	ENV->dbremove pre/post processing.
+ *	struct __env->dbremove pre/post processing.
  */
 int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *subdb,
     uint32_t flags)
@@ -40,7 +40,7 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     int handle_check, ret, t_ret, txn_local;
 
     struct db *dbp = NULL;
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     txn_local = 0;
     handle_check = 0;
 
@@ -148,7 +148,7 @@ int __db_remove_pp(struct db *dbp, const char *name, const char *subdb, uint32_t
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /*
      * Validate arguments, continuing to destroy the handle on failure.
@@ -215,7 +215,7 @@ int __db_remove_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
     uint32_t flags)
 {
     int ret;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     const char *real_name = NULL;
     char *allocated_name = NULL;
     char *tmpname = NULL;
@@ -289,7 +289,7 @@ int __db_inmem_remove(struct db *dbp, DB_TXN *txn, const char *name)
     struct db_lsn lsn;
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_LOCKER *locker = NULL;
 
     DB_ASSERT(env, name != NULL);
@@ -417,7 +417,7 @@ static int __db_dbtxn_remove(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, co
 {
     int ret;
 
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     char *tmpname = NULL;
 
     /*

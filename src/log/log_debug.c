@@ -20,7 +20,7 @@
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
-static int __log_printf_int(ENV *, DB_TXN *, const char *, va_list);
+static int __log_printf_int(struct __env *, DB_TXN *, const char *, va_list);
 
 /*
  *	Write a printf-style format string into the struct db log.
@@ -49,7 +49,7 @@ int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_ENV->log_printf", DB_INIT_LOG);
@@ -67,7 +67,7 @@ int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
  *	Write a printf-style format string into the struct db log.
  */
 int
-__log_printf(ENV *env, DB_TXN *txnid, const char *fmt, ...)
+__log_printf(struct __env *env, DB_TXN *txnid, const char *fmt, ...)
 {
     va_list ap;
 
@@ -81,7 +81,7 @@ __log_printf(ENV *env, DB_TXN *txnid, const char *fmt, ...)
 /*
  *	Write a printf-style format string into the struct db log (internal).
  */
-static int __log_printf_int(ENV *env, DB_TXN *txnid, const char *fmt, va_list ap)
+static int __log_printf_int(struct __env *env, DB_TXN *txnid, const char *fmt, va_list ap)
 {
     struct db_dbt opdbt, msgdbt;
     struct db_lsn lsn;

@@ -27,7 +27,7 @@
  *	crashed at the right moment, leave us with this page as the one
  *	allocated by writing a page past it in the file.
  */
-int __db_zero_fill(ENV *env __attribute__((unused)), DB_FH *fhp __attribute__((unused)))
+int __db_zero_fill(struct __env *env __attribute__((unused)), DB_FH *fhp __attribute__((unused)))
 {
 #ifdef HAVE_FILESYSTEM_NOTZERO
     off_t stat_offset, write_offset;
@@ -99,7 +99,7 @@ err:
 /*
  *	Zero to the end of the file.
  */
-int __db_zero_extend(ENV *env, DB_FH *fhp, db_pgno_t pgno, db_pgno_t last_pgno, uint32_t pgsize)
+int __db_zero_extend(struct __env *env, DB_FH *fhp, db_pgno_t pgno, db_pgno_t last_pgno, uint32_t pgsize)
 {
     int ret;
     size_t nwrote;

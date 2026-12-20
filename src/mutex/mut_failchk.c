@@ -13,7 +13,7 @@
 /*
  *	Check for mutexes held by dead processes.
  */
-int __mut_failchk(ENV *env)
+int __mut_failchk(struct __env *env)
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;

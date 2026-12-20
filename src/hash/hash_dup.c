@@ -82,7 +82,7 @@ int __ham_add_dup(DBC *dbc, struct db_dbt *nval, uint32_t flags, db_pgno_t *pgno
     int cmp, ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
@@ -243,7 +243,7 @@ int __ham_dup_convert(DBC *dbc)
     uint8_t *p, *pend;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
@@ -365,7 +365,7 @@ err:
  * information set appropriately. If the incoming dbt is a partial, assume
  * we are creating a new entry and make sure that we do any initial padding.
  */
-int __ham_make_dup(ENV *env, const struct db_dbt *notdup, struct db_dbt *duplicate, void **bufp, uint32_t *sizep)
+int __ham_make_dup(struct __env *env, const struct db_dbt *notdup, struct db_dbt *duplicate, void **bufp, uint32_t *sizep)
 {
     int ret;
 

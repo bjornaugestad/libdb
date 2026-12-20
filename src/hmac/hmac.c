@@ -137,7 +137,7 @@ void __db_derive_mac(uint8_t *passwd, size_t plen, uint8_t *mac_key)
  *
  *	Return 0 on success, >0 (errno) on error, -1 on checksum mismatch.
  */
-int __db_check_chksum(ENV *env, void *hdr, DB_CIPHER *db_cipher, uint8_t *chksum, void *data,
+int __db_check_chksum(struct __env *env, void *hdr, DB_CIPHER *db_cipher, uint8_t *chksum, void *data,
     size_t data_len, int is_hmac)
 {
     int ret;

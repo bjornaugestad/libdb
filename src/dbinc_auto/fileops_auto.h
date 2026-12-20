@@ -18,7 +18,7 @@ typedef struct ___fop_create_42_args {
 } __fop_create_42_args;
 
 extern DB_LOG_RECSPEC __fop_create_42_desc[];
-static inline int __fop_create_42_read(ENV *env, void *data, __fop_create_42_args **arg)
+static inline int __fop_create_42_read(struct __env *env, void *data, __fop_create_42_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_create_42_desc,
@@ -36,7 +36,7 @@ typedef struct ___fop_create_args {
 } __fop_create_args;
 
 extern DB_LOG_RECSPEC __fop_create_desc[];
-static inline int __fop_create_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __fop_create_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                    const struct db_dbt *name, const struct db_dbt *dirname, uint32_t appname,
                                    uint32_t mode)
 {
@@ -47,7 +47,7 @@ static inline int __fop_create_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_ls
                              __fop_create_desc, name, dirname, appname, mode));
 }
 
-static inline int __fop_create_read(ENV *env, void *data, __fop_create_args **arg)
+static inline int __fop_create_read(struct __env *env, void *data, __fop_create_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_create_desc, sizeof(__fop_create_args),
@@ -64,7 +64,7 @@ typedef struct ___fop_remove_args {
 } __fop_remove_args;
 
 extern DB_LOG_RECSPEC __fop_remove_desc[];
-static inline int __fop_remove_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __fop_remove_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                    const struct db_dbt *name, const struct db_dbt *fid, uint32_t appname)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___fop_remove, 0,
@@ -73,7 +73,7 @@ static inline int __fop_remove_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_ls
                              __fop_remove_desc, name, fid, appname));
 }
 
-static inline int __fop_remove_read(ENV *env, void *data, __fop_remove_args **arg)
+static inline int __fop_remove_read(struct __env *env, void *data, __fop_remove_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_remove_desc, sizeof(__fop_remove_args),
@@ -94,7 +94,7 @@ typedef struct ___fop_write_42_args {
 } __fop_write_42_args;
 
 extern DB_LOG_RECSPEC __fop_write_42_desc[];
-static inline int __fop_write_42_read(ENV *env, void *data, __fop_write_42_args **arg)
+static inline int __fop_write_42_read(struct __env *env, void *data, __fop_write_42_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_write_42_desc,
@@ -116,7 +116,7 @@ typedef struct ___fop_write_args {
 } __fop_write_args;
 
 extern DB_LOG_RECSPEC __fop_write_desc[];
-static inline int __fop_write_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __fop_write_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                   const struct db_dbt *name, const struct db_dbt *dirname, uint32_t appname,
                                   uint32_t pgsize, db_pgno_t pageno, uint32_t offset,
                                   const struct db_dbt *page, uint32_t flag)
@@ -129,7 +129,7 @@ static inline int __fop_write_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsn
         __fop_write_desc, name, dirname, appname, pgsize, pageno, offset, page, flag));
 }
 
-static inline int __fop_write_read(ENV *env, void *data, __fop_write_args **arg)
+static inline int __fop_write_read(struct __env *env, void *data, __fop_write_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_write_desc, sizeof(__fop_write_args),
@@ -148,14 +148,14 @@ typedef struct ___fop_rename_42_args {
 } __fop_rename_42_args;
 
 extern DB_LOG_RECSPEC __fop_rename_42_desc[];
-static inline int __fop_rename_42_read(ENV *env, void *data, __fop_rename_42_args **arg)
+static inline int __fop_rename_42_read(struct __env *env, void *data, __fop_rename_42_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_rename_42_desc,
                               sizeof(__fop_rename_42_args), (void **)arg));
 }
 extern DB_LOG_RECSPEC __fop_rename_noundo_46_desc[];
-static inline int __fop_rename_noundo_46_read(ENV *env, void *data, __fop_rename_42_args **arg)
+static inline int __fop_rename_noundo_46_read(struct __env *env, void *data, __fop_rename_42_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_rename_noundo_46_desc,
@@ -175,7 +175,7 @@ typedef struct ___fop_rename_args {
 } __fop_rename_args;
 
 extern DB_LOG_RECSPEC __fop_rename_desc[];
-static inline int __fop_rename_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __fop_rename_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                    const struct db_dbt *oldname, const struct db_dbt *newname, const struct db_dbt *dirname,
                                    const struct db_dbt *fileid, uint32_t appname)
 {
@@ -186,14 +186,14 @@ static inline int __fop_rename_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_ls
                              __fop_rename_desc, oldname, newname, dirname, fileid, appname));
 }
 
-static inline int __fop_rename_read(ENV *env, void *data, __fop_rename_args **arg)
+static inline int __fop_rename_read(struct __env *env, void *data, __fop_rename_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_rename_desc, sizeof(__fop_rename_args),
                               (void **)arg));
 }
 extern DB_LOG_RECSPEC __fop_rename_noundo_desc[];
-static inline int __fop_rename_noundo_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __fop_rename_noundo_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                           const struct db_dbt *oldname, const struct db_dbt *newname,
                                           const struct db_dbt *dirname, const struct db_dbt *fileid, uint32_t appname)
 {
@@ -204,7 +204,7 @@ static inline int __fop_rename_noundo_log(ENV *env, DB_TXN *txnp, struct db_lsn 
                              __fop_rename_noundo_desc, oldname, newname, dirname, fileid, appname));
 }
 
-static inline int __fop_rename_noundo_read(ENV *env, void *data, __fop_rename_args **arg)
+static inline int __fop_rename_noundo_read(struct __env *env, void *data, __fop_rename_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_rename_noundo_desc,
@@ -223,7 +223,7 @@ typedef struct ___fop_file_remove_args {
 } __fop_file_remove_args;
 
 extern DB_LOG_RECSPEC __fop_file_remove_desc[];
-static inline int __fop_file_remove_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+static inline int __fop_file_remove_log(struct __env *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                         const struct db_dbt *real_fid, const struct db_dbt *tmp_fid, const struct db_dbt *name,
                                         uint32_t appname, uint32_t child)
 {
@@ -234,7 +234,7 @@ static inline int __fop_file_remove_log(ENV *env, DB_TXN *txnp, struct db_lsn *r
                              __fop_file_remove_desc, real_fid, tmp_fid, name, appname, child));
 }
 
-static inline int __fop_file_remove_read(ENV *env, void *data, __fop_file_remove_args **arg)
+static inline int __fop_file_remove_read(struct __env *env, void *data, __fop_file_remove_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_file_remove_desc,

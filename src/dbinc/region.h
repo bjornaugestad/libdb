@@ -257,7 +257,7 @@ struct __db_region_mem_t {
 };
 
 struct __db_reginfo_t { /* __env_region_attach IN parameters. */
-    ENV *env;           /* Enclosing environment. */
+    struct __env *env;           /* Enclosing environment. */
     reg_type_t type;    /* Region type. */
     uint32_t id;        /* Region id. */
 

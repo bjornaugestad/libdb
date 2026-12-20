@@ -18,17 +18,17 @@
 #include "dbinc/partition.h"
 #include "dbinc/qam.h"
 
-static int __env_lsn_reset(ENV *, DB_THREAD_INFO *, const char *, int);
+static int __env_lsn_reset(struct __env *, DB_THREAD_INFO *, const char *, int);
 
 /*
- *	ENV->lsn_reset pre/post processing.
+ *	struct __env->lsn_reset pre/post processing.
  */
 int __env_lsn_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_open_called(env))
         return __db_mi_open(env, "DB_ENV->lsn_reset", 0);
@@ -52,7 +52,7 @@ int __env_lsn_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 /*
  *	Reset the LSNs for every page in the file.
  */
-static int __env_lsn_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encrypted)
+static int __env_lsn_reset(struct __env *env, DB_THREAD_INFO *ip, const char *name, int encrypted)
 {
     struct db *dbp;
     int t_ret, ret;

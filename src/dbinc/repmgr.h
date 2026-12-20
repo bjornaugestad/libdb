@@ -168,7 +168,7 @@ typedef struct __repmgr_retry_q {
 
 /* Information about threads managed by Replication Framework. */
 struct __repmgr_runnable {
-    ENV *env;
+    struct __env *env;
     thread_id_t thread_id;
     void *(*run)(void *);
     _Atomic bool finished; /* Thread is exiting, may be joined. */
@@ -551,11 +551,11 @@ struct __repmgr_response {
  * Private structure for managing comms "channels."  This is separate from
  * DB_CHANNEL so as to avoid dragging in other private structures (e.g.,
  * REPMGR_CONNECTION) into db.h, similar to the relationship between DB_ENV and
- * ENV.
+ * struct __env.
  */
 struct __channel {
     DB_CHANNEL *db_channel;
-    ENV *env;
+    struct __env *env;
 
     union {
         /* For simple, specific-EID channels. */
@@ -791,12 +791,12 @@ typedef struct timespec threadsync_timeout_t;
  * Generic definition of some action to be performed on each connection, in the
  * form of a call-back function.
  */
-typedef int (*CONNECTION_ACTION)(ENV *, REPMGR_CONNECTION *, void *);
+typedef int (*CONNECTION_ACTION)(struct __env *, REPMGR_CONNECTION *, void *);
 
 /*
  * Generic predicate to test a condition that a thread is waiting for.
  */
-typedef int (*PREDICATE)(ENV *, void *);
+typedef int (*PREDICATE)(struct __env *, void *);
 
 static inline void outq_init(OUT_Q_HEADER *head)
 {

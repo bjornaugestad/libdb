@@ -55,12 +55,12 @@
 
 #ifdef NOT_USED
 #endif
-static unsigned long __db_genrand(ENV *);
+static unsigned long __db_genrand(struct __env *);
 
 /*
  *	Generate an initialization vector (IV)
  */
-int __db_generate_iv(ENV *env, uint32_t *iv)
+int __db_generate_iv(struct __env *env, uint32_t *iv)
 {
     int i, n, ret;
 
@@ -133,7 +133,7 @@ int *mtip;
 }
 #endif
 
-static unsigned long __db_genrand(ENV *env)
+static unsigned long __db_genrand(struct __env *env)
 {
     struct timespec ts;
     unsigned long y;
@@ -142,7 +142,7 @@ static unsigned long __db_genrand(ENV *env)
     uint32_t seed;
 
     /*
-     * We are called with ENV->env_mtx_mt locked.
+     * We are called with struct __env->env_mtx_mt locked.
      */
     if (env->env_mti >= N) { /* generate N words at one time */
         int kk;

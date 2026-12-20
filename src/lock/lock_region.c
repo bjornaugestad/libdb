@@ -17,7 +17,7 @@
 #include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 
-static int __lock_region_init(ENV *, DB_LOCKTAB *);
+static int __lock_region_init(struct __env *, DB_LOCKTAB *);
 
 /*
  * The conflict arrays are set up such that the row is the lock you are
@@ -52,9 +52,9 @@ static const uint8_t db_cdb_conflicts[] = {
     /*  IW */ 0, 0, 1, 0, 1};
 
 /*
- *	Internal version of lock_open: only called from ENV->open.
+ *	Internal version of lock_open: only called from struct __env->open.
  */
-int __lock_open(ENV *env)
+int __lock_open(struct __env *env)
 {
     DB_LOCKREGION *region;
     DB_LOCKTAB *lt;
@@ -151,7 +151,7 @@ err:
 /*
  *	Initialize the lock region.
  */
-static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
+static int __lock_region_init(struct __env *env, DB_LOCKTAB *lt)
 {
     const uint8_t *lk_conflicts;
     struct __db_lock *lp;
@@ -380,7 +380,7 @@ mem_err:
 /*
  *	Clean up after the lock system on a close or failed open.
  */
-int __lock_env_refresh(ENV *env)
+int __lock_env_refresh(struct __env *env)
 {
     DB_LOCKER *lidp;
     uint32_t j;
@@ -452,7 +452,7 @@ int __lock_env_refresh(ENV *env)
 /*
  *	Return the number of mutexes the lock region will need.
  */
-uint32_t __lock_region_mutex_count(ENV *env)
+uint32_t __lock_region_mutex_count(struct __env *env)
 {
 
     DB_ENV *dbenv = env->env_dbenv;
@@ -465,7 +465,7 @@ uint32_t __lock_region_mutex_count(ENV *env)
 /*
  *	Return the number of additional mutexes the lock region will need.
  */
-uint32_t __lock_region_mutex_max(ENV *env)
+uint32_t __lock_region_mutex_max(struct __env *env)
 {
     uint32_t count;
 
@@ -486,7 +486,7 @@ uint32_t __lock_region_mutex_max(ENV *env)
 /*
  *	Return the amount of extra memory to allocate for locking information.
  */
-size_t __lock_region_max(ENV *env)
+size_t __lock_region_max(struct __env *env)
 {
     uint32_t count;
 
@@ -515,7 +515,7 @@ size_t __lock_region_max(ENV *env)
 /*
  *	Return the initial region size.
  */
-size_t __lock_region_size(ENV *env, size_t other_alloc)
+size_t __lock_region_size(struct __env *env, size_t other_alloc)
 {
     uint32_t count;
 

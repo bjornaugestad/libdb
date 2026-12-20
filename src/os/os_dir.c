@@ -21,7 +21,7 @@
 /*
  *	Return a list of the files in a directory.
  */
-int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *cntp)
+int __os_dirlist(struct __env *env, const char *dir, int returndir, char ***namesp, int *cntp)
 {
     DB_ENV *dbenv;
     struct dirent *dp;

@@ -605,7 +605,7 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
     void *p;
 
     DBC *csr = NULL;
-    ENV *env = lvinfo->dbenv->env;
+    struct __env *env = lvinfo->dbenv->env;
     VRFY_TXN_INFO *txninfop = NULL;
     ret = tret = 0;
     uint32_t txnid = 0;

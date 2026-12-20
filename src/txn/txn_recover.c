@@ -27,14 +27,14 @@
 #include "dbinc_auto/db_ext.h"
 
 /*
- *	ENV->txn_recover pre/post processing.
+ *	struct __env->txn_recover pre/post processing.
  */
 int __txn_recover_pp(DB_ENV *dbenv, struct db_preplist *preplist, long count, long *retp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_txn_on(env))
         return __env_not_config(env, "txn_recover", DB_INIT_TXN);
@@ -56,9 +56,9 @@ int __txn_recover_pp(DB_ENV *dbenv, struct db_preplist *preplist, long count, lo
 }
 
 /*
- *	ENV->txn_recover.
+ *	struct __env->txn_recover.
  */
-int __txn_recover(ENV *env, struct db_preplist *txns, long count, long *retp, uint32_t flags)
+int __txn_recover(struct __env *env, struct db_preplist *txns, long count, long *retp, uint32_t flags)
 {
     /*
      * Public API to retrieve the list of prepared, but not yet committed
@@ -78,7 +78,7 @@ int __txn_recover(ENV *env, struct db_preplist *txns, long count, long *retp, ui
  *      one of DB_FIRST or DB_NEXT.
  */
 int __txn_get_prepared(
-    ENV *env,
+    struct __env *env,
     XID *xids,
     struct db_preplist *txns,
     long count, /* This is long for XA compatibility. */
@@ -214,7 +214,7 @@ err:
 /*
  *	Call env_openfiles.
  */
-int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *min, int force)
+int __txn_openfiles(struct __env *env, DB_THREAD_INFO *ip, struct db_lsn *min, int force)
 {
     struct db_dbt data;
     struct db_lsn open_lsn;

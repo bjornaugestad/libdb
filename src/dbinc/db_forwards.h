@@ -28,7 +28,7 @@ struct __db_txn;	typedef struct __db_txn DB_TXN;
 struct __db_txnmgr;	typedef struct __db_txnmgr DB_TXNMGR;
 struct __dbc;		typedef struct __dbc DBC;
 struct __dbc_internal;	typedef struct __dbc_internal DBC_INTERNAL;
-struct __env;		typedef struct __env ENV;
+struct __env;		// typedef struct __env ENV;
 struct __fh_t;		typedef struct __fh_t DB_FH;
 struct __fname;		typedef struct __fname FNAME;
 struct __mpoolfile;	typedef struct __mpoolfile MPOOLFILE;

@@ -77,7 +77,7 @@ int __db_join(struct db *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
     uint32_t i;
     int ret;
 
-    ENV *env = primary->env;
+    struct __env *env = primary->env;
     DBC *dbc = NULL;
     JOIN_CURSOR *jc = NULL;
 
@@ -301,7 +301,7 @@ static int __db_join_close_pp(DBC *dbc)
     int handle_check, ret, t_ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     int enter_ret = env_enter(env, &ip);
     if (enter_ret != 0)
@@ -346,7 +346,7 @@ static int __db_join_get_pp(DBC *dbc, struct db_dbt *key, struct db_dbt *data, u
     int ret, t_ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
 
     /* Save the original flags value. */
     save_flags = flags;
@@ -413,7 +413,7 @@ static int __db_join_get(DBC *dbc, struct db_dbt *key_arg, struct db_dbt *data_a
     uint32_t i, j, operation, opmods;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     JOIN_CURSOR *jc = (JOIN_CURSOR *)dbc->internal;
 
     operation = flags_isset(flags, DB_OPFLAGS_MASK);
@@ -736,7 +736,7 @@ int __db_join_close(DBC *dbc)
 
     JOIN_CURSOR *jc = (JOIN_CURSOR *)dbc->internal;
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
+    struct __env *env = dbp->env;
     ret = t_ret = 0;
 
     /*

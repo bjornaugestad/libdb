@@ -34,7 +34,7 @@
 /*
  *	Allocate memory to be used by the application.
  */
-int __os_umalloc(ENV *env, size_t size, void *storep)
+int __os_umalloc(struct __env *env, size_t size, void *storep)
 {
     return (__os_malloc(env, size, storep));
 }
@@ -44,7 +44,7 @@ int __os_umalloc(ENV *env, size_t size, void *storep)
  *
  *	A realloc(3) counterpart to __os_umalloc's malloc(3).
  */
-int __os_urealloc(ENV *env, size_t size, void *storep)
+int __os_urealloc(struct __env *env, size_t size, void *storep)
 {
     int ret;
 
@@ -66,7 +66,7 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
 /*
  *	The strdup(3) function for struct db.
  */
-int __os_strdup(ENV *env, const char *str, void *storep)
+int __os_strdup(struct __env *env, const char *str, void *storep)
 {
     int ret;
     void *p;
@@ -87,7 +87,7 @@ int __os_strdup(ENV *env, const char *str, void *storep)
 /*
  *	The malloc(3) function for struct db.
  */
-int __os_malloc(ENV *env, size_t size, void *storep)
+int __os_malloc(struct __env *env, size_t size, void *storep)
 {
     int ret;
 
@@ -112,7 +112,7 @@ int __os_malloc(ENV *env, size_t size, void *storep)
 /*
  *	The realloc(3) function for struct db.
  */
-int __os_realloc(ENV *env, size_t size, void *storep)
+int __os_realloc(struct __env *env, size_t size, void *storep)
 {
     int ret;
 

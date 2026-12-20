@@ -20,27 +20,27 @@
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 
-typedef int (*HEARTBEAT_ACTION)(ENV *);
+typedef int (*HEARTBEAT_ACTION)(struct __env *);
 
-static int accept_handshake(ENV *, REPMGR_CONNECTION *, char *);
-static int accept_v1_handshake(ENV *, REPMGR_CONNECTION *, char *);
-static void check_min_log_file(ENV *);
-static int dispatch_msgin(ENV *, REPMGR_CONNECTION *);
-static int prepare_input(ENV *, REPMGR_CONNECTION *);
-static int process_own_msg(ENV *, REPMGR_CONNECTION *);
-static int process_parameters __P((ENV *, REPMGR_CONNECTION *, char *, unsigned int, uint32_t, int,
+static int accept_handshake(struct __env *, REPMGR_CONNECTION *, char *);
+static int accept_v1_handshake(struct __env *, REPMGR_CONNECTION *, char *);
+static void check_min_log_file(struct __env *);
+static int dispatch_msgin(struct __env *, REPMGR_CONNECTION *);
+static int prepare_input(struct __env *, REPMGR_CONNECTION *);
+static int process_own_msg(struct __env *, REPMGR_CONNECTION *);
+static int process_parameters __P((struct __env *, REPMGR_CONNECTION *, char *, unsigned int, uint32_t, int,
                                    uint32_t));
-static int read_version_response(ENV *, REPMGR_CONNECTION *);
-static int record_permlsn(ENV *, REPMGR_CONNECTION *);
-static int __repmgr_call_election(ENV *);
-static int __repmgr_connector_main(ENV *, REPMGR_RUNNABLE *);
+static int read_version_response(struct __env *, REPMGR_CONNECTION *);
+static int record_permlsn(struct __env *, REPMGR_CONNECTION *);
+static int __repmgr_call_election(struct __env *);
+static int __repmgr_connector_main(struct __env *, REPMGR_RUNNABLE *);
 static void *__repmgr_connector_thread(void *);
-static int __repmgr_next_timeout __P((ENV *, struct timespec *, HEARTBEAT_ACTION *));
-static int __repmgr_retry_connections(ENV *);
-static int __repmgr_send_heartbeat(ENV *);
-static int __repmgr_try_one(ENV *, int);
-static int resolve_collision(ENV *, REPMGR_SITE *, REPMGR_CONNECTION *);
-static int send_version_response(ENV *, REPMGR_CONNECTION *);
+static int __repmgr_next_timeout __P((struct __env *, struct timespec *, HEARTBEAT_ACTION *));
+static int __repmgr_retry_connections(struct __env *);
+static int __repmgr_send_heartbeat(struct __env *);
+static int __repmgr_try_one(struct __env *, int);
+static int resolve_collision(struct __env *, REPMGR_SITE *, REPMGR_CONNECTION *);
+static int send_version_response(struct __env *, REPMGR_CONNECTION *);
 
 #define ONLY_HANDSHAKE(env, conn)                                                                  \
     do {                                                                                           \
@@ -56,7 +56,7 @@ void *__repmgr_select_thread(void *argsp)
     int ret;
 
     REPMGR_RUNNABLE *args = argsp;
-    ENV *env = args->env;
+    struct __env *env = args->env;
 
     ret = __repmgr_select_loop(env);
     if (ret != 0) {
@@ -66,7 +66,7 @@ void *__repmgr_select_thread(void *argsp)
     return NULL;
 }
 
-int __repmgr_bow_out(ENV *env)
+int __repmgr_bow_out(struct __env *env)
 {
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -77,7 +77,7 @@ int __repmgr_bow_out(ENV *env)
     return ret;
 }
 
-int __repmgr_accept(ENV *env)
+int __repmgr_accept(struct __env *env)
 {
     REPMGR_CONNECTION *conn;
     ACCEPT_ADDR siaddr;
@@ -155,7 +155,7 @@ int __repmgr_accept(ENV *env)
  *
  * Note that the resulting timeout could be zero; but it can't be negative.
  */
-int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
+int __repmgr_compute_timeout(struct __env *env, struct timespec *timeout)
 {
     REPMGR_RETRY *retry;
     struct timespec now, t;
@@ -199,7 +199,7 @@ int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
  * done both before each select() call, and after (when we're checking for timer
  * expiration).
  */
-static int __repmgr_next_timeout(ENV *env, struct timespec *deadline, HEARTBEAT_ACTION *action)
+static int __repmgr_next_timeout(struct __env *env, struct timespec *deadline, HEARTBEAT_ACTION *action)
 {
     HEARTBEAT_ACTION my_action;
     REPMGR_CONNECTION *conn;
@@ -252,7 +252,7 @@ static int __repmgr_next_timeout(ENV *env, struct timespec *deadline, HEARTBEAT_
  * needs to rerequest anything.  Note that heartbeats must be enabled for
  * this rerequest processing to occur.
  */
-static int __repmgr_send_heartbeat(ENV *env)
+static int __repmgr_send_heartbeat(struct __env *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -278,7 +278,7 @@ static int __repmgr_send_heartbeat(ENV *env)
                                     &unused3));
 }
 
-REPMGR_SITE *__repmgr_connected_master(ENV *env)
+REPMGR_SITE *__repmgr_connected_master(struct __env *env)
 {
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -292,7 +292,7 @@ REPMGR_SITE *__repmgr_connected_master(ENV *env)
     return NULL;
 }
 
-static int __repmgr_call_election(ENV *env)
+static int __repmgr_call_election(struct __env *env)
 {
     REPMGR_CONNECTION *conn;
     int ret;
@@ -313,7 +313,7 @@ static int __repmgr_call_election(ENV *env)
  * !!!
  * Assumes caller holds the mutex.
  */
-int __repmgr_check_timeouts(ENV *env)
+int __repmgr_check_timeouts(struct __env *env)
 {
     struct timespec when, now;
     HEARTBEAT_ACTION action;
@@ -336,7 +336,7 @@ int __repmgr_check_timeouts(ENV *env)
  * Initiates connection attempts for any sites on the idle list whose retry
  * times have expired.
  */
-static int __repmgr_retry_connections(ENV *env)
+static int __repmgr_retry_connections(struct __env *env)
 {
     REPMGR_SITE *site;
     REPMGR_RETRY *retry;
@@ -373,7 +373,7 @@ static int __repmgr_retry_connections(ENV *env)
  * !!!
  * Assumes caller holds the mutex.
  */
-int __repmgr_first_try_connections(ENV *env)
+int __repmgr_first_try_connections(struct __env *env)
 {
     REPMGR_SITE *site;
     int eid, ret;
@@ -400,7 +400,7 @@ int __repmgr_first_try_connections(ENV *env)
 /*
  * Starts a thread to open a connection to the site at the given EID.
  */
-static int __repmgr_try_one(ENV *env, int eid)
+static int __repmgr_try_one(struct __env *env, int eid)
 {
     int ret;
 
@@ -440,7 +440,7 @@ static void *__repmgr_connector_thread(void *argsp)
     int ret;
 
     REPMGR_RUNNABLE *th = argsp;
-    ENV *env = th->env;
+    struct __env *env = th->env;
 
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "starting connector thread, eid %u", th->args.eid));
     ret = __repmgr_connector_main(env, th);
@@ -454,7 +454,7 @@ static void *__repmgr_connector_thread(void *argsp)
     return NULL;
 }
 
-static int __repmgr_connector_main(ENV *env, REPMGR_RUNNABLE *th)
+static int __repmgr_connector_main(struct __env *env, REPMGR_RUNNABLE *th)
 {
     REPMGR_CONNECTION *conn;
     struct db_repmgr_conn_err info;
@@ -534,7 +534,7 @@ out:
     return ret;
 }
 
-int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, size_t len)
+int __repmgr_send_v1_handshake(struct __env *env, REPMGR_CONNECTION *conn, void *buf, size_t len)
 {
     DB_REPMGR_V1_HANDSHAKE buffer;
     struct db_dbt cntrl, rec;
@@ -572,7 +572,7 @@ int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, siz
  * !!!
  * Caller is assumed to hold repmgr->mutex, 'cuz we call queue_put() from here.
  */
-int __repmgr_read_from_site(ENV *env, REPMGR_CONNECTION *conn)
+int __repmgr_read_from_site(struct __env *env, REPMGR_CONNECTION *conn)
 {
     REPMGR_SITE *site;
     int ret;
@@ -662,7 +662,7 @@ int __repmgr_read_conn(REPMGR_CONNECTION *conn)
  *
  * Caller must hold mutex.
  */
-static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
+static int prepare_input(struct __env *env, REPMGR_CONNECTION *conn)
 {
 #define MEM_ALIGN sizeof(double)
     struct db_dbt *dbt;
@@ -892,7 +892,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
     return 0;
 }
 
-int __repmgr_prepare_simple_input(ENV *env, REPMGR_CONNECTION *conn, __repmgr_msg_hdr_args *msg_hdr)
+int __repmgr_prepare_simple_input(struct __env *env, REPMGR_CONNECTION *conn, __repmgr_msg_hdr_args *msg_hdr)
 {
     int ret;
 
@@ -926,7 +926,7 @@ int __repmgr_prepare_simple_input(ENV *env, REPMGR_CONNECTION *conn, __repmgr_ms
  *
  * Caller must hold mutex.
  */
-static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
+static int dispatch_msgin(struct __env *env, REPMGR_CONNECTION *conn)
 {
     REPMGR_SITE *site;
     REPMGR_RUNNABLE *th;
@@ -1132,7 +1132,7 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
  * Process one of repmgr's "own" message types, and one that occurs on a regular
  * (not one-shot) connection.
  */
-static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
+static int process_own_msg(struct __env *env, REPMGR_CONNECTION *conn)
 {
     DB_REP *db_rep;
     struct db_dbt *dbt;
@@ -1222,7 +1222,7 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
  * Examine and verify the incoming version proposal message, and send an
  * appropriate response.
  */
-static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
+static int send_version_response(struct __env *env, REPMGR_CONNECTION *conn)
 {
     DB_REP *db_rep;
     __repmgr_version_proposal_args versions;
@@ -1287,7 +1287,7 @@ static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
  * that it is indeed version-aware.  We can send either v2 or v3 handshake,
  * depending on the connection's version.
  */
-int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t optlen,
+int __repmgr_send_handshake(struct __env *env, REPMGR_CONNECTION *conn, void *opt, size_t optlen,
     uint32_t flags)
 {
     struct db_dbt cntrl, rec;
@@ -1379,7 +1379,7 @@ int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t
     return ret;
 }
 
-static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
+static int read_version_response(struct __env *env, REPMGR_CONNECTION *conn)
 {
     __repmgr_version_confirmation_args conf;
     struct db_dbt vi;
@@ -1429,7 +1429,7 @@ static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
  * to exchange information, and yet avoids tripping up v1 sites, which don't
  * know how to look for it.
  */
-int __repmgr_find_version_info(ENV *env, REPMGR_CONNECTION *conn, struct db_dbt *vi)
+int __repmgr_find_version_info(struct __env *env, REPMGR_CONNECTION *conn, struct db_dbt *vi)
 {
 
     struct db_dbt *dbt = &conn->input.repmgr_msg.rec;
@@ -1460,7 +1460,7 @@ int __repmgr_find_version_info(ENV *env, REPMGR_CONNECTION *conn, struct db_dbt 
     return 0;
 }
 
-static int accept_handshake(ENV *env, REPMGR_CONNECTION *conn, char *hostname)
+static int accept_handshake(struct __env *env, REPMGR_CONNECTION *conn, char *hostname)
 {
     __repmgr_handshake_args hs;
     __repmgr_v2handshake_args hs2;
@@ -1505,7 +1505,7 @@ static int accept_handshake(ENV *env, REPMGR_CONNECTION *conn, char *hostname)
     return (process_parameters(env, conn, hostname, port, ack, electable, flags));
 }
 
-static int accept_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, char *hostname)
+static int accept_v1_handshake(struct __env *env, REPMGR_CONNECTION *conn, char *hostname)
 {
 
     DB_REPMGR_V1_HANDSHAKE *handshake = conn->input.repmgr_msg.cntrl.data;
@@ -1521,7 +1521,7 @@ static int accept_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, char *hostname
 }
 
 /* Caller must hold mutex. */
-static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, unsigned int port,
+static int process_parameters(struct __env *env, REPMGR_CONNECTION *conn, char *host, unsigned int port,
     uint32_t ack, int electable, uint32_t flags)
 {
     DB_REP *db_rep;
@@ -1663,7 +1663,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, uns
     return 0;
 }
 
-static int resolve_collision(ENV *env, REPMGR_SITE *site, REPMGR_CONNECTION *conn)
+static int resolve_collision(struct __env *env, REPMGR_SITE *site, REPMGR_CONNECTION *conn)
 {
     int ret;
 
@@ -1695,7 +1695,7 @@ static int resolve_collision(ENV *env, REPMGR_SITE *site, REPMGR_CONNECTION *con
     return 0;
 }
 
-static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
+static int record_permlsn(struct __env *env, REPMGR_CONNECTION *conn)
 {
     __repmgr_permlsn_args *ackp, ack;
     SITE_STRING_BUFFER location;
@@ -1763,7 +1763,7 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
  * processes that may not themselves have connections to other sites
  * (e.g. a separate db_archive process.)
  */
-static void check_min_log_file(ENV *env)
+static void check_min_log_file(struct __env *env)
 {
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *site;
@@ -1800,7 +1800,7 @@ static void check_min_log_file(ENV *env)
         rep->rep_min_log_file = min_log;
 }
 
-int __repmgr_write_some(ENV *env, REPMGR_CONNECTION *conn)
+int __repmgr_write_some(struct __env *env, REPMGR_CONNECTION *conn)
 {
     QUEUED_OUTPUT *output;
     REPMGR_FLAT *msg;

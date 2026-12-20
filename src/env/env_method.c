@@ -33,9 +33,9 @@
 void __db_env_destroy(DB_ENV *dbenv)
 {
     /*
-     * The subsystem destructors and the ENV teardown below all dereference
-     * dbenv->env.  On the early-failure path in __env_create (the ENV calloc
-     * itself failed) dbenv->env is still NULL, so guard the whole ENV cleanup
+     * The subsystem destructors and the struct __env teardown below all dereference
+     * dbenv->env.  On the early-failure path in __env_create (the struct __env calloc
+     * itself failed) dbenv->env is still NULL, so guard the whole struct __env cleanup
      * -- there is nothing to tear down and dereferencing it would crash.
      */
     if (dbenv->env != NULL) {
@@ -48,15 +48,15 @@ void __db_env_destroy(DB_ENV *dbenv)
         __txn_env_destroy(dbenv);
 
         /*
-         * Discard the underlying ENV structure.
+         * Discard the underlying struct __env structure.
          *
          * XXX
          * This is wrong, but can't be fixed until we finish the work of
-         * splitting up the DB_ENV and ENV structures so that we don't
-         * touch anything in the ENV as part of the above calls to subsystem
+         * splitting up the DB_ENV and struct __env structures so that we don't
+         * touch anything in the struct __env as part of the above calls to subsystem
          * DB_ENV cleanup routines.
          */
-        memset(dbenv->env, CLEAR_BYTE, sizeof(ENV));
+        memset(dbenv->env, CLEAR_BYTE, sizeof(struct __env));
         free(dbenv->env);
     }
 
@@ -67,7 +67,7 @@ void __db_env_destroy(DB_ENV *dbenv)
 static int __env_get_home(DB_ENV *dbenv, const char **homep)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (!env_open_called(env))
         return __db_mi_open(env, "DB_ENV->get_home", 0);
@@ -156,7 +156,7 @@ static int __env_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
 
     __env_fetch_flags(EnvMap, sizeof(EnvMap), &dbenv->flags, flagsp);
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     /* Some flags are persisted in the regions. */
     if (env->env_reginfo != NULL && ((REGENV *)env->env_reginfo->primary)->panic != 0)
         fld_set(&(*flagsp), DB_PANIC_ENVIRONMENT);
@@ -242,7 +242,7 @@ static int __env_set_app_dispatch(DB_ENV *dbenv,
     int (*app_dispatch)(DB_ENV *, struct db_dbt *, struct db_lsn *, db_recops))
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_app_dispatch", 1);
@@ -313,7 +313,7 @@ static int __env_get_isalive(DB_ENV *dbenv,
     int (**is_alivep)(DB_ENV *, pid_t, db_threadid_t, uint32_t))
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_isset_flags(env, ENV_OPEN_CALLED) && env->env_thr_nbucket == 0) {
         __db_errx(env, DB_STR("1562", "is_alive method specified but no thread region allocated"));
@@ -331,7 +331,7 @@ static int __env_set_isalive(DB_ENV *dbenv,
     int (*is_alive)(DB_ENV *, pid_t, db_threadid_t, uint32_t))
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_isset_flags(env, ENV_OPEN_CALLED) && env->env_thr_nbucket == 0) {
         __db_errx(env, DB_STR("1563", "is_alive method specified but no thread region allocated"));
@@ -599,7 +599,7 @@ static int __db_env_init(DB_ENV *dbenv)
     dbenv->thread_id = __os_id;
     dbenv->thread_id_string = __env_thread_id_string;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     __os_id(NULL, &env->env_pid_cache, NULL);
 
     env->env_db_ref = 0;
@@ -622,7 +622,7 @@ static int __db_env_init(DB_ENV *dbenv)
 int db_env_create(DB_ENV **dbenvpp, uint32_t flags)
 {
     DB_ENV *dbenv;
-    ENV *env;
+    struct __env *env;
     int ret;
 
     /*
@@ -638,7 +638,7 @@ int db_env_create(DB_ENV **dbenvpp, uint32_t flags)
     if (flags != 0)
         return EINVAL;
 
-    /* Allocate the DB_ENV and ENV structures -- we always have both. */
+    /* Allocate the DB_ENV and struct __env structures -- we always have both. */
     dbenv = calloc(1, sizeof(DB_ENV));
     ret = 0;
     if (dbenv == NULL) {
@@ -646,11 +646,11 @@ int db_env_create(DB_ENV **dbenvpp, uint32_t flags)
         __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_ENV)));
         return ret;
     }
-    env = calloc(1, sizeof(ENV));
+    env = calloc(1, sizeof(struct __env));
     ret = 0;
     if (env == NULL) {
         ret = errno;
-        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(ENV)));
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(struct __env)));
         goto err;
     }
     dbenv->env = env;
@@ -678,7 +678,7 @@ err:
 int __env_get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t *countp)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     switch (type) {
     case DB_MEM_LOCK:
@@ -738,7 +738,7 @@ int __env_get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t *countp)
 int __env_set_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t count)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_memory_init", 1);
@@ -770,7 +770,7 @@ int __env_set_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t count)
  */
 int __env_get_memory_max(DB_ENV *dbenv, uint32_t *gbytes, uint32_t *bytes)
 {
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_isset_flags(env, ENV_OPEN_CALLED)) {
         *gbytes = (uint32_t)(env->env_reginfo->rp->max / GIGABYTE);
@@ -788,7 +788,7 @@ int __env_get_memory_max(DB_ENV *dbenv, uint32_t *gbytes, uint32_t *bytes)
 int __env_set_memory_max(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_memory_max", 1);
@@ -822,7 +822,7 @@ int __env_get_encrypt_flags(DB_ENV *dbenv, uint32_t *flagsp)
     DB_CIPHER *db_cipher;
 #endif
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
 #ifdef HAVE_CRYPTO
     db_cipher = env->env_crypto_handle;
@@ -847,7 +847,7 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
     DB_CIPHER *db_cipher;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_encrypt", 1);
@@ -963,7 +963,7 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
     uint32_t mapped_flags;
     int mem_on, ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
 #define OK_FLAGS                                                                                   \
     (DB_AUTO_COMMIT | DB_CDB_ALLDB | DB_DATABASE_LOCKING | DB_DIRECT_DB | DB_DSYNC_DB |            \
@@ -1048,7 +1048,7 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
     return 0;
 }
 
-int __env_set_backup(ENV *env, int on)
+int __env_set_backup(struct __env *env, int on)
 {
     int needs_checkpoint, ret;
 
@@ -1102,7 +1102,7 @@ int __env_add_data_dir(DB_ENV *dbenv, const char *dir)
 {
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->add_data_dir", 1);
 
@@ -1144,7 +1144,7 @@ int __env_set_create_dir(DB_ENV *dbenv, const char *dir)
 {
     int i;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     for (i = 0; i < dbenv->data_next; i++)
         if (strcmp(dir, dbenv->db_data_dir[i]) == 0)
@@ -1166,7 +1166,7 @@ int __env_set_metadata_dir(DB_ENV *dbenv, const char *dir)
 {
     int i, ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_metadata_dir", 1);
@@ -1203,7 +1203,7 @@ int __env_set_intermediate_dir_mode(DB_ENV *dbenv, const char *mode)
     unsigned int t;
     int ret;
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_intermediate_dir_mode", 1);
@@ -1261,7 +1261,7 @@ void __env_get_errcall(DB_ENV *dbenv, void (**errcallp)(const DB_ENV *, const ch
 void __env_set_errcall(DB_ENV *dbenv, void (*errcall)(const DB_ENV *, const char *, const char *))
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     env_clear_flags(env, ENV_NO_OUTPUT_SET);
     dbenv->db_errcall = errcall;
@@ -1281,7 +1281,7 @@ void __env_get_errfile(DB_ENV *dbenv, FILE **errfilep)
 void __env_set_errfile(DB_ENV *dbenv, FILE *errfile)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     env_clear_flags(env, ENV_NO_OUTPUT_SET);
     dbenv->db_errfile = errfile;
@@ -1309,7 +1309,7 @@ void __env_set_errpfx(DB_ENV *dbenv, const char *errpfx)
 int __env_set_thread_count(DB_ENV *dbenv, uint32_t count)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_thread_count", 1);
@@ -1366,7 +1366,7 @@ int __env_set_paniccall(DB_ENV *dbenv, void (*paniccall)(DB_ENV *, int))
 int __env_set_shm_key(DB_ENV *dbenv, long shm_key /* !!!: really a key_t. */)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (env_open_called(env))
         return __db_mi_open(env, "DB_ENV->set_shm_key", 1);
@@ -1381,7 +1381,7 @@ int __env_set_shm_key(DB_ENV *dbenv, long shm_key /* !!!: really a key_t. */)
 int __env_set_tmp_dir(DB_ENV *dbenv, const char *dir)
 {
 
-    ENV *env = dbenv->env;
+    struct __env *env = dbenv->env;
 
     if (dbenv->db_tmp_dir != NULL)
         free(dbenv->db_tmp_dir);
@@ -1425,7 +1425,7 @@ int __env_set_verbose(DB_ENV *dbenv, uint32_t which, int on)
 /*
  *	Method illegally called with public environment.
  */
-int __db_mi_env(ENV *env, const char *name)
+int __db_mi_env(struct __env *env, const char *name)
 {
     __db_errx(env, DB_STR_A("1564", "%s: method not permitted when environment specified", "%s"),
               name);
@@ -1435,7 +1435,7 @@ int __db_mi_env(ENV *env, const char *name)
 /*
  *	Method illegally called after open.
  */
-int __db_mi_open(ENV *env, const char *name, int after)
+int __db_mi_open(struct __env *env, const char *name, int after)
 {
     __db_errx(env, DB_STR_A("1565", "%s: method not permitted %s handle's open method", "%s %s"),
               name, after ? DB_STR_P("after") : DB_STR_P("before"));
@@ -1445,7 +1445,7 @@ int __db_mi_open(ENV *env, const char *name, int after)
 /*
  *	Method or function called without required configuration.
  */
-int __env_not_config(ENV *env, char *i, uint32_t flags)
+int __env_not_config(struct __env *env, char *i, uint32_t flags)
 {
     char *sub;
 
