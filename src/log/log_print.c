@@ -1,5 +1,6 @@
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
+#include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -33,16 +34,17 @@ int __log_print_record(ENV *env, struct db_dbt *recbuf, struct db_lsn *lsnp, cha
     struct db_lsn prev_lsn;
     struct db_msgbuf msgbuf;
     LOG *lp;
-    PAGE *hdrstart, *hdrtmp;
+    void *hdrstart = NULL;
+    PAGE *hdrtmp;
     int32_t inttmp;
-    uint32_t hdrsize, op, uinttmp;
+    uint32_t hdrsize = 0, op = 0, uinttmp;
     uint32_t type, txnid;
     uint8_t *bp, *datatmp;
-    int has_data, ret, downrev;
+    int has_data = 0, have_op = 0, ret, downrev;
     struct tm *lt;
     time_t timeval;
     char time_buf[CTIME_BUFLEN], *s;
-    const char *hdrname;
+    const char *hdrname = NULL;
 
 
     bp = recbuf->data;
@@ -76,6 +78,7 @@ int __log_print_record(ENV *env, struct db_dbt *recbuf, struct db_lsn *lsnp, cha
         switch (sp->type) {
         case LOGREC_OP:
             LOGCOPY_32(env, &op, bp);
+            have_op = 1;
             __db_msgadd(env, &msgbuf, "\t%s: ", sp->name);
             __db_msgadd(env, &msgbuf, sp->fmt, OP_MODE_GET(op));
             __db_msgadd(env, &msgbuf, " ptype: %s\n", __db_pagetype_to_string(OP_PAGE_GET(op)));
@@ -159,8 +162,6 @@ int __log_print_record(ENV *env, struct db_dbt *recbuf, struct db_lsn *lsnp, cha
             bp += sizeof(uint32_t);
             switch (sp->type) {
             case LOGREC_HDR:
-                if (uinttmp == 0)
-                    break;
                 has_data = 0;
                 for (np = sp + 1; np->type != LOGREC_Done; np++)
                     if (np->type == LOGREC_DATA) {
@@ -168,20 +169,31 @@ int __log_print_record(ENV *env, struct db_dbt *recbuf, struct db_lsn *lsnp, cha
                         break;
                     }
 
-                hdrstart = (PAGE *)bp;
+                hdrstart = bp;
                 hdrsize = uinttmp;
                 hdrname = sp->name;
                 if (has_data == 1)
                     break;
                 /* FALLTHROUGH */
             case LOGREC_DATA:
-                if (downrev ? LOG_SWAPPED(env) : (dbp != NULL && f_isset(dbp->flags, DB_AM_SWAP)))
-                    __db_recordswap(op, hdrsize, hdrstart, (has_data && uinttmp != 0) ? bp : NULL,
-                                    1);
-                __db_msgadd(env, &msgbuf, "\t%s: ", hdrname);
-                __db_prbytes(env, &msgbuf, (uint8_t *)hdrstart, hdrsize);
-                if (has_data == 0 || uinttmp == 0)
+                if (hdrsize != 0) {
+                    if (hdrname == NULL)
+                        goto invalid_record;
+                    if (downrev ? LOG_SWAPPED(env) : (dbp != NULL && f_isset(dbp->flags, DB_AM_SWAP))) {
+                        if (!have_op)
+                            goto invalid_record;
+                        __db_recordswap(op, hdrsize, hdrstart, (has_data && uinttmp != 0) ? bp : NULL, 1);
+                    }
+                    __db_msgadd(env, &msgbuf, "\t%s: ", hdrname);
+                    __db_prbytes(env, &msgbuf, hdrstart, hdrsize);
+                }
+                hdrstart = NULL;
+                hdrsize = 0;
+                hdrname = NULL;
+                if (has_data == 0 || uinttmp == 0) {
+                    has_data = 0;
                     break;
+                }
                 /* FALLTHROUGH */
             default:
                 __db_msgadd(env, &msgbuf, "\t%s: ", sp->name);
@@ -197,13 +209,18 @@ pr_data:
                         break;
                     }
 
-                hdrstart = (PAGE *)bp;
+                hdrstart = bp;
                 hdrsize = uinttmp;
                 if (has_data == 1)
                     break;
                 /* FALLTHROUGH */
             case LOGREC_PGDDBT:
-                DB_ASSERT(env, hdrstart != NULL);
+                if (hdrsize == 0) {
+                    if (uinttmp != 0)
+                        goto invalid_record;
+                    has_data = 0;
+                    break;
+                }
                 if (dbp != NULL && (downrev ? LOG_SWAPPED(env) : f_isset(dbp->flags, DB_AM_SWAP))) {
                     dbt.data = bp;
                     dbt.size = uinttmp;
@@ -211,8 +228,11 @@ pr_data:
                                              has_data == 0 ? NULL : &dbt, 1)) != 0)
                         return ret;
                 }
-                if (downrev)
+                if (downrev) {
+                    hdrstart = NULL;
+                    hdrsize = 0;
                     goto pr_data;
+                }
                 if (ALIGNP_INC(hdrstart, sizeof(uint32_t)) != hdrstart) {
                     ret = __os_malloc(env, hdrsize, &hdrtmp);
                     if (ret != 0)
@@ -237,6 +257,8 @@ pr_data:
                     free(hdrtmp);
                 if (datatmp != bp && datatmp != NULL)
                     free(datatmp);
+                hdrstart = NULL;
+                hdrsize = 0;
                 break;
             case LOGREC_PGLIST:
                 dbt.data = bp;
@@ -267,6 +289,10 @@ pr_data:
     else
         __db_msg(env, "%s", "");
     return 0;
+
+invalid_record:
+    db_msgbuf_clear(&msgbuf);
+    return EINVAL;
 }
 
 /*

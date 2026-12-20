@@ -1852,13 +1852,13 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
     struct db_dbt *data, *dbt, *header, logrec;
     DB_LOG_RECSPEC *sp;
     struct db_lsn *lsnp, lsn, null_lsn, *pagelsn, *rlsnp;
-    DB_TXNLOGREC *lr;
+    DB_TXNLOGREC *lr = NULL;
     LOG *lp;
-    PAGE *pghdrstart;
-    uint32_t hdrsize, op, zero, uinttmp, txn_num;
+    void *pghdrstart = NULL;
+    uint32_t pghdrsize = 0, hdrsize = 0, op = 0, zero, uinttmp, txn_num;
     uint8_t *bp;
-    int is_durable, ret;
-    void *hdrstart;
+    int is_durable, have_op = 0, ret;
+    void *hdrstart = NULL;
 
 
     /*
@@ -1964,6 +1964,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
             break;
         case LOGREC_OP:
             op = va_arg(argp, uint32_t);
+            have_op = 1;
             LOGCOPY_32(env, bp, &op);
             bp += sizeof(op);
             break;
@@ -1995,13 +1996,28 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
             }
             /* Process fields that need to be byte swapped. */
             if (dbp != NULL && f_isset(dbp->flags, DB_AM_SWAP)) {
-                if (sp->type == LOGREC_HDR && dbt != NULL && has_data == 0)
-                    __db_recordswap(op, dbt->size, bp, NULL, 0);
-                else if (sp->type == LOGREC_HDR) {
+                if (sp->type == LOGREC_HDR) {
                     hdrstart = bp;
                     hdrsize = dbt == NULL ? 0 : dbt->size;
+                    if (has_data == 0 && hdrsize != 0) {
+                        if (!have_op) {
+                            ret = EINVAL;
+                            goto err;
+                        }
+                        __db_recordswap(op, hdrsize, hdrstart, NULL, 0);
+                        hdrstart = NULL;
+                        hdrsize = 0;
+                    }
                 } else if (sp->type == LOGREC_DATA) {
-                    __db_recordswap(op, hdrsize, hdrstart, bp, 0);
+                    if (hdrsize != 0) {
+                        if (!have_op) {
+                            ret = EINVAL;
+                            goto err;
+                        }
+                        __db_recordswap(op, hdrsize, hdrstart, bp, 0);
+                    }
+                    hdrstart = NULL;
+                    hdrsize = 0;
                     has_data = 0;
                 }
             }
@@ -2016,18 +2032,21 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
          */
         case LOGREC_PGDBT:
             header = va_arg(argp, struct db_dbt *);
+            pghdrstart = NULL;
+            pghdrsize = 0;
             if (header == NULL) {
                 LOGCOPY_32(env, bp, &zero);
                 bp += sizeof(uint32_t);
             } else {
                 LOGCOPY_32(env, bp, &header->size);
                 bp += sizeof(header->size);
-                pghdrstart = (PAGE *)bp;
-                if (header->size != 0)
-                    memcpy(bp, header->data, header->size);
-                if (has_data == 0 && f_isset(dbp->flags, DB_AM_SWAP) &&
-                    (ret = __db_pageswap(env, dbp, pghdrstart, (size_t)header->size, NULL, 0)) != 0)
-                    return ret;
+                pghdrstart = bp;
+                pghdrsize = header->size;
+                if (pghdrsize != 0)
+                    memcpy(bp, header->data, pghdrsize);
+                if (has_data == 0 && pghdrsize != 0 && f_isset(dbp->flags, DB_AM_SWAP) &&
+                    (ret = __db_pageswap(env, dbp, pghdrstart, pghdrsize, NULL, 0)) != 0)
+                    goto err;
                 bp += header->size;
             }
             break;
@@ -2039,10 +2058,13 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
                 LOGCOPY_32(env, bp, &zero);
                 bp += sizeof(uint32_t);
             } else {
-                if (f_isset(dbp->flags, DB_AM_SWAP) &&
-                    (ret = __db_pageswap(env, dbp, pghdrstart, (size_t)header->size, (struct db_dbt *)data,
-                                         0)) != 0)
-                    return ret;
+                if (pghdrsize == 0 && data->size != 0) {
+                    ret = EINVAL;
+                    goto err;
+                }
+                if (pghdrsize != 0 && f_isset(dbp->flags, DB_AM_SWAP) &&
+                    (ret = __db_pageswap(env, dbp, pghdrstart, pghdrsize, data, 0)) != 0)
+                    goto err;
                 LOGCOPY_32(env, bp, &data->size);
                 bp += sizeof(data->size);
                 if (data->size != 0)
@@ -2051,6 +2073,8 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
                     free(data->data);
                 bp += data->size;
             }
+            pghdrstart = NULL;
+            pghdrsize = 0;
             break;
         case LOGREC_POINTER:
             pagelsn = va_arg(argp, struct db_lsn *);
@@ -2058,7 +2082,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
                 if (txnp != NULL) {
                     if (log_compare(pagelsn, &lp->lsn) >= 0 &&
                         (ret = __log_check_page_lsn(env, dbp, pagelsn)) != 0)
-                        return ret;
+                        goto err;
                 }
                 LOGCOPY_FROMLSN(env, bp, pagelsn);
             } else
@@ -2107,6 +2131,18 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
     free(logrec.data);
 #else
     if (is_durable || txnp == NULL)
+        free(logrec.data);
+#endif
+    return ret;
+
+err:
+#ifndef NDEBUG
+    free(logrec.data);
+    free(lr);
+#else
+    if (lr != NULL)
+        free(lr);
+    else
         free(logrec.data);
 #endif
     return ret;

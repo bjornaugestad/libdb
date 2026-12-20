@@ -75,13 +75,21 @@ done:
     return ret;
 }
 
+/* Copy a wire-format LSN without imposing struct alignment on dst. */
+static void log_read_lsn(ENV *env, void *dst, void *src)
+{
+    struct db_lsn lsn;
+    LOGCOPY_TOLSN(env, &lsn, src);
+    memcpy(dst, &lsn, sizeof lsn);
+}
+
 int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
     uint32_t size, void **argpp)
 {
     DB_LOG_RECSPEC *sp, *np;
-    PAGE *hdrstart;
-    uint32_t hdrsize, op, uinttmp;
-    int has_data, ret, downrev;
+    void *hdrstart = NULL;
+    uint32_t hdrsize = 0, op = 0, uinttmp;
+    int has_data = 0, have_op = 0, ret, downrev;
 
     uint8_t *ap = *argpp;
     /*
@@ -112,7 +120,7 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
     bp += sizeof(txnp->txnid);
 
     /* Previous LSN */
-    LOGCOPY_TOLSN(env, (struct db_lsn *)(ap + SSZ(LOG_REC_HEADER, prev_lsn)), bp);
+    log_read_lsn(env, ap + SSZ(LOG_REC_HEADER, prev_lsn), bp);
     bp += sizeof(struct db_lsn);
 
     ret = 0;
@@ -136,6 +144,7 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
             break;
         case LOGREC_OP:
             LOGCOPY_32(env, &op, bp);
+            have_op = 1;
             *(uint32_t *)(ap + sp->offset) = op;
             bp += sizeof(uinttmp);
             break;
@@ -159,23 +168,29 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
             case LOGREC_LOCKS:
                 break;
             case LOGREC_HDR:
-                if (uinttmp == 0)
-                    break;
                 has_data = 0;
                 for (np = sp + 1; np->type != LOGREC_Done; np++)
                     if (np->type == LOGREC_DATA) {
                         has_data = 1;
                         break;
                     }
-                hdrstart = (PAGE *)bp;
+                hdrstart = bp;
                 hdrsize = uinttmp;
                 if (has_data == 1)
                     break;
                 /* FALLTHROUGH */
             case LOGREC_DATA:
-                if (downrev ? LOG_SWAPPED(env)
-                            : (dbpp != NULL && *dbpp != NULL && f_isset((*dbpp)->flags, DB_AM_SWAP)))
-                    __db_recordswap(op, hdrsize, hdrstart, has_data ? ap + sp->offset : NULL, 1);
+                if (hdrsize != 0 && (downrev ? LOG_SWAPPED(env)
+                             : (dbpp != NULL && *dbpp != NULL && f_isset((*dbpp)->flags, DB_AM_SWAP)))) {
+                    if (!have_op) {
+                        ret = EINVAL;
+                        goto err;
+                    }
+                    __db_recordswap(op, hdrsize, hdrstart, (has_data && uinttmp != 0) ? bp : NULL, 1);
+                }
+                hdrstart = NULL;
+                hdrsize = 0;
+                has_data = 0;
                 break;
             case LOGREC_PGDBT:
                 has_data = 0;
@@ -185,17 +200,24 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
                         break;
                     }
 
-                hdrstart = (PAGE *)bp;
+                hdrstart = bp;
                 hdrsize = uinttmp;
                 if (has_data == 1)
                     break;
                 /* FALLTHROUGH */
             case LOGREC_PGDDBT:
-                if (dbpp != NULL && *dbpp != NULL &&
+                if (hdrsize == 0 && uinttmp != 0) {
+                    ret = EINVAL;
+                    goto err;
+                }
+                if (hdrsize != 0 && dbpp != NULL && *dbpp != NULL &&
                     (downrev ? LOG_SWAPPED(env) : f_isset((*dbpp)->flags, DB_AM_SWAP)) &&
                     (ret = __db_pageswap(env, *dbpp, hdrstart, hdrsize,
                                          has_data == 0 ? NULL : (struct db_dbt *)(ap + sp->offset), 1)) != 0)
-                    return ret;
+                    goto err;
+                hdrstart = NULL;
+                hdrsize = 0;
+                has_data = 0;
                 break;
             default:
                 DB_ASSERT(env, sp->type != sp->type);
@@ -205,7 +227,7 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
             break;
 
         case LOGREC_POINTER:
-            LOGCOPY_TOLSN(env, (struct db_lsn *)(ap + sp->offset), bp);
+            log_read_lsn(env, ap + sp->offset, bp);
             bp += sizeof(struct db_lsn);
             break;
 
@@ -215,5 +237,10 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
     }
 
     *argpp = ap;
+    return ret;
+
+err:
+    if (*argpp == NULL)
+        free(ap);
     return ret;
 }

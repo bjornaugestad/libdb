@@ -864,9 +864,56 @@ struct {
     {"A B C", "A B C X", "C", "X", INSERT_AFTER},
 };
 
+struct sh_chain_test_node {
+    SH_CHAIN_ENTRY links;
+};
+
+static void test_sh_chain(CuTest *ct)
+{
+    struct sh_chain_test_node nodes[3];
+    struct sh_chain_test_node *a = &nodes[1];
+    struct sh_chain_test_node *b = &nodes[2];
+    struct sh_chain_test_node *c = &nodes[0];
+
+    SH_CHAIN_INIT(a, links);
+    SH_CHAIN_INIT(b, links);
+    SH_CHAIN_INIT(c, links);
+    CuAssertTrue(ct, SH_CHAIN_SINGLETON(a, links));
+    CuAssertPtrEquals(ct, a, SH_OFF_TO_PTR(a, 0, struct sh_chain_test_node));
+
+    /* The logical chain b -> a -> c runs backwards through the array. */
+    SH_CHAIN_INSERT_AFTER(a, c, links, sh_chain_test_node);
+    SH_CHAIN_INSERT_BEFORE(a, b, links, sh_chain_test_node);
+
+    CuAssertPtrEquals(ct, a, SH_CHAIN_NEXT(b, links, sh_chain_test_node));
+    CuAssertPtrEquals(ct, b, SH_CHAIN_PREV(a, links, sh_chain_test_node));
+    CuAssertPtrEquals(ct, c, SH_CHAIN_NEXT(a, links, sh_chain_test_node));
+    CuAssertPtrEquals(ct, a, SH_CHAIN_PREV(c, links, sh_chain_test_node));
+    CuAssertPtrEquals(ct, NULL, SH_CHAIN_PREV(b, links, sh_chain_test_node));
+    CuAssertPtrEquals(ct, NULL, SH_CHAIN_NEXT(c, links, sh_chain_test_node));
+
+    /* The links must work at a different base address as well. */
+    struct sh_chain_test_node moved[3];
+    memcpy(moved, nodes, sizeof moved);
+    CuAssertPtrEquals(ct, &moved[1], SH_CHAIN_NEXT(&moved[2], links, sh_chain_test_node));
+    CuAssertPtrEquals(ct, &moved[0], SH_CHAIN_NEXT(&moved[1], links, sh_chain_test_node));
+    CuAssertPtrEquals(ct, &moved[2], SH_CHAIN_PREV(&moved[1], links, sh_chain_test_node));
+
+    SH_CHAIN_REMOVE(a, links, sh_chain_test_node);
+    CuAssertTrue(ct, SH_CHAIN_SINGLETON(a, links));
+    CuAssertPtrEquals(ct, c, SH_CHAIN_NEXT(b, links, sh_chain_test_node));
+    CuAssertPtrEquals(ct, b, SH_CHAIN_PREV(c, links, sh_chain_test_node));
+
+    SH_CHAIN_REMOVE(b, links, sh_chain_test_node);
+    CuAssertTrue(ct, SH_CHAIN_SINGLETON(b, links));
+    CuAssertTrue(ct, SH_CHAIN_SINGLETON(c, links));
+    SH_CHAIN_REMOVE(c, links, sh_chain_test_node);
+    CuAssertTrue(ct, SH_CHAIN_SINGLETON(c, links));
+}
+
 int TestQueue(CuTest *ct)
 {
-    (void)ct;
+    test_sh_chain(ct);
 
     void *list;
     int fc, tc; /* tc is total count, fc is failed count */
