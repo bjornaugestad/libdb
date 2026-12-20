@@ -72,8 +72,7 @@ struct key_sort {
  */
 static inline void __part_search( struct db *dbp, DB_PARTITION *part, struct db_dbt *key, uint32_t *part_idp)
 {
-    db_indx_t base, indx, limit;
-    int cmp;
+    db_indx_t base, limit;
     int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
 
     DB_ASSERT(dbp->env, part->nparts != 0);
@@ -81,17 +80,17 @@ static inline void __part_search( struct db *dbp, DB_PARTITION *part, struct db_
     func = ((BTREE *)dbp->bt_internal)->bt_compare;
     DB_BINARY_SEARCH_FOR(base, limit, part->nparts, O_INDX)
     {
+        db_indx_t indx;
         DB_BINARY_SEARCH_INCR(indx, base, limit, O_INDX);
-        cmp = func(dbp, key, &part->keys[indx]);
-        if (cmp == 0)
-            break;
+        int cmp = func(dbp, key, &part->keys[indx]);
+        if (cmp == 0) {
+            *part_idp = indx;
+            return;
+        }
         if (cmp > 0)
             DB_BINARY_SEARCH_SHIFT_BASE(indx, base, limit, O_INDX);
     }
-    if (cmp == 0)
-        *part_idp = indx;
-    else if ((*part_idp = base) != 0)
-        (*part_idp)--;
+    *part_idp = base == 0 ? 0 : base - 1;
 }
 
 /*

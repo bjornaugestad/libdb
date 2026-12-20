@@ -91,7 +91,7 @@ int __db_new(DBC *dbc, uint32_t type, struct db_lock *lockp, PAGE **pagepp)
 {
     struct db_lock metalock;
     struct db_lsn lsn;
-    db_pgno_t last, *list, pgno, newnext;
+    db_pgno_t *list, pgno, newnext;
     int extend, hash, ret;
 
     DBMETA *meta = NULL;
@@ -123,13 +123,12 @@ int __db_new(DBC *dbc, uint32_t type, struct db_lock *lockp, PAGE **pagepp)
             goto err;
     }
 
-    last = meta->last_pgno;
     if (meta->free == PGNO_INVALID) {
         if (fld_isset(type, P_DONTEXTEND)) {
             *pagepp = NULL;
             goto err;
         }
-        last = pgno = meta->last_pgno + 1;
+        pgno = meta->last_pgno + 1;
         lsn_set_zero(&lsn);
         extend = 1;
     } else {
@@ -181,6 +180,9 @@ int __db_new(DBC *dbc, uint32_t type, struct db_lock *lockp, PAGE **pagepp)
     meta->free = newnext;
 
     if (extend == 1) {
+#ifndef NDEBUG
+        db_pgno_t last = pgno;
+#endif
         if (lockp != NULL && (ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, lockp)) != 0)
             goto err;
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_NEW, &h)) != 0)

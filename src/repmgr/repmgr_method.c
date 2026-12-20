@@ -1682,6 +1682,9 @@ static void adjust_bulk_response(ENV *env, struct db_dbt *response)
         if (offset == UINT32_MAX)
             break;
         DB_ASSERT(env, p > (uint8_t *)response->data);
+    #ifdef NDEBUG
+        (void)env;
+    #endif
         memcpy(&size, p - sizeof(size), sizeof(size));
         offset = ntohl(offset);
         size = ntohl(size);
@@ -1853,7 +1856,7 @@ static int __repmgr_build_data_out(ENV *env, struct db_dbt *msg, uint32_t nmsg,
 {
     REPMGR_IOVECS *iovecs;
     uint32_t *bulk_base, *bulk_ptr, i, n;
-    uint8_t *membase, *meta_buf, *msg_hdr_buf, *p, *pad;
+    uint8_t *membase, *meta_buf, *msg_hdr_buf, *p;
     void *inc_p;
     size_t align, bulk_area_sz, memsize, segments, sz, offset;
 
@@ -1911,8 +1914,8 @@ static int __repmgr_build_data_out(ENV *env, struct db_dbt *msg, uint32_t nmsg,
     p += sz;
     bulk_base = (uint32_t *)p;
     p += bulk_area_sz;
+    uint8_t *pad = p;
     if (n > 0) {
-        pad = p;
         memset(pad, 0, align);
         p += align;
     }
@@ -2367,20 +2370,21 @@ static int site_by_addr(ENV *env, const char *host, unsigned int port, DB_SITE *
 
     if (env_rep_on(env)) {
         LOCK_MUTEX(db_rep->mutex);
-        int enter_ret = env_enter(env, &ip);
-        if (enter_ret != 0)
-            return enter_ret;
+        ret = env_enter(env, &ip);
+        if (ret != 0) {
+            UNLOCK_MUTEX(db_rep->mutex);
+            return ret;
+        }
         locked = TRUE;
     } else
         locked = FALSE;
     ret = __repmgr_find_site(env, host, port, &eid);
-    DB_ASSERT(env, IS_VALID_EID(eid));
-    REPMGR_SITE *site = SITE_FROM_EID(eid);
-    /*
-     * Point to the stable, permanent copy of the host name.  That's the one
-     * we want the DB_SITE handle to point to; just like site_by_eid() does.
-     */
-    host = site->net_addr.host;
+    if (ret == 0) {
+        DB_ASSERT(env, IS_VALID_EID(eid));
+        REPMGR_SITE *site = SITE_FROM_EID(eid);
+        /* Use the stable, permanent copy of the host name. */
+        host = site->net_addr.host;
+    }
     if (locked) {
         env_leave(env, ip);
         UNLOCK_MUTEX(db_rep->mutex);
@@ -2394,8 +2398,10 @@ static int site_by_addr(ENV *env, const char *host, unsigned int port, DB_SITE *
 
     /* Manipulating a site makes this a replication manager application. */
     ret = rep_set_app_repmgr(env);
-    if (ret != 0)
+    if (ret != 0) {
+        free(dbsite);
         return ret;
+    }
     *sitep = dbsite;
     return 0;
 }
@@ -2422,15 +2428,10 @@ int __repmgr_site_by_eid(DB_ENV *dbenv, int eid, DB_SITE **sitep)
 
 static int init_dbsite(ENV *env, int eid, const char *host, unsigned int port, DB_SITE **sitep)
 {
-    DB_SITE *dbsite;
-    int ret;
-
-    dbsite = calloc(1, sizeof(DB_SITE));
-    ret = 0;
+    DB_SITE *dbsite = calloc(1, sizeof(*dbsite));
     if (dbsite == NULL) {
-        ret = errno;
-        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_SITE)));
-        return ret;
+        __db_err(env, ENOMEM, "calloc: %zu * %zu", (size_t)1, sizeof(*dbsite));
+        return ENOMEM;
     }
 
     dbsite->env = env;

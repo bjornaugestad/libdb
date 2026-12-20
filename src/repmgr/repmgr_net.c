@@ -97,8 +97,8 @@ int __repmgr_connect(ENV *env, repmgr_netaddr_t *netaddr, REPMGR_CONNECTION **co
 {
     REPMGR_CONNECTION *conn;
     ADDRINFO *ai0, *ai;
-    int sock;
-    int err, ret;
+    int sock = INVALID_SOCKET;
+    int err = EADDRNOTAVAIL, ret;
     unsigned int port;
 
 #ifdef CONFIG_TEST
@@ -115,6 +115,7 @@ int __repmgr_connect(ENV *env, repmgr_netaddr_t *netaddr, REPMGR_CONNECTION **co
      * addresses on the list produce retryable error, we can only pass back
      * to our caller the last one.
      */
+    ret = DB_REP_UNAVAIL;
     for (ai = ai0; ai != NULL; ai = ai->ai_next) {
         switch ((ret = __repmgr_start_connect(env, &sock, ai, &err))) {
         case 0:
@@ -719,17 +720,18 @@ next:
 static int send_connection(ENV *env, unsigned int type, REPMGR_CONNECTION *conn, struct sending_msg *msg,
     int *sent)
 {
-    DB_REP *db_rep;
     int ret;
 
     static const unsigned int version_max_msg_type[] = {0, REPMGR_MAX_V1_MSG_TYPE, REPMGR_MAX_V2_MSG_TYPE,
                                                  REPMGR_MAX_V3_MSG_TYPE, REPMGR_MAX_V4_MSG_TYPE};
 
-    db_rep = env->env_rep_handle;
     *sent = FALSE;
     if (conn == NULL || !IS_READY_STATE(conn->state))
         return 0;
 
+#ifndef NDEBUG
+    DB_REP *db_rep = env->env_rep_handle;
+#endif
     DB_ASSERT(env, IS_KNOWN_REMOTE_SITE(conn->eid) && conn->version > 0 &&
                        conn->version <= DB_REPMGR_VERSION);
 
@@ -1425,6 +1427,9 @@ static int flatten(ENV *env, struct sending_msg *msg)
     int i, ret;
 
     DB_ASSERT(env, msg->fmsg == NULL);
+    #ifdef NDEBUG
+        (void)env;
+    #endif
 
     size_t msg_size = msg->iovecs->total_bytes;
     msg->fmsg = malloc(sizeof(*msg->fmsg) + msg_size);
@@ -1530,8 +1535,7 @@ int __repmgr_getaddr(
  */
 int __repmgr_listen(ENV *env)
 {
-    ADDRINFO *ai;
-    char *why;
+    ADDRINFO *ai0;
     int sockopt, ret;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -1540,18 +1544,14 @@ int __repmgr_listen(ENV *env)
     int s = INVALID_SOCKET;
 
     repmgr_netaddr_t *addrp = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
-    if ((ret = __repmgr_getaddr(env, addrp->host, addrp->port, AI_PASSIVE, &ai)) != 0)
+    if ((ret = __repmgr_getaddr(env, addrp->host, addrp->port, AI_PASSIVE, &ai0)) != 0)
         return ret;
 
-    /*
-     * Given the assert is correct, we execute the loop at least once, which
-     * means 'why' will have been set by the time it's needed.  But of
-     * course lint doesn't know about DB_ASSERT.
-     */
-    DB_ASSERT(env, ai != NULL);
-    for (; ai != NULL; ai = ai->ai_next) {
-
+    const char *why = DB_STR("3584", "can't create listen socket");
+    ret = EADDRNOTAVAIL;
+    for (ADDRINFO *ai = ai0; ai != NULL; ai = ai->ai_next) {
         if ((s = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol)) == INVALID_SOCKET) {
+            ret = net_errno;
             why = DB_STR("3584", "can't create listen socket");
             continue;
         }
@@ -1563,6 +1563,7 @@ int __repmgr_listen(ENV *env)
          */
         sockopt = 1;
         if (setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (sockopt_t)&sockopt, sizeof(sockopt)) != 0) {
+            ret = net_errno;
             why = DB_STR("3585", "can't set REUSEADDR socket option");
             break;
         }
@@ -1576,6 +1577,7 @@ int __repmgr_listen(ENV *env)
         }
 
         if (listen(s, 5) != 0) {
+            ret = net_errno;
             why = DB_STR("3587", "listen()");
             break;
         }
@@ -1590,14 +1592,12 @@ int __repmgr_listen(ENV *env)
         goto out;
     }
 
-    if (ret == 0)
-        ret = net_errno;
     __db_err(env, ret, "%s", why);
 clean:
     if (s != INVALID_SOCKET)
         (void)closesocket(s);
 out:
-    freeaddrinfo(ai);
+    freeaddrinfo(ai0);
     return ret;
 }
 
@@ -1668,6 +1668,9 @@ void __repmgr_net_destroy(ENV *env, DB_REP *db_rep)
     }
 
     DB_ASSERT(env, connq_empty(&db_rep->connections));
+    #ifdef NDEBUG
+        (void)env;
+    #endif
 }
 
 #ifdef CONFIG_TEST

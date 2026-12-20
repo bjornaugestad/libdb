@@ -248,7 +248,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
     roff_t last_mf_offset;
     uint32_t ar_cnt, ar_max, i, n_cache, remaining, wrote_total;
     int32_t wrote_cnt;
-    int dirty, filecnt, maxopenfd, required_write, ret, t_ret, trylock_err;
+    int filecnt, maxopenfd, required_write, ret, t_ret, trylock_err;
     MEMP_AIO_W aiow[MEMP_AIO_WINDOW]; /* async writeback window */
     int deferred, nflight, use_aio;
 
@@ -391,7 +391,9 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
 #endif
                 continue;
 
-            dirty = 0;
+#ifndef NDEBUG
+            int dirty = 0;
+#endif
             if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
                 return DB_RUNRECOVERY;
             SH_TAILQ_FOREACH(bhp, &hp->hash_bucket, hq, __bh)
@@ -400,7 +402,9 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
                 if (!f16_isset((bhp)->flags, BH_DIRTY))
                     continue;
 
+#ifndef NDEBUG
                 dirty++;
+#endif
                 mfp = R_ADDR(dbmp->reginfo, bhp->mf_offset);
 
                 /*

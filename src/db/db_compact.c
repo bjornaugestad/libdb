@@ -367,7 +367,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     struct db_lock lock;
     EPG *epg;
     PAGE *newpage;
-    db_pgno_t oldpgno, *pgnop;
+    db_pgno_t *pgnop;
     int ret;
 
     DB_ASSERT(NULL, dbc != NULL);
@@ -446,7 +446,9 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     } else
         lsn_set_not_logged(page_lsn_ref(newpage));
 
-    oldpgno = page_get_pgno(*pgp);
+#ifndef NDEBUG
+    db_pgno_t oldpgno = page_get_pgno(*pgp);
+#endif
     newpgno = page_get_pgno(newpage);
     lsn = page_get_lsn(newpage);
     memcpy(newpage, *pgp, dbp->pgsize);

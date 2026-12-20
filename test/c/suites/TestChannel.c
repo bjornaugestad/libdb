@@ -27,13 +27,6 @@
 #define MAX_SEGS 10
 #define MAX_MSGS 10
 
-#undef LOCK_MUTEX
-#undef UNLOCK_MUTEX
-typedef pthread_mutex_t mutex_t;
-#define mutex_init(m) pthread_mutex_init((m), NULL)
-#define mutex_lock(m) pthread_mutex_lock(m)
-#define mutex_unlock(m) pthread_mutex_unlock(m)
-
 struct channel_test_globals {
     CuTest *test;
     unsigned int *ports;
@@ -51,7 +44,7 @@ struct report {
 };
 
 struct reports {
-    mutex_t m;
+    pthread_mutex_t m;
     int count;
     struct report rpt[2];
 };
@@ -92,20 +85,6 @@ static void td(DB_ENV *);
 static void test_data_init(struct db_dbt *, char *);
 static void test_zeroes(DB_CHANNEL *, DB_ENV *, CuTest *);
 static int two_done(void *);
-
-#define LOCK_MUTEX(m)                                                                              \
-    do {                                                                                           \
-        int __ret;                                                                                 \
-        __ret = mutex_lock(m);                                                                     \
-        assert(__ret == 0);                                                                        \
-    } while (0)
-
-#define UNLOCK_MUTEX(m)                                                                            \
-    do {                                                                                           \
-        int __ret;                                                                                 \
-        __ret = mutex_unlock(m);                                                                   \
-        assert(__ret == 0);                                                                        \
-    } while (0)
 
 int TestChannelSuiteSetup(CuSuite *suite __attribute__((unused)))
 {
@@ -772,7 +751,7 @@ int TestChannelFeature(CuTest *ct)
     clear_rpt(dbenv3);
     ((struct env_info *)dbenv2->app_private)->rpts = &rpts;
     memset(&rpts, 0, sizeof(rpts));
-    mutex_init(&rpts.m);
+    CuAssertIntEquals(ct, 0, pthread_mutex_init(&rpts.m, NULL));
     CuAssertTrue(ct, (ret = ch->send_msg(ch, rdbts, 1, 0)) == 0);
     await_done(dbenv3);
     CuAssertTrue(ct, rpt->ret == 0);
@@ -960,7 +939,7 @@ static void msg_disp2(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uin
     char buf[100];
     size_t sz;
     uint32_t i;
-    int ret;
+    int ret = 0;
 
     ct = ((struct env_info *)dbenv->app_private)->g->test;
     CuAssertTrue(ct, nseg < MAX_SEGS);
@@ -976,11 +955,9 @@ static void msg_disp2(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uin
     if (flags & DB_REPMGR_NEED_RESPONSE) {
         memset(&answer, 0, sizeof(answer));
         dbenv->get_errpfx(dbenv, &p);
-        strncpy(buf, p, sizeof(buf));
+        snprintf(buf, sizeof(buf), "%s", p);
         answer.data = buf;
-        answer.size = (uint32_t)strlen(p) + 1;
-        if (answer.size > sizeof(buf))
-            answer.size = sizeof(buf);
+        answer.size = (uint32_t)strlen(buf) + 1;
         ret = ch->send_msg(ch, &answer, 1, 0);
     }
     rpt->ret = ret;
@@ -1033,9 +1010,11 @@ static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch __attribute__((unused)), str
     uint32_t i;
 
     CuTest *ct = ((struct env_info *)dbenv->app_private)->g->test;
-    LOCK_MUTEX(&rpts->m);
+    if (pthread_mutex_lock(&rpts->m) != 0)
+        abort();
     struct report *rpt = &rpts->rpt[rpts->count++];
-    UNLOCK_MUTEX(&rpts->m);
+    if (pthread_mutex_unlock(&rpts->m) != 0)
+        abort();
 
     CuAssertTrue(ct, !(flags & DB_REPMGR_NEED_RESPONSE));
     CuAssertTrue(ct, nseg < MAX_SEGS);
@@ -1240,7 +1219,6 @@ static int get_avail_ports(unsigned int *ports, int count)
     unsigned int base, port, upper, curport;
     int ret, incr, i;
     char buf[20], *rbuf, *str;
-    int s;
     ADDRINFO *orig_ai, *ai;
     base = 30100;
     upper = 65535;
@@ -1277,6 +1255,7 @@ static int get_avail_ports(unsigned int *ports, int count)
             if ((ret = __repmgr_getaddr(NULL, "localhost", curport, AI_PASSIVE, &orig_ai)) != 0)
                 goto end;
 
+            int s = INVALID_SOCKET;
             for (ai = orig_ai; ai != NULL; ai = ai->ai_next) {
                 if ((s = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol)) == INVALID_SOCKET)
                     continue;

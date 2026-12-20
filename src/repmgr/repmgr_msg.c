@@ -206,7 +206,8 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
     dbt->size -= __REPMGR_MSG_METADATA_SIZE;
     int ret = __repmgr_msg_metadata_unmarshal(env, &meta, &data[dbt->size], __REPMGR_MSG_METADATA_SIZE,
                                           NULL);
-    DB_ASSERT(env, ret == 0);
+    if (ret != 0)
+        return ret;
 
     dbt->ulen = dbt->size;
     ptr = data + dbt->size;
@@ -391,6 +392,9 @@ int __repmgr_handle_event(ENV *env, uint32_t event, void *info)
 
     switch (event) {
     case DB_EVENT_REP_ELECTED:
+#ifdef NDEBUG
+    (void)info;
+#endif
         DB_ASSERT(env, info == NULL);
         db_rep->takeover_pending = TRUE;
 
@@ -1063,7 +1067,7 @@ err:
          * orig_status to something else, so restore that value now so
          * that we keep in sync.
          */
-        (void)__repmgr_set_membership(env, addr.host, addr.port, orig_status);
+        __repmgr_set_membership(env, addr.host, addr.port, orig_status);
     }
     if ((t_ret = __repmgr_cleanup_gmdb_op(env, do_close)) != 0 && ret == 0)
         ret = t_ret;
@@ -1405,7 +1409,8 @@ static int reject_fwd(ENV *env, REPMGR_CONNECTION *conn)
         fwd.port = addr.port;
         fwd.gen = rep->rep_mgen;
         ret = __repmgr_gm_fwd_marshal(env, &fwd, buf, sizeof(buf), &len);
-        DB_ASSERT(env, ret == 0);
+        if (ret != 0)
+            return ret;
     } else {
         RPRINT(env,
                (env, DB_VERB_REPMGR_MISC, "Rejecting membership request with no known master"));
@@ -1430,6 +1435,7 @@ static void marshal_site_key(ENV *env, repmgr_netaddr_t *addr, uint8_t *buf, str
     key.port = addr->port;
     logrec->port = key.port;
     int ret = __repmgr_membership_key_marshal(env, &key, buf, MAX_MSG_BUF, &len);
+    // TODO: Don't fvcking assert here. boa
     DB_ASSERT(env, ret == 0);
     dbt_init(dbt, buf, len);
 }
@@ -1458,5 +1464,6 @@ void __repmgr_set_sites(ENV *env)
             n++;
     }
     int ret = __rep_set_nsites_int(env, n);
+    // TODO: Don't fvcking assert here. boa
     DB_ASSERT(env, ret == 0);
 }

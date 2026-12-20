@@ -220,7 +220,7 @@ int __db_poff(DBC *dbc, const struct db_dbt *dbt, db_pgno_t *pgnop)
     struct db_lsn null_lsn;
     PAGE *pagep, *lastp;
     db_pgno_t pgno;
-    uint32_t space, sz, tlen;
+    uint32_t space, sz;
     int ret, t_ret;
 
     /*
@@ -240,7 +240,6 @@ int __db_poff(DBC *dbc, const struct db_dbt *dbt, db_pgno_t *pgnop)
      * If so, the last pgno and offset will be cached in the cursor.
      */
     if (f_isset(dbt->flags, DB_DBT_STREAMING)) {
-        tlen = dbt->size - dbt->dlen;
         pgno = dbc->internal->stream_curr_pgno;
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &lastp)) !=
             0)
@@ -250,7 +249,7 @@ int __db_poff(DBC *dbc, const struct db_dbt *dbt, db_pgno_t *pgnop)
          * Calculate how much we can write on the last page of the
          * overflow item.
          */
-        DB_ASSERT(dbp->env, OV_LEN(lastp) == (tlen - dbc->internal->stream_off));
+        DB_ASSERT(dbp->env, OV_LEN(lastp) == dbt->size - dbt->dlen - dbc->internal->stream_off);
         space = pagespace - OV_LEN(lastp);
 
         /* Only copy as much data as we have. */
