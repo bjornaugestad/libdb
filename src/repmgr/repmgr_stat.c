@@ -174,20 +174,13 @@ static int __repmgr_print_all(ENV *env __attribute__((unused)), uint32_t flags _
 
 #else /* !HAVE_STATISTICS */
 
-int __repmgr_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-struct db_repmgr_stat **statp;
-uint32_t flags;
+int __repmgr_stat_pp(DB_ENV *dbenv, struct db_repmgr_stat **statp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 
-int __repmgr_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 #endif

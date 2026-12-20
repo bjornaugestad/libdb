@@ -942,14 +942,19 @@ int __log_flush_int(DB_LOG *dblp, const struct db_lsn *lsnp, int release)
     struct __db_commit *commit;
     struct db_lsn flush_lsn, f_lsn;
     size_t b_off;
-    uint32_t ncommit, w_off;
+    uint32_t w_off;
+#ifdef HAVE_STATISTICS
+    uint32_t ncommit;
+#endif
     int do_flush, first, ret;
     DB_HOFF_DECL_WAIT;
     DB_HOFF_DECL_ROUND;
 
     ENV *env = dblp->env;
     LOG *lp = dblp->reginfo.primary;
+#ifdef HAVE_STATISTICS
     ncommit = 0;
+#endif
     ret = 0;
 #ifdef HAVE_HANDOFF_TRACE
     __db_hoff_init();
@@ -1201,7 +1206,9 @@ flush:
      * How many flush calls (usually commits) did this call actually sync?
      * At least one, if it got here.
      */
+#ifdef HAVE_STATISTICS
     ncommit = 1;
+#endif
 done:
     if (lp->ncommit != 0) {
         first = 1;
@@ -1210,7 +1217,9 @@ done:
             if ((commit->mtx_txnwait) != MUTEX_INVALID && mutex_unlock(env, commit->mtx_txnwait) != 0)
                 return DB_RUNRECOVERY;
             SH_TAILQ_REMOVE(&lp->commits, commit, links, __db_commit);
+#ifdef HAVE_STATISTICS
             ncommit++;
+#endif
             DB_HOFF_WOKE_ONE;
         } else if (first == 1) {
             f_set(&commit->flags, DB_COMMIT_FLUSH);

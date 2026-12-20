@@ -671,20 +671,13 @@ static int __rep_stat_summary_print(ENV *env)
 
 #else /* !HAVE_STATISTICS */
 
-int __rep_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-struct db_rep_stat **statp;
-uint32_t flags;
+int __rep_stat_pp(DB_ENV *dbenv, struct db_rep_stat **statp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 
-int __rep_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __rep_stat_print_pp(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 #endif

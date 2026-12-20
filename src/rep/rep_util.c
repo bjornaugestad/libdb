@@ -1422,8 +1422,10 @@ int __rep_send_throttle(ENV *env, int eid, REP_THROTTLE *repth, uint32_t flags, 
     if (!check_limit && flags_isset(flags, REP_THROTTLE_ONLY))
         return 0;
 
+#ifdef HAVE_STATISTICS
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
+#endif
     typemore = 0;
     if (repth->type == REP_LOG)
         typemore = REP_LOG_MORE;
@@ -2187,7 +2189,7 @@ void __rep_msg(const ENV *env, const char *msg)
         return;
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
-    DB_ASSERT((ENV *)env, !fld_isset(rep->rep_config, REP_C_INMEM));
+    DB_ASSERT(env, !fld_isset(rep->rep_config, REP_C_INMEM));
     /*
      * We know the only way we get here is with the mutex locked.  So
      * we can read, modify and change all the diag related fields.

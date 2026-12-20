@@ -518,20 +518,13 @@ void __mutex_clear(ENV *env, db_mutex_t mutex)
 
 #else /* !HAVE_STATISTICS */
 
-int __mutex_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-struct db_mutex_stat **statp;
-uint32_t flags;
+int __mutex_stat_pp(DB_ENV *dbenv, struct db_mutex_stat **statp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 
-int __mutex_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __mutex_stat_print_pp(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 #endif

@@ -698,21 +698,13 @@ static void __memp_stat_wait(ENV *env, REGINFO *reginfo, MPOOL *mp, struct db_mp
 
 #else /* !HAVE_STATISTICS */
 
-int __memp_stat_pp(dbenv, gspp, fspp, flags)
-DB_ENV *dbenv;
-struct db_mpool_stat **gspp;
-struct db_mpool_fstat ***fspp;
-uint32_t flags;
+int __memp_stat_pp(DB_ENV *dbenv, struct db_mpool_stat **gspp __attribute__((unused)), struct db_mpool_fstat ***fspp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 
-int __memp_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __memp_stat_print_pp(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 #endif

@@ -198,7 +198,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
 /*
  *	Write to a file handle.
  */
-int __os_write(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
+int __os_write(const ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 {
     DB_ASSERT(env, fh_isset_flags(fhp, DB_FH_OPENED) && fhp->fd != -1);
 
@@ -216,7 +216,7 @@ int __os_write(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 /*
  *	Physical write to a file handle.
  */
-int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
+int __os_physwrite(const ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 {
     size_t offset;
     ssize_t nw;

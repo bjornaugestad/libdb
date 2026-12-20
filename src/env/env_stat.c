@@ -817,7 +817,7 @@ int __db_stat_not_built(const ENV *env)
     return DB_OPNOTSUP;
 }
 
-int __env_stat_print_pp( DB_ENV *dbenv, uint32_t flags)
+int __env_stat_print_pp( DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
 {
     return (__db_stat_not_built(dbenv->env));
 }

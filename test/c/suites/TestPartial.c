@@ -321,7 +321,7 @@ static int CloseDb(struct db *dbp)
     return dbp->close(dbp, 0);
 }
 
-static void OpenDb(CuTest *ct, struct db *ldbp, struct db **dbpp, const char *dbName, DBTYPE type,
+static void OpenDb(CuTest *ct, struct db *ldbp, struct db **dbpp, const char *name, DBTYPE type,
                    uint32_t openFlags)
 {
     struct db *dbp = NULL;
@@ -331,7 +331,7 @@ static void OpenDb(CuTest *ct, struct db *ldbp, struct db **dbpp, const char *db
     CuAssert(ct, "struct db->set_flags", dbp->set_flags(dbp, openFlags) == 0);
     if (type == DB_QUEUE)
         CuAssert(ct, "struct db->set_re_len", dbp->set_re_len(dbp, ldbp == NULL ? 14 : 10) == 0);
-    CuAssert(ct, "struct db->open", dbp->open(dbp, NULL, dbName, NULL, type, DB_CREATE, 0) == 0);
+    CuAssert(ct, "struct db->open", dbp->open(dbp, NULL, name, NULL, type, DB_CREATE, 0) == 0);
     if (ldbp != NULL)
         CuAssert(ct, "struct db->associate", ldbp->associate(ldbp, NULL, dbp, Getkeystring, 0) == 0);
     *dbpp = dbp;

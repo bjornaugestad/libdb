@@ -16,7 +16,7 @@
 /*
  *	Seek to a page/byte offset in the file.
  */
-int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relative)
+int __os_seek(const ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relative)
 {
     off_t offset;
     int ret;
@@ -24,10 +24,6 @@ int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relat
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     DB_ASSERT(env, fh_isset_flags(fhp, DB_FH_OPENED) && fhp->fd != -1);
-
-#if defined(HAVE_STATISTICS)
-    ++fhp->seek_count;
-#endif
 
     offset = (off_t)pgsize * pgno + relative;
 

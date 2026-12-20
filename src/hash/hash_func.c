@@ -199,5 +199,5 @@ uint32_t __ham_func5( struct db *dbp __attribute__((unused)), const void *key, u
 
 uint32_t __ham_test( struct db *dbp __attribute__((unused)), const void *key, uint32_t len __attribute__((unused)))
 {
-    return ((uint32_t)*(char *)key);
+    return ((uint32_t)*(const char *)key);
 }

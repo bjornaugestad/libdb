@@ -70,7 +70,7 @@ err:
     return ret;
 }
 
-int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_INFO *ip)
+int __log_verify(DB_ENV *dbenv, DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_INFO *ip)
 {
 
     uint32_t logcflag, max_fileno;
@@ -152,8 +152,8 @@ vrfyscroll:
         ret = __find_lsnrg_by_timerg(logvrfy_hdl, starttime, endtime, &start2, &stop2);
         if (ret != 0)
             goto err;
-        ((DB_LOG_VERIFY_CONFIG *)lvconfig)->start_lsn = start = start2;
-        ((DB_LOG_VERIFY_CONFIG *)lvconfig)->end_lsn = stop = stop2;
+        lvconfig->start_lsn = start = start2;
+        lvconfig->end_lsn = stop = stop2;
     }
 
     if (lsn_is_zero(start)) {

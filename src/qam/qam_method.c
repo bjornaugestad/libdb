@@ -155,6 +155,8 @@ int __queue_pageinfo(struct db *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int *e
     if (prpage)
         ret = __db_prpage(dbp, (PAGE *)meta, flags);
 #else
+    (void)prpage;
+    (void)flags;
 #endif
 
     if ((t_ret = __memp_fput(mpf, ip, meta, dbp->priority)) != 0 && ret == 0)

@@ -191,7 +191,10 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     REGINFO *infop, *t_infop, *reginfo;
     TXN_DETAIL *td;
     roff_t list_off, mf_offset;
-    uint32_t bucket, pinmax, st_hsearch;
+    uint32_t bucket, pinmax;
+#ifdef HAVE_STATISTICS
+    uint32_t st_hsearch;
+#endif
     int b_incr, b_lock, h_locked, dirty, extending;
     int makecopy, mvcc, need_free, ret;
 #ifndef NDEBUG
@@ -312,11 +315,15 @@ retry:
     }
 
     /* Search the hash chain for the page. */
+#ifdef HAVE_STATISTICS
     st_hsearch = 0;
+#endif
     h_locked = 1;
     SH_TAILQ_FOREACH(bhp, &hp->hash_bucket, hq, __bh)
     {
+#ifdef HAVE_STATISTICS
         ++st_hsearch;
+#endif
         if (bhp->pgno != *pgnoaddr || bhp->mf_offset != mf_offset)
             continue;
 

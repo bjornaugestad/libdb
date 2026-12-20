@@ -225,7 +225,7 @@ err:
 
 static int __heap_verify_offset_cmp(const void *off1, const void *off2)
 {
-    return (*(db_indx_t *)off1 - *(db_indx_t *)off2);
+    return (*(const db_indx_t *)off1 - *(const db_indx_t *)off2);
 }
 
 /*

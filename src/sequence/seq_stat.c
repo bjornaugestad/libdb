@@ -200,12 +200,12 @@ static int __seq_print_all(DB_SEQUENCE *seq __attribute__((unused)), uint32_t fl
 
 #else  /* !HAVE_STATISTICS */
 
-int __seq_stat( DB_SEQUENCE *seq, struct db_sequence_stat **statp, uint32_t flags)
+int __seq_stat( DB_SEQUENCE *seq, struct db_sequence_stat **statp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     return (__db_stat_not_built(seq->seq_dbp->env));
 }
 
-int __seq_stat_print( DB_SEQUENCE *seq, uint32_t flags)
+int __seq_stat_print( DB_SEQUENCE *seq, uint32_t flags __attribute__((unused)))
 {
 
     return (__db_stat_not_built(seq->seq_dbp->env));

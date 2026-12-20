@@ -835,6 +835,7 @@ static int __lock_alloclock(DB_LOCKTAB *lt, uint32_t part_id)
 {
 #define FREE_LIST_HEAD free_locks
 #define STRUCT_NAME __db_lock
+#define INIT_LOCK_STATUS
 #define CURRENT_COUNT st_locks
 #define MAX_COUNT st_maxlocks
 #define STEAL_NAME st_locksteals
@@ -845,6 +846,7 @@ static int __lock_alloclock(DB_LOCKTAB *lt, uint32_t part_id)
 #endif
 
 #include "lock_alloc.incl"
+#undef INIT_LOCK_STATUS
 }
 
 /*
@@ -2211,17 +2213,24 @@ static int __lock_getobj(DB_LOCKTAB *lt, const struct db_dbt *obj, uint32_t ndx,
     DB_LOCKOBJ *sh_obj;
     int ret;
     void *p;
-    uint32_t len, part_id;
+    uint32_t part_id;
+#ifdef HAVE_STATISTICS
+    uint32_t len;
+#endif
 
     ENV *env = lt->env;
     DB_LOCKREGION *region = lt->reginfo.primary;
+#ifdef HAVE_STATISTICS
     len = 0;
+#endif
 
     /* Look up the object in the hash table. */
 retry:
     SH_TAILQ_FOREACH(sh_obj, &lt->obj_tab[ndx], links, __db_lockobj)
     {
+#ifdef HAVE_STATISTICS
         len++;
+#endif
         if (obj->size == sh_obj->lockobj.size &&
             memcmp(obj->data, SH_DBT_PTR(&sh_obj->lockobj), obj->size) == 0)
             break;

@@ -264,20 +264,13 @@ static int __log_print_all(ENV *env, uint32_t flags)
 
 #else /* !HAVE_STATISTICS */
 
-int __log_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-struct db_log_stat **statp;
-uint32_t flags;
+int __log_stat_pp(DB_ENV *dbenv, struct db_log_stat **statp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 
-int __log_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __log_stat_print_pp(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 #endif

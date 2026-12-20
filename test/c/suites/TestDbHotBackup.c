@@ -617,8 +617,9 @@ static int verify_db(ENV_CONF_T envconf)
     for (i = 0; i < cnt1; i++) {
         if (names1[i] == NULL)
             continue;
-        snprintf(buf1, sizeof(buf1), "%s/%s", path1, names1[i]);
-        snprintf(buf2, sizeof(buf2), "%s/%s", path2, names1[i]);
+        if ((ret = __os_concat_path(buf1, sizeof(buf1), path1, names1[i])) != 0 ||
+            (ret = __os_concat_path(buf2, sizeof(buf2), path2, names1[i])) != 0)
+            goto out;
         ret = cmp_files(buf1, buf2);
         if (ret != 0)
             break;
@@ -682,8 +683,9 @@ static int verify_log(ENV_CONF_T envconf)
     for (i = 0; i < cnt1; i++) {
         if (names1[i] == NULL)
             continue;
-        snprintf(buf1, sizeof(buf1), "%s/%s", lg1, names1[i]);
-        snprintf(buf2, sizeof(buf2), "%s/%s", lg2, names1[i]);
+        if ((ret = __os_concat_path(buf1, sizeof(buf1), lg1, names1[i])) != 0 ||
+            (ret = __os_concat_path(buf2, sizeof(buf2), lg2, names1[i])) != 0)
+            goto out;
         ret = cmp_files(buf1, buf2);
         if (ret != 0)
             break;

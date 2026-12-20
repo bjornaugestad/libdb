@@ -84,7 +84,7 @@ int __log_stat_pp (DB_ENV *, struct db_log_stat **, uint32_t);
 int __log_stat_print_pp (DB_ENV *, uint32_t);
 int __log_stat_print (ENV *, uint32_t);
 int __log_verify_pp (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
-int __log_verify (DB_ENV *, const DB_LOG_VERIFY_CONFIG *, DB_THREAD_INFO *);
+int __log_verify (DB_ENV *, DB_LOG_VERIFY_CONFIG *, DB_THREAD_INFO *);
 int __log_verify_wrap (ENV *, const char *, uint32_t, const char *, const char *, time_t, time_t, uint32_t, uint32_t, uint32_t, uint32_t, int, int);
 int __crdel_init_verify (ENV *, DB_DISTAB *);
 int __db_init_verify (ENV *, DB_DISTAB *);

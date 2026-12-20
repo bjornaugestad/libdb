@@ -1213,7 +1213,9 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
 
     ENV *env = logc->env;
     DB_LOG *dblp = env->env_lg_handle;
+#ifdef HAVE_STATISTICS
     LOG *lp = dblp->reginfo.primary;
+#endif
 
     /*
      * If we've switched files, discard the current file handle and acquire

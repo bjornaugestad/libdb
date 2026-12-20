@@ -391,20 +391,13 @@ static int __txn_compare(const void *a1, const void *b1)
 
 #else /* !HAVE_STATISTICS */
 
-int __txn_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-struct db_txn_stat **statp;
-uint32_t flags;
+int __txn_stat_pp(DB_ENV *dbenv, struct db_txn_stat **statp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 
-int __txn_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __txn_stat_print_pp(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbenv->env));
 }
 #endif

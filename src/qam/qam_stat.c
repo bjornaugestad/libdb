@@ -218,12 +218,8 @@ int __qam_stat_print(DBC *dbc, uint32_t flags)
 
 #else /* !HAVE_STATISTICS */
 
-int __qam_stat(dbc, spp, flags)
-DBC *dbc;
-void *spp;
-uint32_t flags;
+int __qam_stat(DBC *dbc, void *spp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbc->env));
 }
 #endif

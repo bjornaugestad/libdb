@@ -180,12 +180,8 @@ int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 
 #else /* !HAVE_STATISTICS */
 
-int __heap_stat(dbc, spp, flags)
-DBC *dbc;
-void *spp;
-uint32_t flags;
+int __heap_stat(DBC *dbc, void *spp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
-
     return (__db_stat_not_built(dbc->env));
 }
 #endif
