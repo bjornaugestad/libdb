@@ -1340,7 +1340,18 @@ static int send_msg_self(struct __env *env, REPMGR_IOVECS *iovecs, uint32_t nmsg
     dbt_init(&msg->v.appmsg.buf, membase, bodysize);
     copy_body(membase, iovecs);
 
-    return (__repmgr_queue_put(env, msg));
+    /* The queue requires the caller to hold the repmgr mutex. */
+    DB_REP *db_rep = env->env_rep_handle;
+    if (__repmgr_lock_mutex(db_rep->mutex) != 0) {
+        free(msg);
+        return DB_RUNRECOVERY;
+    }
+
+    /* Ownership passes to the queue even if signaling fails. */
+    ret = __repmgr_queue_put(env, msg);
+    if (__repmgr_unlock_mutex(db_rep->mutex) != 0)
+        return DB_RUNRECOVERY;
+    return ret;
 }
 
 /*

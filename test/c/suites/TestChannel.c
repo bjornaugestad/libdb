@@ -276,10 +276,7 @@ err:
 
 static void td(DB_ENV *dbenv)
 {
-
-    dbenv->set_errcall(dbenv, NULL);
-    dbenv->set_event_notify(dbenv, NULL);
-
+    /* Callbacks and app_private must stay valid until close stops the workers. */
     struct env_info *info = dbenv->app_private;
     dbenv->close(dbenv, 0);
     if (info != NULL) {
