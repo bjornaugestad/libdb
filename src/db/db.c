@@ -50,6 +50,7 @@
 #include <stddef.h>
 
 #include "db_int.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -744,7 +745,7 @@ int __db_refresh(struct db *dbp, DB_TXN *txn, uint32_t flags, int *deferred_clos
     DBC *dbc;
     DB_FOREIGN_INFO *f_info, *tmp;
     DB_LOCKER *locker;
-    DB_LOCKREQ lreq;
+    struct db_lockreq lreq;
     REGENV *renv;
     uint32_t cq_i, save_flags;
     int resync, ret, t_ret;

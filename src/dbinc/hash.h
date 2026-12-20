@@ -46,6 +46,8 @@
 #ifndef _DB_HASH_H_
 #define _DB_HASH_H_
 
+#include "dbinc/db_lock.h"
+
 #include <stdint.h>
 
 #if defined(__cplusplus)
@@ -70,7 +72,7 @@ typedef struct cursor_t {
     /* Hash private part */
 
     /* Per-thread information */
-    DB_LOCK hlock;   /* Metadata page lock. */
+    struct db_lock hlock;   /* Metadata page lock. */
     HMETA *hdr;      /* Pointer to meta-data page. */
     PAGE *split_buf; /* Temporary buffer for splits. */
 

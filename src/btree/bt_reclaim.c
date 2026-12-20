@@ -11,6 +11,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
@@ -21,7 +22,7 @@
 int __bam_reclaim(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
     DBC *dbc;
-    DB_LOCK meta_lock;
+    struct db_lock meta_lock;
     int ret, t_ret;
 
     /* Acquire a cursor. */

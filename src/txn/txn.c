@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_txn_token.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
@@ -778,7 +779,7 @@ static int __txn_commit_pp(DB_TXN *txn, uint32_t flags)
 int __txn_commit(DB_TXN *txn, uint32_t flags)
 {
     struct db_dbt list_dbt;
-    DB_LOCKREQ request;
+    struct db_lockreq request;
     DB_TXN *kid;
     struct db_lsn token_lsn;
     int ret, t_ret;
@@ -1177,7 +1178,7 @@ static int __txn_abort_pp(DB_TXN *txn)
  */
 int __txn_abort(DB_TXN *txn)
 {
-    DB_LOCKREQ request;
+    struct db_lockreq request;
     DB_TXN *kid;
     int ret;
 
@@ -1372,7 +1373,7 @@ int __txn_discard_int(DB_TXN *txn)
 int __txn_prepare(DB_TXN *txn, uint8_t *gid)
 {
     struct db_dbt list_dbt, gid_dbt;
-    DB_LOCKREQ request;
+    struct db_lockreq request;
     DB_THREAD_INFO *ip;
     DB_TXN *kid;
     uint32_t lflags;
@@ -1683,7 +1684,7 @@ err: /*
  */
 static int __txn_end(DB_TXN *txn, int is_commit)
 {
-    DB_LOCKREQ request;
+    struct db_lockreq request;
     DB_TXNLOGREC *lr;
     TXN_DETAIL *ptd, *td;
     db_mutex_t mvcc_mtx;

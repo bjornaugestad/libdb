@@ -48,6 +48,8 @@
 #ifndef _DB_BTREE_H_
 #define _DB_BTREE_H_
 
+#include "dbinc/db_lock.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -170,7 +172,7 @@ struct __epg {
     PAGE *page;              /* The page. */
     db_indx_t indx;          /* The index on the page. */
     db_indx_t entries;       /* The number of entries on page */
-    DB_LOCK lock;            /* The page's lock. */
+    struct db_lock lock;            /* The page's lock. */
     db_lockmode_t lock_mode; /* The lock mode. */
 };
 

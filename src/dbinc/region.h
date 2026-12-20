@@ -13,6 +13,8 @@
 #ifndef _DB_REGION_H_
 #define _DB_REGION_H_
 
+#include "dbinc/db_limits.h"
+
 /*
  * The struct db environment consists of some number of "regions", which are described
  * by the following four structures:
@@ -146,13 +148,6 @@ typedef enum {
                      * both stored in a "long", and we need
                      * an out-of-band value.
                      */
-/*
- * Nothing can live at region offset 0, because, in all cases, that's where
- * we store *something*.  Lots of code needs an out-of-band value for region
- * offsets, so we use 0.
- */
-#define INVALID_ROFF 0
-
 /* Reference describing system memory version of REGENV. */
 typedef struct __db_reg_env_ref {
     roff_t size; /* Region size. */

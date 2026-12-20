@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -771,7 +772,7 @@ err: /*
 static int __bamc_physdel(DBC *dbc)
 {
     struct db_dbt key;
-    DB_LOCK next_lock, prev_lock;
+    struct db_lock next_lock, prev_lock;
     db_pgno_t pgno;
     int delete_page, empty_page, exact, ret;
 

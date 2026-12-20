@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
@@ -109,7 +110,7 @@ int __heap_metachk(struct db *dbp, const char *name, HEAPMETA *hm)
 int __heap_read_meta(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pgno, uint32_t flags __attribute__((unused)))
 {
     DBC *dbc;
-    DB_LOCK metalock;
+    struct db_lock metalock;
     int ret, t_ret;
 
 
@@ -296,7 +297,7 @@ err:
  */
 int __heap_create_region(DBC *dbc, db_pgno_t pgno)
 {
-    DB_LOCK meta_lock;
+    struct db_lock meta_lock;
     HEAPMETA *meta;
     int ret, t_ret;
 

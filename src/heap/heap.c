@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_heap_rid.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
@@ -486,7 +487,7 @@ static int __heapc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32
     db_pgno_t *pgnop __attribute__((unused)))
 {
     struct db_heap_rid rid;
-    DB_LOCK meta_lock;
+    struct db_lock meta_lock;
     struct db_dbt tmp_val;
     HEAPHDR *hdr;
     db_lockmode_t lock_type;
@@ -1674,7 +1675,7 @@ err:
 static int __heap_getpage(DBC *dbc, uint32_t size, uint8_t *avail)
 {
     DBMETA *meta;
-    DB_LOCK meta_lock;
+    struct db_lock meta_lock;
     struct db_lsn meta_lsn;
     HEAPPG *rpage;
     db_pgno_t data_pgno, meta_pgno, region_pgno, start_region;
@@ -2372,7 +2373,7 @@ int __heapc_dup(DBC *orig_dbc, DBC *new_dbc)
 int __heapc_gsplit(DBC *dbc, struct db_dbt *dbt, void **bpp, uint32_t *bpsz)
 {
     struct db_heap_rid rid;
-    DB_LOCK data_lock;
+    struct db_lock data_lock;
     db_indx_t bytes;
     uint32_t curoff, needed, start, tlen;
     uint8_t *p, *src;

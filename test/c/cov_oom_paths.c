@@ -457,7 +457,7 @@ static int workload()
     /* ---- lock subsystem directly: locker + lock allocs. */
     {
         uint32_t locker;
-        DB_LOCK lock;
+        struct db_lock lock;
         struct db_dbt obj;
         if (dbenv->lock_id(dbenv, &locker) == 0) {
             memset(&obj, 0, sizeof(obj));

@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
@@ -26,7 +27,7 @@
  */
 int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
 {
-    DB_LOCK lock;
+    struct db_lock lock;
     PAGE *h;
     QAMDATA *qp, *ep;
     QMETA *meta;

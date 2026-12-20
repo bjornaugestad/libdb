@@ -50,6 +50,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_compact.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
@@ -1144,7 +1145,7 @@ err:
 
 static int __ham_expand_table(DBC *dbc)
 {
-    DB_LOCK metalock;
+    struct db_lock metalock;
     struct db_lsn lsn;
     db_pgno_t pgno, mpgno;
     int got_meta, new_double, ret, t_ret;
@@ -2051,7 +2052,7 @@ int __ham_get_clist(struct db *dbp, db_pgno_t pgno, uint32_t indx, DBC ***listp)
 
 static int __hamc_writelock( DBC *dbc)
 {
-    DB_LOCK tmp_lock;
+    struct db_lock tmp_lock;
 
     /*
      * All we need do is acquire the lock and let the off-page

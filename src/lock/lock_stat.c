@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock_ilock.h"
 #include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_msgbuf.h"
@@ -678,7 +679,7 @@ void __lock_printlock_fl(DB_LOCKTAB *lt, struct db_msgbuf *mbp, struct __db_lock
 
     lockobj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
     ptr = SH_DBT_PTR(&lockobj->lockobj);
-    if (ispgno && lockobj->lockobj.size == sizeof(struct __db_ilock)) {
+    if (ispgno && lockobj->lockobj.size == sizeof(struct db_lock_ilock)) {
         /* Assume this is a struct db_dbt lock. */
         memcpy(&pgno, ptr, sizeof(db_pgno_t));
         fidp = (uint32_t *)(ptr + sizeof(db_pgno_t));

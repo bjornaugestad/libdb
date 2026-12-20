@@ -85,8 +85,8 @@ static void on_alarm(sig) int sig;
  */
 static void *helper(arg) void *arg;
 {
-    DB_LOCKREQ req;
-    DB_LOCK lock;
+    struct db_lockreq req;
+    struct db_lock lock;
     struct db_dbt obj;
     int ret;
 
@@ -115,7 +115,7 @@ int main(argc, argv)
 int argc;
 char *argv[];
 {
-    DB_LOCK holder_lock;
+    struct db_lock holder_lock;
     struct db_dbt obj;
     pthread_t tid;
     char cmd[512];

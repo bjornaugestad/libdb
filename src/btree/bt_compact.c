@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_compact.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
@@ -31,7 +32,7 @@
  * (ndbc before dbc), acquire the lock and tell the caller to restart.
  */
 int __bam_try_lock(DBC *dbc, DBC *ndbc, db_pgno_t pgno, db_pgno_t *saved_pgnop,
-                   DB_LOCK *lockp, db_lockmode_t lock_mode, bool *retryp)
+                   struct db_lock *lockp, db_lockmode_t lock_mode, bool *retryp)
 {
     *retryp = false;
     if (pgno == *saved_pgnop)
@@ -301,7 +302,7 @@ static int __bam_lock_subtree(DBC *dbc, PAGE *page, uint32_t indx, uint32_t stop
         else
             pgno = get_binternal(dbc->dbp, page, indx)->pgno;
         if (page_get_level(page) - 1 == LEAFLEVEL) {
-            DB_LOCK lock;
+            struct db_lock lock;
             int ret;
 
             if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, DB_LOCK_NOWAIT, &lock)) != 0) {
@@ -392,7 +393,7 @@ static int __bam_savekey(DBC *dbc, int next, struct db_dbt *start)
     BINTERNAL *bi = get_binternal(dbp, pg, page_get_entries(pg) - 1);
     uint8_t *data = bi->data;
     uint32_t len = bi->len;
-    DB_LOCK lock;
+    struct db_lock lock;
     lock_init(&lock);
     db_pgno_t saved_pgno = PGNO_INVALID;
 
@@ -471,7 +472,7 @@ int __bam_truncate_ipages(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struc
     BTREE_CURSOR *cp;
     DBMETA *dbmeta;
     struct db_dbt start;
-    DB_LOCK meta_lock, root_lock;
+    struct db_lock meta_lock, root_lock;
     PAGE *pg, *root;
     db_pgno_t pgno;
     int level, local_txn, ret, rlevel, t_ret;
@@ -753,7 +754,7 @@ err:
 
 static int __bam_merge_pages(DBC *dbc, DBC *ndbc, struct db_compact *c_data)
 {
-    DB_LOCK root_lock;
+    struct db_lock root_lock;
     int ret;
 
     lock_init(&root_lock);
@@ -1529,7 +1530,7 @@ fits:
         c_data->compact_pages_free++;
         if (ret == 0 && level != 0) {
             db_pgno_t pgno = PGNO_INVALID;
-            DB_LOCK root_lock;
+            struct db_lock root_lock;
             lock_init(&root_lock);
             ret = __bam_get_root_page(ndbc, &pgno, &npg, 0, DB_LOCK_READ, &root_lock);
             if (ret != 0)
@@ -1588,7 +1589,7 @@ int __bam_compact_int( DBC *dbc, struct db_dbt *start, struct db_dbt *stop, uint
 {
     BTREE_CURSOR *cp, *ncp;
     struct db *dbp;
-    DB_LOCK metalock, next_lock, nnext_lock, prev_lock, saved_lock;
+    struct db_lock metalock, next_lock, nnext_lock, prev_lock, saved_lock;
     EPG *epg;
     PAGE *pg, *ppg, *npg;
     db_pgno_t metapgno, npgno, nnext_pgno;

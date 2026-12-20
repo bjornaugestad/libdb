@@ -12,6 +12,9 @@
 #ifndef _DB_LOCK_H_
 #define _DB_LOCK_H_
 
+#include "dbinc/db_lock.h"
+#include "dbinc/db_lock_ilock.h"
+
 #include "dbinc/db_lock_hstat.h"
 #include "dbinc/db_lock_pstat.h"
 #include "dbinc/db_lock_stat.h"
@@ -67,32 +70,6 @@ extern "C" {
  */
 #define DB_LOCK_DEFPRIORITY 100
 #define DB_LOCK_MAXPRIORITY UINT32_MAX
-
-/*
- * Out of band value for a lock.  Locks contain an offset into a lock region,
- * so we use an invalid region offset to indicate an invalid or unset lock.
- */
-#define LOCK_INVALID INVALID_ROFF
-
-static inline int lock_isset(const DB_LOCK *lock)
-{
-    return lock->off != LOCK_INVALID;
-}
-
-static inline roff_t lock_init(DB_LOCK *lock)
-{
-    return lock->off = LOCK_INVALID;
-}
-
-/*
- * Identify a write lock for the purpose of counting locks
- * for the NUMWRITES option to deadlock detection.
- */
-static inline int lock_is_write(db_lockmode_t mode)
-{
-    return mode == DB_LOCK_WRITE || mode == DB_LOCK_WWRITE ||
-        mode == DB_LOCK_IWRITE || mode == DB_LOCK_IWR;
-}
 
 /*
  * Macros to lock/unlock the lock region as a whole. Mostly used for
@@ -307,7 +284,7 @@ typedef struct __db_lockobj {       /* SHARED */
                      * typical struct db lock structures so that
                      * we do not have to allocate them from
                      * shalloc at run-time. */
-    uint8_t objdata[sizeof(struct __db_ilock)];
+    uint8_t objdata[sizeof(struct db_lock_ilock)];
 } DB_LOCKOBJ;
 
 /*

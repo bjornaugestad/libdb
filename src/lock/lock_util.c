@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock_ilock.h"
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
 #include "dbinc/lock.h"
@@ -26,7 +27,7 @@
  * fast path the case where we think we are doing a hash on a struct db page/fileid
  * pair.  If the size is right, then we do the fast hash.
  *
- * We know that struct db uses DB_LOCK_ILOCK types for its lock objects.  The first
+ * We know that struct db uses struct db_lock_ilock types for its lock objects.  The first
  * four bytes are the 4-byte page number and the next DB_FILE_ID_LEN bytes
  * are a unique file id, where the first 4 bytes on UNIX systems are the file
  * inode number, and the first 4 bytes on Windows systems are the FileIndexLow
@@ -54,7 +55,7 @@
 
 uint32_t __lock_ohash(const struct db_dbt *dbt)
 {
-    if (dbt->size == sizeof(DB_LOCK_ILOCK))
+    if (dbt->size == sizeof(struct db_lock_ilock))
         FAST_HASH(dbt->data);
 
     return (__ham_func5(NULL, dbt->data, dbt->size));
@@ -65,7 +66,7 @@ uint32_t __lock_lhash(DB_LOCKOBJ *lock_obj)
 
     void *obj_data = SH_DBT_PTR(&lock_obj->lockobj);
 
-    if (lock_obj->lockobj.size == sizeof(DB_LOCK_ILOCK))
+    if (lock_obj->lockobj.size == sizeof(struct db_lock_ilock))
         FAST_HASH(obj_data);
 
     return (__ham_func5(NULL, obj_data, lock_obj->lockobj.size));

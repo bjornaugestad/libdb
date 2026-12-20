@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
@@ -719,16 +720,16 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
          *
          * Soundness.  The mutex is a pure blocking primitive with no
          * persistent identity: it carries no locker state, it is only
-         * ever copied into a DB_LOCK's mtx_lock so a waiter can block
+         * ever copied into a struct db_lock's mtx_lock so a waiter can block
          * on it (lock.c:1591, :1613), and it is held LOCKED for the
          * whole life of the locker (taken at create, dropped here).
          * The locker is unreachable at this point -- off its bucket
-         * chain, heldby empty, so no DB_LOCK references it -- so no
+         * chain, heldby empty, so no struct db_lock references it -- so no
          * other thread can observe the mutex between this unlock and
          * the next create's lock.  A recycled mutex and a freshly
          * allocated one are therefore indistinguishable to every
          * caller, which is exactly the property __mutex_refresh relies
-         * on for lock.c's DB_LOCK mutexes.
+         * on for lock.c's struct db_lock mutexes.
          *
          * The mutex lives in the MUTEX region, not in this locker and
          * not in any process's heap: mtx_locker is a db_mutex_t, which

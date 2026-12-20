@@ -56,6 +56,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_compact.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
@@ -1567,7 +1568,7 @@ void __ham_onpage_replace(struct db *dbp, PAGE *pagep, uint32_t ndx, int32_t off
  */
 int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, struct db_compact *c_data)
 {
-    DB_LOCK tlock, firstlock;
+    struct db_lock tlock, firstlock;
     struct db_lsn from_lsn;
     HASH_CURSOR *hcp, *cp;
     PAGE *to_pagep, *first_pagep, *from_pagep, *last_pagep, *next_pagep, *prev_pagep;
@@ -1910,7 +1911,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
 {
     DBC **carray, *tmp_dbc;
     struct db_dbt key, page_dbt;
-    DB_LOCK block;
+    struct db_lock block;
     struct db_lsn new_lsn;
     HASH_CURSOR *hcp, *cp;
     PAGE **pp, *old_pagep, *temp_pagep, *new_pagep, *next_pagep;
@@ -2512,7 +2513,7 @@ int __ham_add_ovflpage(DBC *dbc, PAGE **pp)
 
 int __ham_get_cpage(DBC *dbc, db_lockmode_t mode)
 {
-    DB_LOCK tmp_lock;
+    struct db_lock tmp_lock;
 
     struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;

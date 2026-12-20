@@ -42,6 +42,9 @@
 #include "dbinc/db_heap_rid.h"
 #include "dbinc/db_heap_stat.h"
 #include "dbinc/db_key_range.h"
+#include "dbinc/db_lock.h"
+#include "dbinc/db_lock_ilock.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_lock_hstat.h"
 #include "dbinc/db_lock_pstat.h"
 #include "dbinc/db_lock_stat.h"
@@ -60,94 +63,6 @@
 extern "C" {
 #endif
 
-
-/*******************************************************
- * Locking.
- *******************************************************/
-
-/*
- * Simple R/W lock modes and for multi-granularity intention locking.
- *
- * !!!
- * These values are NOT random, as they are used as an index into the lock
- * conflicts arrays, i.e., DB_LOCK_IWRITE must be == 3, and DB_LOCK_IREAD
- * must be == 4.
- */
-typedef enum {
-    DB_LOCK_NG=0,			/* Not granted. */
-    DB_LOCK_READ=1,			/* Shared/read. */
-    DB_LOCK_WRITE=2,		/* Exclusive/write. */
-    DB_LOCK_WAIT=3,			/* Wait for event */
-    DB_LOCK_IWRITE=4,		/* Intent exclusive/write. */
-    DB_LOCK_IREAD=5,		/* Intent to share/read. */
-    DB_LOCK_IWR=6,			/* Intent to read and write. */
-    DB_LOCK_READ_UNCOMMITTED=7,	/* Degree 1 isolation. */
-    DB_LOCK_WWRITE=8,		/* Was Written. */
-    DB_LOCK_SIREAD=9		/* Snapshot isolation read (SSI). */
-} db_lockmode_t;
-
-/*
- * Request types.
- */
-typedef enum {
-    DB_LOCK_DUMP=0,			/* Display held locks. */
-    DB_LOCK_GET=1,			/* Get the lock. */
-    DB_LOCK_GET_TIMEOUT=2,		/* Get lock with a timeout. */
-    DB_LOCK_INHERIT=3,		/* Pass locks to parent. */
-    DB_LOCK_PUT=4,			/* Release the lock. */
-    DB_LOCK_PUT_ALL=5,		/* Release locker's locks. */
-    DB_LOCK_PUT_OBJ=6,		/* Release locker's locks on obj. */
-    DB_LOCK_PUT_READ=7,		/* Release locker's read locks. */
-    DB_LOCK_TIMEOUT=8,		/* Force a txn to timeout. */
-    DB_LOCK_TRADE=9,		/* Trade locker ids on a lock. */
-    DB_LOCK_UPGRADE_WRITE=10	/* Upgrade writes for dirty reads. */
-} db_lockop_t;
-
-/*
- * Status of a lock.
- */
-typedef enum  {
-    DB_LSTAT_ABORTED=1,		/* Lock belongs to an aborted txn. */
-    DB_LSTAT_EXPIRED=2,		/* Lock has expired. */
-    DB_LSTAT_FREE=3,		/* Lock is unallocated. */
-    DB_LSTAT_HELD=4,		/* Lock is currently held. */
-    DB_LSTAT_PENDING=5,		/* Lock was waiting and has been
-                     * promoted; waiting for the owner
-                     * to run and upgrade it to held. */
-    DB_LSTAT_WAITING=6		/* Lock is on the wait queue. */
-}db_status_t;
-
-/*
- * DB_LOCK_ILOCK --
- *	Internal struct db access method lock.
- */
-struct __db_ilock { /* SHARED */
-    db_pgno_t pgno;			/* Page being locked. */
-    uint8_t fileid[DB_FILE_ID_LEN];/* File id. */
-    uint32_t type;			/* Type of lock. */
-};
-
-/*
- * DB_LOCK --
- *	The structure is allocated by the caller and filled in during a
- *	lock_get request (or a lock_vec/DB_LOCK_GET).
- */
-struct __db_lock_u { /* SHARED */
-    roff_t		off;		/* Offset of the lock in the region */
-    uint32_t	ndx;		/* Index of the object referenced by
-                     * this lock; used for locking. */
-    uint32_t	gen;		/* Generation number of this lock. */
-    db_lockmode_t	mode;		/* mode of this lock. */
-};
-
-/* Lock request structure. */
-struct __db_lockreq {
-    db_lockop_t	 op;		/* Operation. */
-    db_lockmode_t	 mode;		/* Requested mode. */
-    db_timeout_t	 timeout;	/* Time to expire lock. */
-    struct db_dbt		*obj;		/* Object being locked. */
-    DB_LOCK		 lock;		/* Lock returned. */
-};
 
 /*******************************************************
  * Logging.
@@ -649,7 +564,7 @@ struct db {
     DB_LOCKER *cur_locker;		/* Current handle lock holder. */
     DB_TXN *cur_txn;		/* Opening transaction. */
     DB_LOCKER *associate_locker;	/* Locker for struct db->associate call. */
-    DB_LOCK	 handle_lock;		/* Lock held on this handle. */
+    struct db_lock	 handle_lock;		/* Lock held on this handle. */
 
     time_t	 timestamp;		/* Handle timestamp for replication. */
     uint32_t fid_gen;		/* Rep generation number for fids. */
@@ -1019,8 +934,8 @@ struct __dbc {
     DB_LOCKER *lref;		/* Reference to default locker. */
     DB_LOCKER *locker;		/* Locker for this operation. */
     struct db_dbt	  lock_dbt;		/* struct db_dbt referencing lock. */
-    DB_LOCK_ILOCK lock;		/* Object to be locked. */
-    DB_LOCK	  mylock;		/* CDB lock held on this cursor. */
+    struct db_lock_ilock lock;		/* Object to be locked. */
+    struct db_lock	  mylock;		/* CDB lock held on this cursor. */
 
     DBTYPE	  dbtype;		/* Cursor type. */
 
@@ -1299,13 +1214,13 @@ struct __db_env {
     int  (*get_verbose) (DB_ENV *, uint32_t, int *);
     int  (*is_bigendian) (void);
     int  (*lock_detect) (DB_ENV *, uint32_t, uint32_t, int *);
-    int  (*lock_get) (DB_ENV *, uint32_t, uint32_t, struct db_dbt *, db_lockmode_t, DB_LOCK *);
+    int  (*lock_get) (DB_ENV *, uint32_t, uint32_t, struct db_dbt *, db_lockmode_t, struct db_lock *);
     int  (*lock_id) (DB_ENV *, uint32_t *);
     int  (*lock_id_free) (DB_ENV *, uint32_t);
-    int  (*lock_put) (DB_ENV *, DB_LOCK *);
+    int  (*lock_put) (DB_ENV *, struct db_lock *);
     int  (*lock_stat) (DB_ENV *, struct db_lock_stat **, uint32_t);
     int  (*lock_stat_print) (DB_ENV *, uint32_t);
-    int  (*lock_vec) (DB_ENV *, uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **);
+    int  (*lock_vec) (DB_ENV *, uint32_t, uint32_t, struct db_lockreq *, int, struct db_lockreq **);
     int  (*log_archive) (DB_ENV *, char **[], uint32_t);
     int  (*log_cursor) (DB_ENV *, DB_LOGC **, uint32_t);
     int  (*log_file) (DB_ENV *, const struct db_lsn *, char *, size_t);

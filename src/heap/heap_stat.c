@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_page.h"
 #include "dbinc/heap.h"
 #include "dbinc/lock.h"
@@ -24,7 +25,7 @@
  */
 int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
 {
-    DB_LOCK metalock;
+    struct db_lock metalock;
     int ret, t_ret, write_meta;
 
     struct db *dbp = dbc->dbp;
@@ -191,7 +192,7 @@ int __heap_stat(DBC *dbc, void *spp __attribute__((unused)), uint32_t flags __at
  */
 int __heap_traverse(DBC *dbc, int (*callback)(DBC *, PAGE *, void *, int *), void *cookie)
 {
-    DB_LOCK lock;
+    struct db_lock lock;
     PAGE *h;
     int already_put, ret, t_ret;
 

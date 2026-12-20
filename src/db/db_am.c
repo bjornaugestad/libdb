@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_heap_rid.h"
 #include "dbinc/db_retok.h"
 #include "dbinc/db_dbt.h"
@@ -101,7 +102,7 @@ int __db_cursor_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbty
 {
     DBC *dbc;
     DBC_INTERNAL *cp;
-    DB_LOCKREQ req;
+    struct db_lockreq req;
     db_threadid_t tid;
     int allocated, envlid, ret;
     pid_t pid;

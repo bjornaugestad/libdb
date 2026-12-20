@@ -47,6 +47,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
@@ -64,7 +65,7 @@ static int __bam_root(DBC *, EPG *);
 int __bam_split(DBC *dbc, void *arg, db_pgno_t *root_pgnop)
 {
     BTREE_CURSOR *cp;
-    DB_LOCK metalock, next_lock;
+    struct db_lock metalock, next_lock;
     enum { UP, DOWN } dir;
     int exact, level, ret;
 
@@ -204,7 +205,7 @@ static int __bam_root(DBC *dbc, EPG *cp)
 {
     struct db *dbp;
     struct db_dbt log_dbt, rootent[2];
-    DB_LOCK llock, rlock;
+    struct db_lock llock, rlock;
     struct db_lsn log_lsn;
     PAGE *lp, *rp;
     db_indx_t split;
@@ -328,7 +329,7 @@ err:
 static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
 {
     struct db_dbt log_dbt, rentry;
-    DB_LOCK rplock;
+    struct db_lock rplock;
     struct db_lsn log_lsn;
     PAGE *lp, *rp, *alloc_rp, *tp;
     db_indx_t split;

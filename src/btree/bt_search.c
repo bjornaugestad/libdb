@@ -51,6 +51,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -77,7 +78,7 @@ static int __bam_opt_descend (DBC *, const struct db_dbt *, db_pgno_t, BH_SAMPLE
  * so we will synchronize on that.
  */
 int __bam_get_root_page(DBC *dbc, db_pgno_t *rootp, PAGE **pagep, uint32_t get_mode,
-                        db_lockmode_t lock_mode, DB_LOCK *lockp)
+                        db_lockmode_t lock_mode, struct db_lock *lockp)
 {
     for (;;) {
         BTREE *t = dbc->dbp->bt_internal;
@@ -578,7 +579,7 @@ static int __bam_rsnap_child(DBC *dbc, const struct db_dbt *key, db_pgno_t *chil
  */
 int __bam_get_root(DBC *dbc, db_pgno_t root_pgno, int slevel, uint32_t flags, int *stack)
 {
-    DB_LOCK lock;
+    struct db_lock lock;
     PAGE *h;
     db_lockmode_t lock_mode;
     uint32_t get_mode;
@@ -785,7 +786,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const struct db_dbt *key, uint32
     BTREE *t;
     BTREE_CURSOR *cp;
     struct db *dbp;
-    DB_LOCK lock, saved_lock;
+    struct db_lock lock, saved_lock;
     DB_MPOOLFILE *mpf;
     ENV *env;
     PAGE *h, *parent_h;

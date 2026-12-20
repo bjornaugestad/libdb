@@ -13,10 +13,11 @@ CONFIG_HEADER := src/db_config.h
 PUBLIC_HEADERS := src/db.h $(addprefix src/dbinc/, \
 	db_btree_stat.h db_compact.h db_dbt.h db_distab.h db_env.h db_errno.h \
 	db_forwards.h db_hash_stat.h db_heap_rid.h db_heap_stat.h db_key_range.h \
-	db_limits.h db_lock_hstat.h db_lock_pstat.h db_lock_stat.h db_log_stat.h \
-	db_lsn.h db_mpool_fstat.h db_mpool_stat.h db_mutex.h db_queue_stat.h \
-	db_recops.h db_rep_stat.h db_repmgr_stat.h db_sequence_stat.h \
-	db_txn_token.h db_typedefs.h db_types.h db_version.h shqueue.h)
+	db_limits.h db_lock.h db_lock_hstat.h db_lock_ilock.h db_lock_pstat.h \
+	db_lock_stat.h db_lockreq.h db_log_stat.h db_lsn.h db_mpool_fstat.h \
+	db_mpool_stat.h db_mutex.h db_queue_stat.h db_recops.h db_rep_stat.h \
+	db_repmgr_stat.h db_sequence_stat.h db_txn_token.h db_typedefs.h \
+	db_types.h db_version.h shqueue.h)
 HEADERS := $(CONFIG_HEADER) src/db_int.h $(PUBLIC_HEADERS)
 
 # Keep clean separate from builds and installation.
@@ -208,9 +209,12 @@ OBJ = \
 	src/db/db_heap_rid.o \
 	src/db/db_heap_stat.o \
 	src/db/db_key_range.o \
+	src/db/db_lock.o \
 	src/db/db_lock_hstat.o \
+	src/db/db_lock_ilock.o \
 	src/db/db_lock_pstat.o \
 	src/db/db_lock_stat.o \
+	src/db/db_lockreq.o \
 	src/db/db_log_stat.o \
 	src/db/db_mpool_fstat.o \
 	src/db/db_mpool_stat.o \

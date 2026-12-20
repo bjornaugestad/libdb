@@ -14,6 +14,8 @@
 #ifndef _DB_REP_H_
 #define _DB_REP_H_
 
+#include "dbinc/db_lockreq.h"
+
 #include "dbinc/db_repmgr_stat.h"
 
 #include "dbinc/db_lsn.h"
@@ -1148,7 +1150,7 @@ typedef struct {
  */
 typedef struct {
     int n;
-    DB_LOCKREQ *reqs;
+    struct db_lockreq *reqs;
     struct db_dbt *objs;
 } linfo_t;
 

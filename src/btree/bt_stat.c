@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_key_range.h"
 #include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
@@ -29,7 +30,7 @@
  */
 int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
 {
-    DB_LOCK lock, metalock;
+    struct db_lock lock, metalock;
     int ret, t_ret, write_meta;
 
     struct db *dbp = dbc->dbp;
@@ -488,7 +489,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
-    DB_LOCK lock;
+    struct db_lock lock;
     PAGE *h;
     RINTERNAL *ri;
     db_indx_t indx, *inp;

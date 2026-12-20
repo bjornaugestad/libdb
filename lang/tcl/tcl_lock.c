@@ -15,6 +15,8 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
+#include "dbinc/db_lockreq.h"
 #include <tcl.h>
 #include "dbinc/tcl_db.h"
 
@@ -25,7 +27,7 @@
 static int      lock_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	_LockMode (Tcl_Interp *, Tcl_Obj *, db_lockmode_t *);
 static int	_GetThisLock (Tcl_Interp *, DB_ENV *, uint32_t, uint32_t, struct db_dbt *, db_lockmode_t, char *);
-static void	_LockPutInfo (Tcl_Interp *, db_lockop_t, DB_LOCK *, uint32_t, struct db_dbt *);
+static void	_LockPutInfo (Tcl_Interp *, db_lockop_t, struct db_lock *, uint32_t, struct db_dbt *);
 
 int
 tcl_LockDetect(interp, objc, objv, dbenv)
@@ -413,12 +415,12 @@ lock_Cmd(clientData, interp, objc, objv)
         LKPUT
     };
     DB_ENV *dbenv;
-    DB_LOCK *lock;
+    struct db_lock *lock;
     DBTCL_INFO *lkip;
     int cmdindex, result, ret;
 
     Tcl_ResetResult(interp);
-    lock = (DB_LOCK *)clientData;
+    lock = (struct db_lock *)clientData;
     lkip = _PtrToInfo((void *)lock);
     result = TCL_OK;
 
@@ -491,8 +493,8 @@ tcl_LockVec(interp, objc, objv, dbenv)
         LKTIMEOUT
     };
 
-    DB_LOCK *lock;
-    DB_LOCKREQ list;
+    struct db_lock *lock;
+    struct db_lockreq list;
     struct db_dbt obj;
     Tcl_Obj **myobjv, *res, *thisop;
     void *otmp;
@@ -502,7 +504,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
 
     result = TCL_OK;
     memset(newname, 0, MSG_SIZE);
-    memset(&list, 0, sizeof(DB_LOCKREQ));
+    memset(&list, 0, sizeof(struct db_lockreq));
     memset(&obj, 0, sizeof(struct db_dbt));
     flag = 0;
     freeobj = 0;
@@ -736,7 +738,7 @@ static void
 _LockPutInfo(interp, op, lock, lockid, objp)
     Tcl_Interp *interp;
     db_lockop_t op;
-    DB_LOCK *lock;
+    struct db_lock *lock;
     uint32_t lockid;
     struct db_dbt *objp;
 {
@@ -770,7 +772,7 @@ _GetThisLock(interp, dbenv, lockid, flag, objp, mode, newname)
     char *newname;			/* New command name */
 {
     DBTCL_INFO *envip, *ip;
-    DB_LOCK *lock;
+    struct db_lock *lock;
     int result, ret;
 
     result = TCL_OK;
@@ -787,7 +789,7 @@ _GetThisLock(interp, dbenv, lockid, flag, objp, mode, newname)
             TCL_STATIC);
         return TCL_ERROR;
     }
-    ret = __os_malloc(dbenv->env, sizeof(DB_LOCK), &lock);
+    ret = __os_malloc(dbenv->env, sizeof(struct db_lock), &lock);
     if (ret != 0) {
         Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
         return TCL_ERROR;

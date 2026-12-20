@@ -8,6 +8,8 @@
 #ifndef _db_ext_h_
 #define _db_ext_h_
 
+#include "dbinc/db_lock.h"
+
 #include "dbinc/db_compact.h"
 
 #include "dbinc/db_key_range.h"
@@ -183,7 +185,7 @@ int __db_txn_auto_resolve(ENV *, DB_TXN *, int, int);
 int __db_join(struct db *, DBC **, DBC **, uint32_t);
 int __db_join_close(DBC *);
 int __db_secondary_corrupt(struct db *);
-int __db_new(DBC *, uint32_t, DB_LOCK *, PAGE **);
+int __db_new(DBC *, uint32_t, struct db_lock *, PAGE **);
 int __db_free(DBC *, PAGE *, uint32_t);
 void __db_freelist_pos(db_pgno_t, db_pgno_t *, uint32_t, uint32_t *);
 void __db_freelist_sort(db_pglist_t *, uint32_t);
@@ -192,14 +194,14 @@ int __db_pg_truncate(DBC *, DB_TXN *, db_pglist_t *, struct db_compact *, uint32
 int __db_free_truncate(struct db *, DB_THREAD_INFO *, DB_TXN *, uint32_t, struct db_compact *, db_pglist_t **,
                        uint32_t *, db_pgno_t *);
 int __db_lprint(DBC *);
-int __db_lget(DBC *, int, db_pgno_t, db_lockmode_t, uint32_t, DB_LOCK *);
+int __db_lget(DBC *, int, db_pgno_t, db_lockmode_t, uint32_t, struct db_lock *);
 #ifndef NDEBUG
 int __db_haslock(ENV *, DB_LOCKER *, DB_MPOOLFILE *, db_pgno_t, db_lockmode_t, uint32_t);
 #endif
 #ifndef NDEBUG
 int __db_has_pagelock(ENV *, DB_LOCKER *, DB_MPOOLFILE *, PAGE *, db_lockmode_t);
 #endif
-int __db_lput(DBC *, DB_LOCK *);
+int __db_lput(DBC *, struct db_lock *);
 int __db_create_internal(struct db **, ENV *, uint32_t);
 int __dbh_am_chk(struct db *, uint32_t);
 int __db_get_flags(struct db *, uint32_t *);

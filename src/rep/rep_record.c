@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
@@ -1428,7 +1429,7 @@ int __rep_process_txn(ENV *env, struct db_dbt *rec)
 {
     struct db_dbt data_dbt, *lock_dbt;
     DB_LOCKER *locker;
-    DB_LOCKREQ req, *lvp;
+    struct db_lockreq req, *lvp;
     struct db_lsn prev_lsn, *lsnp;
     DB_THREAD_INFO *ip;
     LSN_COLLECTION lc;

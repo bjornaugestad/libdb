@@ -15,6 +15,8 @@
 #ifndef _DB_TCL_DB_H_
 #define _DB_TCL_DB_H_
 
+#include "dbinc/db_lock.h"
+
 #include "dbinc/db_compact.h"
 
 #include "dbinc/db_txn_token.h"
@@ -105,7 +107,7 @@ typedef struct dbtcl_info {
         struct db *dbp;
         DBC *dbcp;
         DB_ENV *envp;
-        DB_LOCK *lock;
+        struct db_lock *lock;
         DB_LOGC *logc;
         DB_MPOOLFILE *mp;
         DB_TXN *txnp;
@@ -198,7 +200,7 @@ extern DBTCL_GLOBAL __dbtcl_global;
 #define NAME_TO_DB(name) (struct db *)_NameToPtr((name))
 #define NAME_TO_DBC(name) (DBC *)_NameToPtr((name))
 #define NAME_TO_ENV(name) (DB_ENV *)_NameToPtr((name))
-#define NAME_TO_LOCK(name) (DB_LOCK *)_NameToPtr((name))
+#define NAME_TO_LOCK(name) (struct db_lock *)_NameToPtr((name))
 #define NAME_TO_MP(name) (DB_MPOOLFILE *)_NameToPtr((name))
 #define NAME_TO_TXN(name) (DB_TXN *)_NameToPtr((name))
 #define NAME_TO_SEQUENCE(name) (DB_SEQUENCE *)_NameToPtr((name))

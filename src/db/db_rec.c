@@ -15,6 +15,8 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
@@ -2454,8 +2456,8 @@ int __db_merge_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_re
     BTREE *bt;
     BKEYDATA *bk;
     struct rec_state rec;
-    DB_LOCK handle_lock;
-    DB_LOCKREQ request;
+    struct db_lock handle_lock;
+    struct db_lockreq request;
     HASH *ht;
     PAGE *pagep;
     db_indx_t indx, *ninp, *pinp;

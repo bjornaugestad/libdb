@@ -50,6 +50,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
@@ -271,7 +272,7 @@ wrong_type:
 int __bam_read_root(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgno, uint32_t flags __attribute__((unused)))
 {
     DBC *dbc;
-    DB_LOCK metalock;
+    struct db_lock metalock;
     int ret, t_ret;
 
     BTMETA *meta = NULL;
@@ -544,7 +545,7 @@ err:
  */
 int __bam_new_subdb(struct db *mdbp, struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
-    DB_LOCK metalock;
+    struct db_lock metalock;
     int ret, t_ret;
 
     ENV *env = mdbp->env;

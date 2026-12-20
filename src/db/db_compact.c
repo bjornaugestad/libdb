@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_compact.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
@@ -297,7 +298,7 @@ static int __db_setup_freelist(struct db *dbp, db_pglist_t *list, uint32_t nelem
 
 static int __db_free_freelist(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
-    DB_LOCK lock;
+    struct db_lock lock;
     int auto_commit, ret, t_ret;
 
     lock_init(&lock);
@@ -363,7 +364,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     BTREE_CURSOR *cp;
     struct db_dbt data, *dp, hdr;
     struct db_lsn lsn;
-    DB_LOCK lock;
+    struct db_lock lock;
     EPG *epg;
     PAGE *newpage;
     db_pgno_t oldpgno, *pgnop;
@@ -549,7 +550,7 @@ err:
  */
 int __db_truncate_overflow(DBC *dbc, db_pgno_t pgno, PAGE **ppg, struct db_compact *c_data, int *pgs_donep)
 {
-    DB_LOCK lock;
+    struct db_lock lock;
     db_pgno_t ppgno;
     int have_lock, ret, t_ret;
 
@@ -674,7 +675,7 @@ int __db_find_free(DBC *dbc, uint32_t type, uint32_t size, db_pgno_t bstart, db_
 {
     DBMETA *meta = NULL;
     struct db_dbt listdbt;
-    DB_LOCK metalock;
+    struct db_lock metalock;
     struct db_lsn lsn;
     PAGE *page = NULL, *freepg;
     uint32_t i, j, start, nelems = 0;
@@ -829,7 +830,7 @@ err:
 int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
 {
     struct db *dbp = dbc->dbp;
-    DB_LOCK npl, ppl;
+    struct db_lock npl, ppl;
     struct db_lsn *nlsnp = NULL, *plsnp = NULL, ret_lsn;
     DB_MPOOLFILE *mpf = dbp->mpf;
     PAGE *np = NULL, *pp = NULL;
@@ -923,7 +924,7 @@ int __db_move_metadata(DBC *dbc, DBMETA **metap, struct db_compact *c_data, int 
 {
     BTREE *bt;
     struct db *dbp, *mdbp;
-    DB_LOCK handle_lock;
+    struct db_lock handle_lock;
     DB_LOCKER *lock_locker;
     DB_TXN *lock_txn;
     HASH *ht;

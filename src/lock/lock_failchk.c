@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/lock.h"
 #include "dbinc/txn.h"
 
@@ -27,7 +28,7 @@ int __lock_failchk(ENV *env)
     DB_ENV *dbenv;
     DB_LOCKER *lip;
     DB_LOCKREGION *lrp;
-    DB_LOCKREQ request;
+    struct db_lockreq request;
     DB_LOCKTAB *lt;
     struct __db_lock *lp;
     uint32_t i;

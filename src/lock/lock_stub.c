@@ -12,6 +12,8 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/lock.h"
 
@@ -153,7 +155,7 @@ DB_ENV *dbenv;
 uint32_t locker, flags;
 struct db_dbt *obj;
 db_lockmode_t lock_mode;
-DB_LOCK *lock;
+struct db_lock *lock;
 {
     return (__db_nolocking(dbenv->env));
 }
@@ -174,7 +176,7 @@ uint32_t id;
 
 int __lock_put_pp(dbenv, lock)
 DB_ENV *dbenv;
-DB_LOCK *lock;
+struct db_lock *lock;
 {
     return (__db_nolocking(dbenv->env));
 }
@@ -198,7 +200,7 @@ int __lock_vec_pp(dbenv, locker, flags, list, nlist, elistp)
 DB_ENV *dbenv;
 uint32_t locker, flags;
 int nlist;
-DB_LOCKREQ *list, **elistp;
+struct db_lockreq *list, **elistp;
 {
     return (__db_nolocking(dbenv->env));
 }
@@ -307,7 +309,7 @@ uint32_t flags;
 
 int __lock_put(env, lock)
 ENV *env;
-DB_LOCK *lock;
+struct db_lock *lock;
 {
     return 0;
 }
@@ -317,7 +319,7 @@ ENV *env;
 DB_LOCKER *sh_locker;
 uint32_t flags;
 int nlist;
-DB_LOCKREQ *list, **elistp;
+struct db_lockreq *list, **elistp;
 {
     return 0;
 }
@@ -328,7 +330,7 @@ DB_LOCKER *locker;
 uint32_t flags;
 const struct db_dbt *obj;
 db_lockmode_t lock_mode;
-DB_LOCK *lock;
+struct db_lock *lock;
 {
     return 0;
 }
@@ -400,7 +402,7 @@ DB_LOCKER *sh_locker;
 
 int __lock_downgrade(env, lock, new_mode, flags)
 ENV *env;
-DB_LOCK *lock;
+struct db_lock *lock;
 db_lockmode_t new_mode;
 uint32_t flags;
 {
@@ -471,6 +473,6 @@ const struct db_dbt *obj;
 
 int __lock_change(env, old_lock, new_lock)
 ENV *env;
-DB_LOCK *old_lock, *new_lock;
+struct db_lock *old_lock, *new_lock;
 {
 }

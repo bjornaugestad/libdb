@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_txn_token.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -38,7 +39,7 @@ static int __cdsgroup_abort(DB_TXN *txn)
 static int __cdsgroup_commit( DB_TXN *txn, uint32_t flags __attribute__((unused)))
 {
     DB_LOCKER *locker;
-    DB_LOCKREQ lreq;
+    struct db_lockreq lreq;
     int ret, t_ret;
 
     ENV *env = txn->mgrp->env;

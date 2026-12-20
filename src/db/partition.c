@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_compact.h"
 #include "dbinc/db_key_range.h"
 #include "dbinc/db_env.h"
@@ -401,7 +402,7 @@ err:
  */
 static int __partition_chk_meta(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
-    DB_LOCK metalock;
+    struct db_lock metalock;
     int ret, t_ret;
 
     DBC *dbc = NULL;

@@ -15,6 +15,9 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
+#include "dbinc/db_lock_ilock.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -38,7 +41,7 @@ static int __fop_ondisk_swap __P((struct db *, struct db *, DB_TXN *, const char
 /*
  * Acquire the environment meta-data lock.  The parameters are the
  * environment (ENV), the locker id to use in acquiring the lock (ID)
- * and a pointer to a DB_LOCK.
+ * and a pointer to a struct db_lock.
  *
  * !!!
  * Turn off locking for Critical Path.  The application must do its own
@@ -96,12 +99,12 @@ static int __fop_ondisk_swap __P((struct db *, struct db *, DB_TXN *, const char
  * as a lock_vec call that releases the environment lock before acquiring the
  * handle lock.
  */
-int __fop_lock_handle(ENV *env, struct db *dbp, DB_LOCKER *locker, db_lockmode_t mode, DB_LOCK *elockp,
+int __fop_lock_handle(ENV *env, struct db *dbp, DB_LOCKER *locker, db_lockmode_t mode, struct db_lock *elockp,
     uint32_t flags)
 {
     struct db_dbt fileobj;
-    DB_LOCKREQ reqs[2], *ereq;
-    DB_LOCK_ILOCK lock_desc;
+    struct db_lockreq reqs[2], *ereq;
+    struct db_lock_ilock lock_desc;
     int ret;
 
     if (!env_locking_on(env) || f_isset(dbp->flags, DB_AM_COMPENSATE | DB_AM_RECOVER))
@@ -194,7 +197,7 @@ int __fop_file_setup(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char
 {
     DBTYPE save_type;
     DB_FH *fhp;
-    DB_LOCK elock;
+    struct db_lock elock;
     DB_LOCKER *locker;
     DB_TXN *stxn;
     ENV *env;
@@ -919,7 +922,7 @@ err:
 int __fop_remove_setup( struct db *dbp, DB_TXN *txn, const char *name, uint32_t flags)
 {
     DB_FH *fhp;
-    DB_LOCK elock;
+    struct db_lock elock;
     ENV *env;
     uint8_t mbuf[DBMETASIZE];
 
@@ -1181,7 +1184,7 @@ err:
  */
 int __fop_dbrename(struct db *dbp, const char *old, const char *new)
 {
-    DB_LOCK elock;
+    struct db_lock elock;
     int ret, t_ret;
 
     ENV *env = dbp->env;
@@ -1417,7 +1420,7 @@ static int __fop_ondisk_swap( struct db *dbp, struct db *tmpdbp, DB_TXN *txn, co
 {
     struct db_dbt fiddbt, namedbt, tmpdbt;
     DB_FH *fhp;
-    DB_LOCK elock;
+    struct db_lock elock;
     struct db_lsn lsn;
     DB_TXN *parent;
     ENV *env;
@@ -1604,7 +1607,7 @@ static int __fop_inmem_swap(struct db *olddbp, struct db *backdbp, DB_TXN *txn, 
 {
     struct db *tmpdbp;
     struct db_dbt fid_dbt, n1_dbt, n2_dbt;
-    DB_LOCK elock;
+    struct db_lock elock;
     struct db_lsn lsn;
     int ret, t_ret;
 

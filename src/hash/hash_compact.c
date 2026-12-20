@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_compact.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
@@ -376,7 +377,7 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, struct db_compact *c
  */
 int __ham_compact_hash(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_compact *c_data)
 {
-    DB_LOCK lock;
+    struct db_lock lock;
     db_pgno_t free_pgno, last_pgno, pgno, start_pgno;
     int flags, local_txn, pgs_done, ret, t_ret;
     uint32_t bucket, i, size;

@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/heap.h"
@@ -24,7 +25,7 @@
  */
 int __heap_truncate(DBC *dbc, uint32_t *countp)
 {
-    DB_LOCK lock, meta_lock;
+    struct db_lock lock, meta_lock;
     struct db_dbt log_dbt;
     HEAPHDR *hdr;
     HEAPMETA *meta;

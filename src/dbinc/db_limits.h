@@ -14,6 +14,19 @@
 #define	US_PER_SEC	1000000		/* Microseconds in a second */
 #define	MS_PER_SEC	1000		/* Milliseconds in a second */
 
+/*
+ * Nothing can live at region offset 0, because, in all cases, that's where
+ * we store *something*.  Lots of code needs an out-of-band value for region
+ * offsets, so we use 0.
+ */
+#define INVALID_ROFF 0
+
+/*
+ * Out of band value for a lock.  Locks contain an offset into a lock region,
+ * so we use an invalid region offset to indicate an invalid or unset lock.
+ */
+#define LOCK_INVALID INVALID_ROFF
+
 /* Basic page and record limits. */
 #define	DB_MAX_PAGES	0xffffffff	/* >= # of pages in a file */
 #define	DB_MAX_RECORDS	0xffffffff	/* >= # of records in a tree */

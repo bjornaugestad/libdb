@@ -50,6 +50,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
@@ -421,7 +422,7 @@ err:
  */
 int __ham_new_subdb(struct db *mdbp, struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
-    DB_LOCK lock, metalock, mmlock;
+    struct db_lock lock, metalock, mmlock;
     PAGE *h;
     int i, ret, t_ret;
 

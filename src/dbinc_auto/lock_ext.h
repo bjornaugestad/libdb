@@ -6,27 +6,30 @@
 #ifndef _lock_ext_h_
 #define _lock_ext_h_
 
+#include "dbinc/db_lock.h"
+#include "dbinc/db_lockreq.h"
+
 #include "dbinc/db_lock_stat.h"
 
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
-int __lock_vec_pp(DB_ENV *, uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **);
+int __lock_vec_pp(DB_ENV *, uint32_t, uint32_t, struct db_lockreq *, int, struct db_lockreq **);
 int __lock_sicleanup(ENV *);
 int __lock_sicommit(ENV *, DB_LOCKER *, int);
-int __lock_vec(ENV *, DB_LOCKER *, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **);
-int __lock_get_pp(DB_ENV *, uint32_t, uint32_t, struct db_dbt *, db_lockmode_t, DB_LOCK *);
-int __lock_get(ENV *, DB_LOCKER *, uint32_t, const struct db_dbt *, db_lockmode_t, DB_LOCK *);
+int __lock_vec(ENV *, DB_LOCKER *, uint32_t, struct db_lockreq *, int, struct db_lockreq **);
+int __lock_get_pp(DB_ENV *, uint32_t, uint32_t, struct db_dbt *, db_lockmode_t, struct db_lock *);
+int __lock_get(ENV *, DB_LOCKER *, uint32_t, const struct db_dbt *, db_lockmode_t, struct db_lock *);
 int __lock_get_internal(DB_LOCKTAB *, DB_LOCKER *, uint32_t, const struct db_dbt *, db_lockmode_t,
-                        db_timeout_t, DB_LOCK *);
-int __lock_put_pp(DB_ENV *, DB_LOCK *);
-int __lock_put(ENV *, DB_LOCK *);
-int __lock_downgrade(ENV *, DB_LOCK *, db_lockmode_t, uint32_t);
+                        db_timeout_t, struct db_lock *);
+int __lock_put_pp(DB_ENV *, struct db_lock *);
+int __lock_put(ENV *, struct db_lock *);
+int __lock_downgrade(ENV *, struct db_lock *, db_lockmode_t, uint32_t);
 int __lock_locker_same_family(ENV *, DB_LOCKER *, DB_LOCKER *, int *);
 int __lock_wakeup(ENV *, const struct db_dbt *);
 int __lock_promote(DB_LOCKTAB *, DB_LOCKOBJ *, int *, uint32_t);
-int __lock_change(ENV *, DB_LOCK *, DB_LOCK *);
+int __lock_change(ENV *, struct db_lock *, struct db_lock *);
 int __lock_detect_pp(DB_ENV *, uint32_t, uint32_t, int *);
 int __lock_detect(ENV *, uint32_t, int *);
 int __lock_failchk(ENV *);

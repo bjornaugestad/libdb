@@ -7,6 +7,8 @@
 #ifndef _txn_ext_h_
 #define _txn_ext_h_
 
+#include "dbinc/db_lock.h"
+
 #include "dbinc/db_txn_token.h"
 
 #if defined(__cplusplus)
@@ -85,8 +87,8 @@ int __txn_stat_print(ENV *, uint32_t);
 int __txn_closeevent(ENV *, DB_TXN *, struct db *);
 int __txn_remevent(ENV *, DB_TXN *, const char *, uint8_t *, int);
 void __txn_remrem(ENV *, DB_TXN *, const char *);
-int __txn_lockevent(ENV *, DB_TXN *, struct db *, DB_LOCK *, DB_LOCKER *);
-void __txn_remlock(ENV *, DB_TXN *, DB_LOCK *, DB_LOCKER *);
+int __txn_lockevent(ENV *, DB_TXN *, struct db *, struct db_lock *, DB_LOCKER *);
+void __txn_remlock(ENV *, DB_TXN *, struct db_lock *, DB_LOCKER *);
 int __txn_doevents(ENV *, DB_TXN *, int, int);
 int __txn_fname_recorded(ENV *, DB_TXN *, FNAME *);
 int __txn_record_fname(ENV *, DB_TXN *, FNAME *);

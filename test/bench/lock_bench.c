@@ -62,7 +62,7 @@ static void *worker_main(void *arg)
 {
     worker *w = arg;
     struct db_dbt obj;
-    DB_LOCK lock;
+    struct db_lock lock;
     uint32_t key, base;
     uint64_t i = 0;
     int ret;

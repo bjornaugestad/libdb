@@ -158,12 +158,12 @@ static void lm_env_open(void)
 
 /*
  *	Build a lock object.  Real page locks are DB_LOCK_ILOCKs, and
- *	__lock_fix_list treats an object of exactly sizeof(DB_LOCK_ILOCK) as a
+ *	__lock_fix_list treats an object of exactly sizeof(struct db_lock_ilock) as a
  *	page lock to be coalesced by fileid.  Using genuine ILOCKs is what
  *	drives that coalescing code, so the tier uses them rather than opaque
  *	blobs.
  */
-static void lm_obj(struct db_dbt *dbt, DB_LOCK_ILOCK *ilock, uint8_t fileid, db_pgno_t pgno, uint32_t type)
+static void lm_obj(struct db_dbt *dbt, struct db_lock_ilock *ilock, uint8_t fileid, db_pgno_t pgno, uint32_t type)
 {
     memset(ilock, 0, sizeof(*ilock));
     memset(ilock->fileid, fileid, DB_FILE_ID_LEN);
@@ -181,9 +181,9 @@ static void lm_obj(struct db_dbt *dbt, DB_LOCK_ILOCK *ilock, uint8_t fileid, db_
  */
 static void section_modes(void)
 {
-    DB_LOCK lock;
-    DB_LOCKREQ req;
-    DB_LOCK_ILOCK ilock;
+    struct db_lock lock;
+    struct db_lockreq req;
+    struct db_lock_ilock ilock;
     struct db_dbt obj;
     uint32_t locker;
     int i, rc;
@@ -245,8 +245,8 @@ static void section_modes(void)
  */
 static int conflict_probe(int held, int wanted, db_pgno_t pgno, int *rc_out)
 {
-    DB_LOCK hl, wl;
-    DB_LOCK_ILOCK ilock;
+    struct db_lock hl, wl;
+    struct db_lock_ilock ilock;
     struct db_dbt obj;
     uint32_t la, lb;
     int rc;
@@ -357,9 +357,9 @@ static void section_conflicts(void)
 static int list_shape(db_lockop_t op, const char *opname, int nwrite, int nsiread, int nread,
                       db_pgno_t base)
 {
-    DB_LOCK locks[LIST_MAXLOCK];
-    DB_LOCKREQ req;
-    DB_LOCK_ILOCK ilock[LIST_MAXLOCK];
+    struct db_lock locks[LIST_MAXLOCK];
+    struct db_lockreq req;
+    struct db_lock_ilock ilock[LIST_MAXLOCK];
     struct db_dbt objs[LIST_MAXLOCK], objlist;
     uint32_t locker;
     int i, n, rc;

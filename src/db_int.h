@@ -38,6 +38,7 @@
 #include <unistd.h>
 
 #include "db.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_limits.h"
 
 #include "dbinc/queue.h"
@@ -514,7 +515,7 @@ struct __dbc_internal {
     uint32_t stream_off;         /* Current offset. */
     db_pgno_t stream_curr_pgno;  /* Current overflow page. */
 
-    DB_LOCK lock;              /* Cursor lock. */
+    struct db_lock lock;              /* Cursor lock. */
     db_lockmode_t lock_mode;    /* Lock mode. */
 };
 

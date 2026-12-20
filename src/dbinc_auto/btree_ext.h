@@ -6,6 +6,8 @@
 #ifndef _btree_ext_h_
 #define _btree_ext_h_
 
+#include "dbinc/db_lock.h"
+
 #include "dbinc/db_compact.h"
 
 #include "dbinc/db_key_range.h"
@@ -112,8 +114,8 @@ int __bam_adjust(DBC *, int32_t);
 int __bam_nrecs(DBC *, db_recno_t *);
 db_recno_t __bam_total(struct db *, PAGE *);
 int __bam_get_root(DBC *, db_pgno_t, int, uint32_t, int *);
-int __bam_get_root_page(DBC *, db_pgno_t *, PAGE **, uint32_t, db_lockmode_t, DB_LOCK *);
-int __bam_try_lock(DBC *, DBC *, db_pgno_t, db_pgno_t *, DB_LOCK *, db_lockmode_t, bool *);
+int __bam_get_root_page(DBC *, db_pgno_t *, PAGE **, uint32_t, db_lockmode_t, struct db_lock *);
+int __bam_try_lock(DBC *, DBC *, db_pgno_t, db_pgno_t *, struct db_lock *, db_lockmode_t, bool *);
 int __bam_search(DBC *, db_pgno_t, const struct db_dbt *, uint32_t, int, db_recno_t *, int *);
 int __bam_stkrel(DBC *, uint32_t);
 int __bam_stkgrow(ENV *, BTREE_CURSOR *);

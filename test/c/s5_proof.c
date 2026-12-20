@@ -109,7 +109,7 @@ static int dump_lockers(ENV *env, const char *tag)
     DB_LOCKER *lip;
     DB_LOCKREGION *lrp;
     DB_LOCKTAB *lt;
-    DB_LOCK *lp_unused;
+    struct db_lock *lp_unused;
     DB_THREAD_INFO *ip;
     struct __db_lock *lp;
     uint32_t i;

@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -194,7 +195,7 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
 int __bam_dpages(DBC *dbc, int use_top, int flags)
 {
     struct db_dbt a, b;
-    DB_LOCK c_lock, p_lock;
+    struct db_lock c_lock, p_lock;
     EPG *stack_epg;
     PAGE *child, *parent;
     db_pgno_t pgno, root_pgno;

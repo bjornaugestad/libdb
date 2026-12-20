@@ -637,7 +637,7 @@ public:
 	virtual int lock_stat(struct db_lock_stat **statp, uint32_t flags);
 	virtual int lock_stat_print(uint32_t flags);
 	virtual int lock_vec(uint32_t locker, uint32_t flags,
-		     DB_LOCKREQ list[], int nlist, DB_LOCKREQ **elistp);
+		     struct db_lockreq list[], int nlist, struct db_lockreq **elistp);
 
 	// Log functions
 	//
@@ -898,8 +898,8 @@ protected:
 	// since its contained class is not allocated by db.
 	// (see comment at top)
 
-	DbLock(DB_LOCK);
-	DB_LOCK lock_;
+	DbLock(struct db_lock);
+	struct db_lock lock_;
 };
 
 //

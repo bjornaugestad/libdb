@@ -159,13 +159,13 @@ struct __db_env;	typedef struct __db_env DB_ENV;
 struct db_hash_stat;
 struct db_heap_rid;
 struct db_heap_stat;
-struct __db_ilock;	typedef struct __db_ilock DB_LOCK_ILOCK;
+struct db_lock_ilock;
 struct db_lock_hstat;
 struct db_lock_pstat;
 struct db_lock_stat;
-struct __db_lock_u;	typedef struct __db_lock_u DB_LOCK;
+struct db_lock;
 struct __db_locker;	typedef struct __db_locker DB_LOCKER;
-struct __db_lockreq;	typedef struct __db_lockreq DB_LOCKREQ;
+struct db_lockreq;
 struct __db_locktab;	typedef struct __db_locktab DB_LOCKTAB;
 struct __db_log;	typedef struct __db_log DB_LOG;
 struct __db_log_cursor;	typedef struct __db_log_cursor DB_LOGC;
@@ -427,10 +427,10 @@ struct db_lock_pstat { /* SHARED */
 };
 
 /*
- * DB_LOCK_ILOCK --
+ * struct db_lock_ilock --
  *	Internal DB access method lock.
  */
-struct __db_ilock { /* SHARED */
+struct db_lock_ilock { /* SHARED */
 	db_pgno_t pgno;			/* Page being locked. */
 	uint8_t fileid[DB_FILE_ID_LEN];/* File id. */
 #define	DB_HANDLE_LOCK		1
@@ -441,11 +441,11 @@ struct __db_ilock { /* SHARED */
 };
 
 /*
- * DB_LOCK --
+ * struct db_lock --
  *	The structure is allocated by the caller and filled in during a
  *	lock_get request (or a lock_vec/DB_LOCK_GET).
  */
-struct __db_lock_u { /* SHARED */
+struct db_lock { /* SHARED */
 	roff_t		off;		/* Offset of the lock in the region */
 	uint32_t	ndx;		/* Index of the object referenced by
 					 * this lock; used for locking. */
@@ -454,12 +454,12 @@ struct __db_lock_u { /* SHARED */
 };
 
 /* Lock request structure. */
-struct __db_lockreq {
+struct db_lockreq {
 	db_lockop_t	 op;		/* Operation. */
 	db_lockmode_t	 mode;		/* Requested mode. */
 	db_timeout_t	 timeout;	/* Time to expire lock. */
 	DBT		*obj;		/* Object being locked. */
-	DB_LOCK		 lock;		/* Lock returned. */
+	struct db_lock		 lock;		/* Lock returned. */
 };
 
 /*******************************************************
@@ -1466,7 +1466,7 @@ struct __db {
 	DB_LOCKER *cur_locker;		/* Current handle lock holder. */
 	DB_TXN *cur_txn;		/* Opening transaction. */
 	DB_LOCKER *associate_locker;	/* Locker for DB->associate call. */
-	DB_LOCK	 handle_lock;		/* Lock held on this handle. */
+	struct db_lock	 handle_lock;		/* Lock held on this handle. */
 
 	time_t	 timestamp;		/* Handle timestamp for replication. */
 	uint32_t fid_gen;		/* Rep generation number for fids. */
@@ -1955,8 +1955,8 @@ struct __dbc {
 	DB_LOCKER *lref;		/* Reference to default locker. */
 	DB_LOCKER *locker;		/* Locker for this operation. */
 	DBT	  lock_dbt;		/* DBT referencing lock. */
-	DB_LOCK_ILOCK lock;		/* Object to be locked. */
-	DB_LOCK	  mylock;		/* CDB lock held on this cursor. */
+	struct db_lock_ilock lock;		/* Object to be locked. */
+	struct db_lock	  mylock;		/* CDB lock held on this cursor. */
 
 	DBTYPE	  dbtype;		/* Cursor type. */
 
@@ -2399,14 +2399,14 @@ struct __db_env {
 	int  (*is_bigendian) __P((void));
 	int  (*lock_detect) __P((DB_ENV *, uint32_t, uint32_t, int *));
 	int  (*lock_get) __P((DB_ENV *,
-		uint32_t, uint32_t, DBT *, db_lockmode_t, DB_LOCK *));
+		uint32_t, uint32_t, DBT *, db_lockmode_t, struct db_lock *));
 	int  (*lock_id) __P((DB_ENV *, uint32_t *));
 	int  (*lock_id_free) __P((DB_ENV *, uint32_t));
-	int  (*lock_put) __P((DB_ENV *, DB_LOCK *));
+	int  (*lock_put) __P((DB_ENV *, struct db_lock *));
 	int  (*lock_stat) __P((DB_ENV *, struct db_lock_stat **, uint32_t));
 	int  (*lock_stat_print) __P((DB_ENV *, uint32_t));
 	int  (*lock_vec) __P((DB_ENV *,
-		uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
+		uint32_t, uint32_t, struct db_lockreq *, int, struct db_lockreq **));
 	int  (*log_archive) __P((DB_ENV *, char **[], uint32_t));
 	int  (*log_cursor) __P((DB_ENV *, DB_LOGC **, uint32_t));
 	int  (*log_file) __P((DB_ENV *, const DB_LSN *, char *, size_t));

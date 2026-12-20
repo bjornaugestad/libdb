@@ -43,6 +43,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -55,7 +56,7 @@
 int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *exactp)
 {
     BINTERNAL *bi;
-    DB_LOCK lock;
+    struct db_lock lock;
     RINTERNAL *ri;
     db_indx_t adjust, deloffset, indx, top;
     db_pgno_t pg;
@@ -399,7 +400,7 @@ int __bam_adjust(DBC *dbc, int32_t adjust)
  */
 int __bam_nrecs(DBC *dbc, db_recno_t *rep)
 {
-    DB_LOCK lock;
+    struct db_lock lock;
     PAGE *h;
     int ret, t_ret;
 

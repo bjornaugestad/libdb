@@ -51,6 +51,9 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
+#include "dbinc/db_lock_ilock.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_compact.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
@@ -84,9 +87,9 @@ static void __db_init_meta(struct db *dbp, void *p, db_pgno_t pgno, uint32_t pgt
 /*
  *	Get a new page, preferably from the freelist.
  */
-int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
+int __db_new(DBC *dbc, uint32_t type, struct db_lock *lockp, PAGE **pagepp)
 {
-    DB_LOCK metalock;
+    struct db_lock metalock;
     struct db_lsn lsn;
     db_pgno_t last, *list, pgno, newnext;
     int extend, hash, ret;
@@ -371,7 +374,7 @@ err:
 int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
 {
     struct db_dbt ddbt, ldbt;
-    DB_LOCK metalock;
+    struct db_lock metalock;
     struct db_lsn *lsnp;
     db_pgno_t last_pgno, next_pgno, pgno, prev_pgno;
     uint32_t lflag;
@@ -845,7 +848,7 @@ int __db_free_truncate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t
     db_pglist_t **listp, uint32_t *nelemp, db_pgno_t *last_pgnop)
 {
     DBC *dbc;
-    DB_LOCK metalock;
+    struct db_lock metalock;
     int ret, t_ret;
 
     db_pglist_t *list = NULL;
@@ -966,7 +969,7 @@ err:
 int __db_lprint(DBC *dbc)
 {
     struct db *dbp;
-    DB_LOCKREQ req;
+    struct db_lockreq req;
     ENV *env;
 
     dbp = dbc->dbp;
@@ -984,10 +987,10 @@ int __db_lprint(DBC *dbc)
  *	The standard lock get call.
  */
 int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t lkflags,
-    DB_LOCK *lockp)
+    struct db_lock *lockp)
 {
     struct db *dbp;
-    DB_LOCKREQ couple[3], *reqp;
+    struct db_lockreq couple[3], *reqp;
     int has_timeout, i, ret;
 
     dbp = dbc->dbp;
@@ -1150,8 +1153,8 @@ int __db_haslock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, db_pgno_t pgn
     db_lockmode_t mode, uint32_t type)
 {
     struct db_dbt lkdata;
-    DB_LOCK lock;
-    DB_LOCK_ILOCK ilock;
+    struct db_lock lock;
+    struct db_lock_ilock ilock;
 
     memset(&lkdata, 0, sizeof(lkdata));
     lkdata.data = &ilock;
@@ -1195,9 +1198,9 @@ int __db_has_pagelock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, PAGE *pa
 /*
  *	The standard lock put call.
  */
-int __db_lput(DBC *dbc, DB_LOCK *lockp)
+int __db_lput(DBC *dbc, struct db_lock *lockp)
 {
-    DB_LOCKREQ couple[2], *reqp;
+    struct db_lockreq couple[2], *reqp;
     int action, ret;
 
     /*

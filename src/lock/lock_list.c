@@ -15,6 +15,8 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
+#include "dbinc/db_lock_ilock.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
@@ -27,16 +29,16 @@ static int __lock_sort_cmp(const void *a, const void *b)
     const struct db_dbt *d2 = b;
 
     /* Force all non-standard locks to sort at end. */
-    if (d1->size != sizeof(DB_LOCK_ILOCK)) {
-        if (d2->size != sizeof(DB_LOCK_ILOCK))
+    if (d1->size != sizeof(struct db_lock_ilock)) {
+        if (d2->size != sizeof(struct db_lock_ilock))
             return (UINT32_CMP(d1->size, d2->size));
         else
             return 1;
-    } else if (d2->size != sizeof(DB_LOCK_ILOCK))
+    } else if (d2->size != sizeof(struct db_lock_ilock))
         return -1;
 
-    DB_LOCK_ILOCK *l1 = d1->data;
-    DB_LOCK_ILOCK *l2 = d2->data;
+    struct db_lock_ilock *l1 = d1->data;
+    struct db_lock_ilock *l2 = d2->data;
     if (l1->type != l2->type)
         return (UINT32_CMP(l1->type, l2->type));
     return (memcmp(l1->fileid, l2->fileid, DB_FILE_ID_LEN));
@@ -56,9 +58,9 @@ static int __lock_sort_cmp(const void *a, const void *b)
  *
  * (Recall that X* means "0 or more X's")
  *
- * In most cases, the OBJ is a struct __db_ilock and the page list is
+ * In most cases, the OBJ is a struct db_lock_ilock and the page list is
  * a series of (32-bit) page numbers that should get written into the
- * pgno field of the __db_ilock.  So, the actual number of pages locked
+ * pgno field of the db_lock_ilock.  So, the actual number of pages locked
  * is the number of items in the PAGELIST plus 1. If this is an application-
  * specific lock, then we cannot interpret obj and the pagelist must
  * be empty.
@@ -131,7 +133,7 @@ static int __lock_sort_cmp(const void *a, const void *b)
 
 int __lock_fix_list(ENV *env, struct db_dbt *list_dbt, uint32_t nlocks)
 {
-    DB_LOCK_ILOCK *lock, *plock;
+    struct db_lock_ilock *lock, *plock;
     uint32_t i, j, nfid, npgno, size;
     uint8_t *data, *dp;
     int ret;
@@ -169,19 +171,19 @@ int __lock_fix_list(ENV *env, struct db_dbt *list_dbt, uint32_t nlocks)
     case 2:
         nfid = npgno = 0;
         i = 0;
-        if (obj->size != sizeof(DB_LOCK_ILOCK))
+        if (obj->size != sizeof(struct db_lock_ilock))
             goto not_ilock;
 
         nfid = 1;
-        plock = (DB_LOCK_ILOCK *)obj->data;
+        plock = (struct db_lock_ilock *)obj->data;
 
         /* We use ulen to keep track of the number of pages. */
         j = 0;
         obj[0].ulen = 0;
         for (i = 1; i < nlocks; i++) {
-            if (obj[i].size != sizeof(DB_LOCK_ILOCK))
+            if (obj[i].size != sizeof(struct db_lock_ilock))
                 break;
-            lock = (DB_LOCK_ILOCK *)obj[i].data;
+            lock = (struct db_lock_ilock *)obj[i].data;
             if (obj[j].ulen < MAX_PGNOS && lock->type == plock->type &&
                 memcmp(lock->fileid, plock->fileid, DB_FILE_ID_LEN) == 0) {
                 obj[j].ulen++;
@@ -195,7 +197,7 @@ int __lock_fix_list(ENV *env, struct db_dbt *list_dbt, uint32_t nlocks)
         }
 
 not_ilock:
-        size = nfid * sizeof(DB_LOCK_ILOCK);
+        size = nfid * sizeof(struct db_lock_ilock);
         size += npgno * sizeof(db_pgno_t);
         /* Add the number of nonstandard locks and get their size. */
         nfid += nlocks - i;
@@ -216,9 +218,9 @@ not_ilock:
             PUT_PCOUNT(dp, obj[i].ulen);
             PUT_SIZE(dp, obj[i].size);
             COPY_OBJ(dp, &obj[i]);
-            lock = (DB_LOCK_ILOCK *)obj[i].data;
+            lock = (struct db_lock_ilock *)obj[i].data;
             for (j = i + 1; j <= i + obj[i].ulen; j++) {
-                lock = (DB_LOCK_ILOCK *)obj[j].data;
+                lock = (struct db_lock_ilock *)obj[j].data;
                 PUT_PGNO(dp, lock->pgno);
             }
         }
@@ -235,9 +237,9 @@ not_ilock:
 int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t lock_mode, struct db_dbt *list)
 {
     struct db_dbt obj_dbt;
-    DB_LOCK ret_lock;
+    struct db_lock ret_lock;
     DB_LOCKREGION *region;
-    DB_LOCK_ILOCK *lock;
+    struct db_lock_ilock *lock;
     db_pgno_t save_pgno;
     uint16_t npgno, size;
     uint32_t i, nlocks;
@@ -270,7 +272,7 @@ int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t l
     for (i = 0; i < nlocks; i++) {
         GET_PCOUNT(dp, npgno);
         GET_SIZE(dp, size);
-        lock = (DB_LOCK_ILOCK *)dp;
+        lock = (struct db_lock_ilock *)dp;
         save_pgno = lock->pgno;
         obj_dbt.data = dp;
         obj_dbt.size = size;
@@ -297,7 +299,7 @@ err:
 
 void __lock_list_print(ENV *env, struct db_msgbuf *mbp, struct db_dbt *list)
 {
-    DB_LOCK_ILOCK *lock;
+    struct db_lock_ilock *lock;
     db_pgno_t pgno;
     uint16_t npgno, size;
     uint32_t i, nlocks;
@@ -313,7 +315,7 @@ void __lock_list_print(ENV *env, struct db_msgbuf *mbp, struct db_dbt *list)
     for (i = 0; i < nlocks; i++) {
         GET_PCOUNT(dp, npgno);
         GET_SIZE(dp, size);
-        lock = (DB_LOCK_ILOCK *)dp;
+        lock = (struct db_lock_ilock *)dp;
         fidp = lock->fileid;
         (void)__dbreg_get_name(env, fidp, &fname, &dname);
         __db_msgadd(env, mbp, "\t");

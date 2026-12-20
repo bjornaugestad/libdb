@@ -14,6 +14,8 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
+#include "dbinc/db_lockreq.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/lock.h"
@@ -41,7 +43,7 @@ struct __txn_event {
         } r;
         struct {
             /* Lock event. */
-            DB_LOCK lock;
+            struct db_lock lock;
             DB_LOCKER *locker;
             struct db *dbp;
         } t;
@@ -215,7 +217,7 @@ void __txn_remrem(ENV *env __attribute__((unused)), DB_TXN *txn, const char *nam
  * Add a lockevent to the commit-queue.  The lock event indicates a locker
  * trade.
  */
-int __txn_lockevent(ENV *env, DB_TXN *txn, struct db *dbp, DB_LOCK *lock, DB_LOCKER *locker)
+int __txn_lockevent(ENV *env, DB_TXN *txn, struct db *dbp, struct db_lock *lock, DB_LOCKER *locker)
 {
     int ret;
 
@@ -249,7 +251,7 @@ int __txn_lockevent(ENV *env, DB_TXN *txn, struct db *dbp, DB_LOCK *lock, DB_LOC
  *	Remove a lock event because the locker is going away.  We can remove
  * by lock (using offset) or by locker_id (or by both).
  */
-void __txn_remlock(ENV *env __attribute__((unused)), DB_TXN *txn, DB_LOCK *lock, DB_LOCKER *locker)
+void __txn_remlock(ENV *env __attribute__((unused)), DB_TXN *txn, struct db_lock *lock, DB_LOCKER *locker)
 {
     TXN_EVENT *e, *next_e;
 
@@ -300,7 +302,7 @@ void __txn_remlock(ENV *env __attribute__((unused)), DB_TXN *txn, DB_LOCK *lock,
 
 int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
 {
-    DB_LOCKREQ req;
+    struct db_lockreq req;
     TXN_EVENT *e, *enext;
     int ret, t_ret;
 

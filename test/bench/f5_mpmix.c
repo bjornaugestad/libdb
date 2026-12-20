@@ -105,7 +105,7 @@ static int worker(int idx, int secs, const char *progfile)
     struct shared *sh = map_prog(progfile, 0);
     DB_ENV *env;
     struct db_dbt obj;
-    DB_LOCK l1, l2;
+    struct db_lock l1, l2;
     uint32_t key, k1, k2;
     uint64_t rng, deadline;
     uint32_t locker;

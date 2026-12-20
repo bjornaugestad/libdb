@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -323,7 +324,7 @@ done:
  */
 int __qam_append(DBC *dbc, struct db_dbt *key, struct db_dbt *data)
 {
-    DB_LOCK lock;
+    struct db_lock lock;
     QMETA *meta;
     QPAGE *page;
     QUEUE *qp;
@@ -557,7 +558,7 @@ static int __qamc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_
 {
     DBC *dbcdup;
     struct db_dbt tmp;
-    DB_LOCK lock, metalock;
+    struct db_lock lock, metalock;
     QAMDATA *qp;
     int exact, inorder, is_first, ret, t_ret, wait, with_delete;
 
@@ -1099,7 +1100,7 @@ err:
  */
 static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
 {
-    DB_LOCK lock, save_lock;
+    struct db_lock lock, save_lock;
     int exact, ret, t_ret, wrapped;
 
     struct db *dbp = dbc->dbp;
@@ -1288,7 +1289,7 @@ static int __qam_bulk(DBC *dbc, struct db_dbt *data, uint32_t flags)
     endp--;
     offp = endp;
     /* Save the lock on the current position of the cursor. */
-    DB_LOCK rlock = cp->common.lock;
+    struct db_lock rlock = cp->common.lock;
     lock_init(&cp->common.lock);
 
     ret = __memp_fget(mpf, &metapno, dbc->thread_info, dbc->txn, 0, &meta);

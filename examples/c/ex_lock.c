@@ -34,8 +34,8 @@ main(argc, argv)
     extern char *optarg;
     extern int optind;
     struct db_dbt lock_dbt;
-    DB_LOCK lock;
-    DB_LOCK *locks;
+    struct db_lock lock;
+    struct db_lock *locks;
     db_lockmode_t lock_type;
     long held;
     size_t len;
@@ -126,10 +126,10 @@ main(argc, argv)
                 lockid = lockcount++;
                 if (locks == NULL)
                     locks =
-                        (DB_LOCK *)malloc(sizeof(DB_LOCK));
+                        (struct db_lock *)malloc(sizeof(struct db_lock));
                 else
-                    locks = (DB_LOCK *)realloc(locks,
-                        lockcount * sizeof(DB_LOCK));
+                    locks = (struct db_lock *)realloc(locks,
+                        lockcount * sizeof(struct db_lock));
                 locks[lockid] = lock;
             }
         } else {

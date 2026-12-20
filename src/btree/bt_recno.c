@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_retok.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_page.h"
@@ -180,7 +181,7 @@ int __ramc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
     BKEYDATA bk;
     struct db_dbt hdr, data;
-    DB_LOCK next_lock, prev_lock;
+    struct db_lock next_lock, prev_lock;
     struct db_lsn lsn;
     db_pgno_t npgno, ppgno, save_npgno, save_ppgno;
     int exact, nc, ret, stack, t_ret;

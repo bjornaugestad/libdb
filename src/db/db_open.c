@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lock.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -613,7 +614,7 @@ int __db_reopen(DBC *arg_dbc)
     BTREE *bt;
     DB_TXN *txn;
     HASH *ht;
-    DB_LOCK new_lock, old_lock;
+    struct db_lock new_lock, old_lock;
     PAGE *new_page, *old_page;
     db_pgno_t newpgno, oldpgno;
     int ret, t_ret;

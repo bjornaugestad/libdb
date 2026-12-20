@@ -6,6 +6,8 @@
 #ifndef _fileops_ext_h_
 #define _fileops_ext_h_
 
+#include "dbinc/db_lock.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -36,7 +38,7 @@ int __fop_rename_noundo_recover(ENV *, struct db_dbt *, struct db_lsn *, db_reco
 int __fop_rename_42_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __fop_rename_noundo_46_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __fop_file_remove_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
-int __fop_lock_handle(ENV *, struct db *, DB_LOCKER *, db_lockmode_t, DB_LOCK *, uint32_t);
+int __fop_lock_handle(ENV *, struct db *, DB_LOCKER *, db_lockmode_t, struct db_lock *, uint32_t);
 int __fop_file_setup(struct db *, DB_THREAD_INFO *ip, DB_TXN *, const char *, int, uint32_t, uint32_t *);
 int __fop_subdb_setup(struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, int, uint32_t);
 int __fop_remove_setup(struct db *, DB_TXN *, const char *, uint32_t);
