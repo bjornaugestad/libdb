@@ -60,7 +60,7 @@ tcl_MpSync(interp, objc, objv, dbenv)
     DB_ENV *dbenv;			/* Environment pointer */
 {
 
-    DB_LSN lsn, *lsnp;
+    struct db_lsn lsn, *lsnp;
     int result, ret;
 
     result = TCL_OK;

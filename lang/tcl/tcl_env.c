@@ -1900,7 +1900,7 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
     enum envinfo_options {
         ENVINFCLEAR
     };
-    DB_LSN *lsn;
+    struct db_lsn *lsn;
     Tcl_Obj *lsnlist[2], *myobjv[2], *one_event, *res;
     int clear, enc, i, ret, t_ret;
     uint32_t bit_flag;

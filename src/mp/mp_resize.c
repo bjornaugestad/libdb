@@ -106,7 +106,7 @@ static int __memp_merge_buckets(DB_MPOOL *dbmp, uint32_t new_nbuckets, uint32_t 
     uint32_t new_bucket)
 {
     BH *alloc_bhp, *bhp, *current_bhp, *new_bhp, *next_bhp;
-    DB_LSN vlsn;
+    struct db_lsn vlsn;
     MPOOLFILE *mfp;
     uint32_t bucket, high_mask, new_region, old_region;
 

@@ -284,7 +284,7 @@ err:
 int __db_inmem_remove(struct db *dbp, DB_TXN *txn, const char *name)
 {
     DBT fid_dbt, name_dbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
 
     ENV *env = dbp->env;

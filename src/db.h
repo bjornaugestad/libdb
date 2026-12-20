@@ -238,24 +238,24 @@ struct __db_log_cursor {
     ENV	 *env;			/* Environment */
 
     DB_FH	 *fhp;			/* File handle. */
-    DB_LSN	  lsn;			/* Cursor: LSN */
+    struct db_lsn	  lsn;			/* Cursor: LSN */
     uint32_t len;			/* Cursor: record length */
     uint32_t prev;			/* Cursor: previous record's offset */
 
     DBT	  dbt;			/* Return DBT. */
-    DB_LSN    p_lsn;		/* Persist LSN. */
+    struct db_lsn    p_lsn;		/* Persist LSN. */
     uint32_t p_version;		/* Persist version. */
 
     uint8_t *bp;			/* Allocated read buffer. */
     uint32_t bp_size;		/* Read buffer length in bytes. */
     uint32_t bp_rlen;		/* Read buffer valid data length. */
-    DB_LSN	  bp_lsn;		/* Read buffer first byte LSN. */
+    struct db_lsn	  bp_lsn;		/* Read buffer first byte LSN. */
 
     uint32_t bp_maxrec;		/* Max record length in the log file. */
 
     /* DB_LOGC PUBLIC HANDLE LIST BEGIN */
     int (*close) (DB_LOGC *, uint32_t);
-    int (*get) (DB_LOGC *, DB_LSN *, DBT *, uint32_t);
+    int (*get) (DB_LOGC *, struct db_lsn *, DBT *, uint32_t);
     int (*version) (DB_LOGC *, uint32_t *, uint32_t);
     /* DB_LOGC PUBLIC HANDLE LIST END */
 
@@ -636,7 +636,7 @@ struct __db_txn {
     /* DB_TXN PUBLIC HANDLE LIST END */
 
     /* DB_TXN PRIVATE HANDLE LIST BEGIN */
-    void	  (*set_txn_lsnp) (DB_TXN *txn, DB_LSN **, DB_LSN **);
+    void	  (*set_txn_lsnp) (DB_TXN *txn, struct db_lsn **, struct db_lsn **);
     /* DB_TXN PRIVATE HANDLE LIST END */
 
     uint32_t	xa_thr_status;
@@ -658,9 +658,9 @@ struct __db_txn_active {
     pid_t     pid;			/* Process owning txn ID */
     db_threadid_t tid;		/* Thread owning txn ID */
 
-    DB_LSN	  lsn;			/* LSN when transaction began */
+    struct db_lsn	  lsn;			/* LSN when transaction began */
 
-    DB_LSN	  read_lsn;		/* Read LSN for MVCC */
+    struct db_lsn	  read_lsn;		/* Read LSN for MVCC */
     uint32_t mvcc_ref;		/* MVCC reference count */
 
     uint32_t priority;		/* Deadlock resolution priority */
@@ -677,7 +677,7 @@ struct db_txn_stat {
     uint32_t st_nrestores;		/* number of restored transactions
                        after recovery. */
 #ifndef __TEST_DB_NO_STATISTICS
-    DB_LSN	  st_last_ckp;		/* lsn of the last checkpoint */
+    struct db_lsn	  st_last_ckp;		/* lsn of the last checkpoint */
     time_t	  st_time_ckp;		/* time of last checkpoint */
     uint32_t st_last_txnid;	/* last transaction id given out */
     uint32_t st_inittxns;		/* inital txns allocated */
@@ -730,9 +730,9 @@ struct db_rep_stat { /* SHARED */
 #ifndef __TEST_DB_NO_STATISTICS
     uintmax_t st_log_queued;	/* Log records currently queued.+ */
     uint32_t st_status;		/* Current replication status. */
-    DB_LSN st_next_lsn;		/* Next LSN to use or expect. */
-    DB_LSN st_waiting_lsn;		/* LSN we're awaiting, if any. */
-    DB_LSN st_max_perm_lsn;		/* Maximum permanent LSN. */
+    struct db_lsn st_next_lsn;		/* Next LSN to use or expect. */
+    struct db_lsn st_waiting_lsn;		/* LSN we're awaiting, if any. */
+    struct db_lsn st_max_perm_lsn;		/* Maximum permanent LSN. */
     db_pgno_t st_next_pg;		/* Next pg we expect. */
     db_pgno_t st_waiting_pg;	/* pg we're awaiting, if any. */
 
@@ -789,7 +789,7 @@ struct db_rep_stat { /* SHARED */
     ssize_t st_election_cur_winner;	/* Current front-runner. */
     uint32_t st_election_gen;	/* Election generation number. */
     uint32_t st_election_datagen;	/* Election data generation number. */
-    DB_LSN st_election_lsn;		/* Max. LSN of current winner. */
+    struct db_lsn st_election_lsn;		/* Max. LSN of current winner. */
     uint32_t st_election_nsites;	/* # of "registered voters". */
     uint32_t st_election_nvotes;	/* # of "registered voters" needed. */
     uint32_t st_election_priority;	/* Current election priority. */
@@ -1578,7 +1578,7 @@ struct __db_env {
     FILE		*db_msgfile;	/* Other message file stream */
 
     /* Other application callback functions */
-    int   (*app_dispatch) (DB_ENV *, DBT *, DB_LSN *, db_recops);
+    int   (*app_dispatch) (DB_ENV *, DBT *, struct db_lsn *, db_recops);
     void  (*db_event_func) (DB_ENV *, uint32_t, void *);
     void  (*db_feedback) (DB_ENV *, int, int);
     void  (*db_paniccall) (DB_ENV *, int);
@@ -1694,7 +1694,7 @@ struct __db_env {
     int  (*failchk) (DB_ENV *, uint32_t);
     int  (*fileid_reset) (DB_ENV *, const char *, uint32_t);
     int  (*get_app_dispatch)
-        (DB_ENV *, int (**)(DB_ENV *, DBT *, DB_LSN *, db_recops));
+        (DB_ENV *, int (**)(DB_ENV *, DBT *, struct db_lsn *, db_recops));
     int  (*get_cache_max) (DB_ENV *, uint32_t *, uint32_t *);
     int  (*get_cachesize) (DB_ENV *, uint32_t *, uint32_t *, int *);
     int  (*get_create_dir) (DB_ENV *, const char **);
@@ -1758,12 +1758,12 @@ struct __db_env {
     int  (*lock_vec) (DB_ENV *, uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **);
     int  (*log_archive) (DB_ENV *, char **[], uint32_t);
     int  (*log_cursor) (DB_ENV *, DB_LOGC **, uint32_t);
-    int  (*log_file) (DB_ENV *, const DB_LSN *, char *, size_t);
-    int  (*log_flush) (DB_ENV *, const DB_LSN *);
+    int  (*log_file) (DB_ENV *, const struct db_lsn *, char *, size_t);
+    int  (*log_flush) (DB_ENV *, const struct db_lsn *);
     int  (*log_get_config) (DB_ENV *, uint32_t, int *);
     int  (*log_printf) (DB_ENV *, DB_TXN *, const char *, ...);
-    int  (*log_put) (DB_ENV *, DB_LSN *, const DBT *, uint32_t);
-    int  (*log_put_record) (DB_ENV *, struct db *, DB_TXN *, DB_LSN *, uint32_t, uint32_t, uint32_t, uint32_t, DB_LOG_RECSPEC *, ...);
+    int  (*log_put) (DB_ENV *, struct db_lsn *, const DBT *, uint32_t);
+    int  (*log_put_record) (DB_ENV *, struct db *, DB_TXN *, struct db_lsn *, uint32_t, uint32_t, uint32_t, uint32_t, DB_LOG_RECSPEC *, ...);
     int  (*log_read_record) (DB_ENV *, struct db **, void *, void *, DB_LOG_RECSPEC *, uint32_t, void **);
     int  (*log_set_config) (DB_ENV *, uint32_t, int);
     int  (*log_stat) (DB_ENV *, struct db_log_stat **, uint32_t);
@@ -1775,7 +1775,7 @@ struct __db_env {
         int (*)(DB_ENV *, db_pgno_t, void *, DBT *));
     int  (*memp_stat) (DB_ENV *, struct db_mpool_stat **, struct db_mpool_fstat ***, uint32_t);
     int  (*memp_stat_print) (DB_ENV *, uint32_t);
-    int  (*memp_sync) (DB_ENV *, DB_LSN *);
+    int  (*memp_sync) (DB_ENV *, struct db_lsn *);
     int  (*memp_trickle) (DB_ENV *, int, int *);
     int  (*mutex_alloc) (DB_ENV *, uint32_t, db_mutex_t *);
     int  (*mutex_free) (DB_ENV *, db_mutex_t);
@@ -1804,7 +1804,7 @@ struct __db_env {
     int  (*rep_get_priority) (DB_ENV *, uint32_t *);
     int  (*rep_get_request) (DB_ENV *, uint32_t *, uint32_t *);
     int  (*rep_get_timeout) (DB_ENV *, int, uint32_t *);
-    int  (*rep_process_message) (DB_ENV *, DBT *, DBT *, int, DB_LSN *);
+    int  (*rep_process_message) (DB_ENV *, DBT *, DBT *, int, struct db_lsn *);
     int  (*rep_set_clockskew) (DB_ENV *, uint32_t, uint32_t);
     int  (*rep_set_config) (DB_ENV *, uint32_t, int);
     int  (*rep_set_limit) (DB_ENV *, uint32_t, uint32_t);
@@ -1813,7 +1813,7 @@ struct __db_env {
     int  (*rep_set_request) (DB_ENV *, uint32_t, uint32_t);
     int  (*rep_set_timeout) (DB_ENV *, int, db_timeout_t);
     int  (*rep_set_transport) (DB_ENV *, int, int (*)(DB_ENV *,
-        const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
+        const DBT *, const DBT *, const struct db_lsn *, int, uint32_t));
     int  (*rep_start) (DB_ENV *, DBT *, uint32_t);
     int  (*rep_stat) (DB_ENV *, struct db_rep_stat **, uint32_t);
     int  (*rep_stat_print) (DB_ENV *, uint32_t);
@@ -1829,7 +1829,7 @@ struct __db_env {
     int  (*repmgr_start) (DB_ENV *, int, uint32_t);
     int  (*repmgr_stat) (DB_ENV *, struct db_repmgr_stat **, uint32_t);
     int  (*repmgr_stat_print) (DB_ENV *, uint32_t);
-    int  (*set_app_dispatch) (DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops));
+    int  (*set_app_dispatch) (DB_ENV *, int (*)(DB_ENV *, DBT *, struct db_lsn *, db_recops));
     int  (*set_cache_max) (DB_ENV *, uint32_t, uint32_t);
     int  (*set_cachesize) (DB_ENV *, uint32_t, uint32_t, int);
     int  (*set_create_dir) (DB_ENV *, const char *);
@@ -1902,7 +1902,7 @@ struct __db_logvrfy_config {
     uint32_t cachesize;
     const char *temp_envhome;
     const char *dbfile, *dbname;
-    DB_LSN start_lsn, end_lsn;
+    struct db_lsn start_lsn, end_lsn;
     time_t start_time, end_time;
 };
 

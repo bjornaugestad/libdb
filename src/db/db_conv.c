@@ -63,7 +63,7 @@
 int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 {
     struct db dummydb, *dbp;
-    DB_LSN not_used;
+    struct db_lsn not_used;
     size_t sum_len;
     int is_hmac, ret;
 

@@ -306,7 +306,7 @@ err:
 static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *bhp,
     MEMP_PGW *c, int *do_iop)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
 
     memset(c, 0, sizeof(*c));
     c->env = env;
@@ -331,7 +331,7 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
 
     /* Ensure the page's log records are on disk (WAL). */
     if (env_logging_on(env) && c->mfp->lsn_off != DB_LSN_OFF_NOTSET && !IS_CLIENT_PGRECOVER(env)) {
-        memcpy(&lsn, bhp->buf + c->mfp->lsn_off, sizeof(DB_LSN));
+        memcpy(&lsn, bhp->buf + c->mfp->lsn_off, sizeof(struct db_lsn));
         if (!lsn_is_not_logged(lsn) && (ret = __log_flush(env, &lsn)) != 0)
             return ret;
 
@@ -753,7 +753,7 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
 {
     ENV *env;
 #ifndef NDEBUG
-    DB_LSN vlsn;
+    struct db_lsn vlsn;
 #endif
     BH *prev_bhp;
     MPOOL *c_mp;

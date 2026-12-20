@@ -16,9 +16,9 @@
 #include "db.h"
 #include "dbinc/log_verify.h"
 
-static int put_get_cmp_ckp __P((DB_LOG_VRFY_INFO *, VRFY_CKP_INFO *, DB_LSN));
+static int put_get_cmp_ckp __P((DB_LOG_VRFY_INFO *, VRFY_CKP_INFO *, struct db_lsn));
 
-static int put_get_cmp_ts __P((DB_LOG_VRFY_INFO *, VRFY_TIMESTAMP_INFO *, DB_LSN));
+static int put_get_cmp_ts __P((DB_LOG_VRFY_INFO *, VRFY_TIMESTAMP_INFO *, struct db_lsn));
 static int put_get_cmp_freg __P((DB_LOG_VRFY_INFO *, VRFY_FILEREG_INFO *, const DBT *));
 static int put_get_cmp(DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, uint32_t);
 static int dbt_cmp(const DBT *, const DBT *);
@@ -40,7 +40,7 @@ char **argv;
     VRFY_FILEREG_INFO freginfo;
     VRFY_CKP_INFO ckpinfo;
     VRFY_TIMESTAMP_INFO tsinfo;
-    DB_LSN rlsn;
+    struct db_lsn rlsn;
     char *buf;
     uint32_t bufsz;
     DBT fid, *qdbt;
@@ -116,7 +116,7 @@ err:
 static int put_get_cmp_ckp(lvinfop, ckp, lsn)
 DB_LOG_VRFY_INFO *lvinfop;
 VRFY_CKP_INFO *ckp;
-DB_LSN lsn;
+struct db_lsn lsn;
 {
     int ret;
     VRFY_CKP_INFO *ckppp;
@@ -143,7 +143,7 @@ err:
 static int put_get_cmp_ts(lvinfop, ts, lsn)
 DB_LOG_VRFY_INFO *lvinfop;
 VRFY_TIMESTAMP_INFO *ts;
-DB_LSN lsn;
+struct db_lsn lsn;
 {
     int ret;
     VRFY_TIMESTAMP_INFO *tsp;
@@ -242,7 +242,7 @@ uint32_t tid;
         goto err;
     if (memcmp(txninfo, txninfop, TXN_VERIFY_INFO_FIXSIZE) ||
         memcmp(txninfo->recycle_lsns, txninfop->recycle_lsns,
-               sizeof(DB_LSN) * txninfo->num_recycle) ||
+               sizeof(struct db_lsn) * txninfo->num_recycle) ||
         dbtarr_cmp(txninfo->fileups, txninfop->fileups, txninfop->filenum)) {
         fprintf(
             stderr,

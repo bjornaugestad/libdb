@@ -181,7 +181,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     enum { FIRST_FOUND, FIRST_MISS, SECOND_FOUND, SECOND_MISS } state;
     BH *alloc_bhp, *bhp, *oldest_bhp;
     ENV *env;
-    DB_LSN *read_lsnp, vlsn;
+    struct db_lsn *read_lsnp, vlsn;
     DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
     MPOOL *c_mp;

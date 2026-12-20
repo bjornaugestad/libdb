@@ -27,15 +27,15 @@
 typedef enum { L_ALREADY, L_ACQUIRED, L_NONE } RLOCK;
 
 static int __logc_close_pp(DB_LOGC *, uint32_t);
-static int __logc_get_pp(DB_LOGC *, DB_LSN *, DBT *, uint32_t);
-static int __logc_get_int(DB_LOGC *, DB_LSN *, DBT *, uint32_t);
-static int __logc_hdrchk(DB_LOGC *, DB_LSN *, HDR *, int *);
-static int __logc_incursor(DB_LOGC *, DB_LSN *, HDR *, uint8_t **);
-static int __logc_inregion __P((DB_LOGC *, DB_LSN *, RLOCK *, DB_LSN *, HDR *, uint8_t **, int *));
+static int __logc_get_pp(DB_LOGC *, struct db_lsn *, DBT *, uint32_t);
+static int __logc_get_int(DB_LOGC *, struct db_lsn *, DBT *, uint32_t);
+static int __logc_hdrchk(DB_LOGC *, struct db_lsn *, HDR *, int *);
+static int __logc_incursor(DB_LOGC *, struct db_lsn *, HDR *, uint8_t **);
+static int __logc_inregion __P((DB_LOGC *, struct db_lsn *, RLOCK *, struct db_lsn *, HDR *, uint8_t **, int *));
 static int __logc_io __P((DB_LOGC *, uint32_t, uint32_t, void *, size_t *, int *));
-static int __logc_ondisk __P((DB_LOGC *, DB_LSN *, DB_LSN *, uint32_t, HDR *, uint8_t **, int *));
+static int __logc_ondisk __P((DB_LOGC *, struct db_lsn *, struct db_lsn *, uint32_t, HDR *, uint8_t **, int *));
 static int __logc_set_maxrec(DB_LOGC *, char *);
-static int __logc_shortread(DB_LOGC *, DB_LSN *, int);
+static int __logc_shortread(DB_LOGC *, struct db_lsn *, int);
 static int __logc_version_pp(DB_LOGC *, uint32_t *, uint32_t);
 
 /*
@@ -176,7 +176,7 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
 {
     DBT hdrdbt;
     DB_LOGC *plogc;
-    DB_LSN plsn;
+    struct db_lsn plsn;
     LOGP *persist;
     int ret, t_ret;
 
@@ -223,7 +223,7 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
 /*
  *	DB_LOGC->get pre/post processing.
  */
-static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
+static int __logc_get_pp(DB_LOGC *logc, struct db_lsn *alsn, DBT *dbt, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -260,7 +260,7 @@ static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 /*
  *	DB_LOGC->get.
  */
-int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
+int __logc_get(DB_LOGC *logc, struct db_lsn *alsn, DBT *dbt, uint32_t flags)
 {
     LOGP *persist;
     int ret;
@@ -281,7 +281,7 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
      * and we want to make sure we never overwrite whatever the application
      * put in there.
      */
-    DB_LSN saved_lsn = *alsn;
+    struct db_lsn saved_lsn = *alsn;
     /*
      * If we get one of the log's header records as a result of doing a
      * DB_FIRST, DB_NEXT, DB_LAST or DB_PREV, repeat the operation, log
@@ -342,11 +342,11 @@ err:
 /*
  *	Get a log record; internal version.
  */
-static int __logc_get_int(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
+static int __logc_get_int(DB_LOGC *logc, struct db_lsn *alsn, DBT *dbt, uint32_t flags)
 {
     DB_CIPHER *db_cipher;
     DB_LOG *dblp;
-    DB_LSN last_lsn, nlsn;
+    struct db_lsn last_lsn, nlsn;
     ENV *env;
     HDR hdr;
     LOG *lp;
@@ -751,7 +751,7 @@ err:
 /*
  *	Check to see if the requested record is in the cursor's buffer.
  */
-static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
+static int __logc_incursor(DB_LOGC *logc, struct db_lsn *lsn, HDR *hdr, uint8_t **pp)
 {
     int eof;
 
@@ -802,7 +802,7 @@ static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
 /*
  *	Check to see if the requested record is in the region's buffer.
  */
-static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *last_lsn, HDR *hdr,
+static int __logc_inregion(DB_LOGC *logc, struct db_lsn *lsn, RLOCK *rlockp, struct db_lsn *last_lsn, HDR *hdr,
     uint8_t **pp, int *need_cksump)
 {
     size_t b_region, len, nr;
@@ -1027,7 +1027,7 @@ void __log_persistswap(LOGP *persist)
 /*
  *	Read a record off disk.
  */
-static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t flags, HDR *hdr,
+static int __logc_ondisk(DB_LOGC *logc, struct db_lsn *lsn, struct db_lsn *last_lsn, uint32_t flags, HDR *hdr,
     uint8_t **pp, int *eofp)
 {
     size_t len, nr;
@@ -1150,7 +1150,7 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
  * the application hand us any LSN they want, and it could be a pointer into
  * the middle of a log record, there's no way to tell.
  */
-static int __logc_hdrchk(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, int *eofp)
+static int __logc_hdrchk(DB_LOGC *logc, struct db_lsn *lsn, HDR *hdr, int *eofp)
 {
     int ret;
 
@@ -1267,7 +1267,7 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
 /*
  *	Read was short -- return a consistent error message and error.
  */
-static int __logc_shortread(DB_LOGC *logc, DB_LSN *lsn, int check_silent)
+static int __logc_shortread(DB_LOGC *logc, struct db_lsn *lsn, int check_silent)
 {
     if (!check_silent || !f_isset(logc->flags, DB_LOG_SILENT_ERR))
         __db_errx(logc->env, DB_STR_A("2582", "DB_LOGC->get: LSN: %lu/%lu: short read", "%lu %lu"),
@@ -1385,8 +1385,8 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
     bp += sizeof(txnp->txnid);
 
     /* Previous LSN */
-    LOGCOPY_TOLSN(env, (DB_LSN *)(ap + SSZ(LOG_REC_HEADER, prev_lsn)), bp);
-    bp += sizeof(DB_LSN);
+    LOGCOPY_TOLSN(env, (struct db_lsn *)(ap + SSZ(LOG_REC_HEADER, prev_lsn)), bp);
+    bp += sizeof(struct db_lsn);
 
     ret = 0;
     for (sp = spec; sp->type != LOGREC_Done; sp++) {
@@ -1478,8 +1478,8 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
             break;
 
         case LOGREC_POINTER:
-            LOGCOPY_TOLSN(env, (DB_LSN *)(ap + sp->offset), bp);
-            bp += sizeof(DB_LSN);
+            LOGCOPY_TOLSN(env, (struct db_lsn *)(ap + sp->offset), bp);
+            bp += sizeof(struct db_lsn);
             break;
 
         default:

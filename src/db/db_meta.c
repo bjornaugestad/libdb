@@ -69,7 +69,7 @@ static void __db_init_meta(struct db *dbp, void *p, db_pgno_t pgno, uint32_t pgt
 {
 
     DBMETA *meta = (DBMETA *)p;
-    DB_LSN save_lsn = meta->lsn;
+    struct db_lsn save_lsn = meta->lsn;
     memset(meta, 0, sizeof(DBMETA));
     meta->lsn = save_lsn;
     meta->pagesize = dbp->pgsize;
@@ -85,7 +85,7 @@ static void __db_init_meta(struct db *dbp, void *p, db_pgno_t pgno, uint32_t pgt
 int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
 {
     DB_LOCK metalock;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     db_pgno_t last, *list, pgno, newnext;
     int extend, hash, ret;
 
@@ -246,7 +246,7 @@ static int __db_truncate_freelist(DBC *dbc, DBMETA *meta, PAGE *h, db_pgno_t *li
     uint32_t nelem)
 {
     DBT ddbt;
-    DB_LSN null_lsn;
+    struct db_lsn null_lsn;
     db_pgno_t *lp, free_pgno, lpgno;
     db_pglist_t *plist, *pp, *spp;
     uint32_t elem, log_size;
@@ -370,7 +370,7 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
 {
     DBT ddbt, ldbt;
     DB_LOCK metalock;
-    DB_LSN *lsnp;
+    struct db_lsn *lsnp;
     db_pgno_t last_pgno, next_pgno, pgno, prev_pgno;
     uint32_t lflag;
     int hash, ret, t_ret;
@@ -685,10 +685,10 @@ void __db_freelist_sort(db_pglist_t *list, uint32_t nelems)
  * find the truncation point in a sorted freelist.
  */
 int __db_pg_truncate(DBC *dbc, DB_TXN *txn, db_pglist_t *list, DB_COMPACT *c_data, uint32_t *nelemp,
-    db_pgno_t free_pgno, db_pgno_t *last_pgno, DB_LSN *lsnp, int in_recovery)
+    db_pgno_t free_pgno, db_pgno_t *last_pgno, struct db_lsn *lsnp, int in_recovery)
 {
     DBT ddbt;
-    DB_LSN null_lsn;
+    struct db_lsn null_lsn;
     db_pgno_t lpgno, pgno;
     uint32_t elems, log_size, tpoint;
 

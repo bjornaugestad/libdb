@@ -645,7 +645,7 @@ static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bh
     else
         __db_msgadd(env, &mb, "%5lu, #%d, ", (unsigned long)bhp->pgno, i + 1);
 
-    DB_LSN lsn = {0};
+    struct db_lsn lsn = {0};
     /* Preserve the historical offset-zero LSN display for unfrozen buffers. */
     if (!f16_isset(bhp->flags, BH_FROZEN))
         memcpy(&lsn, bhp->buf, sizeof(lsn));

@@ -82,7 +82,7 @@ int __txn_get_prepared(
     long *retp,
     uint32_t flags)
 {
-    DB_LSN min;
+    struct db_lsn min;
     DB_THREAD_INFO *ip;
     TXN_DETAIL *td;
     long i;
@@ -211,10 +211,10 @@ err:
 /*
  *	Call env_openfiles.
  */
-int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
+int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *min, int force)
 {
     DBT data;
-    DB_LSN open_lsn;
+    struct db_lsn open_lsn;
     DB_TXNHEAD *txninfo;
     __txn_ckp_args *ckp_args;
     int ret, t_ret;

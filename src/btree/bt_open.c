@@ -357,7 +357,7 @@ err: /* Put the metadata page back. */
  * Initialize a btree meta-data page.  The following fields may need
  * to be updated later: last_pgno, root.
  */
-static void __bam_init_meta(struct db *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
+static void __bam_init_meta(struct db *dbp, BTMETA *meta, db_pgno_t pgno, struct db_lsn *lsnp)
 {
     BTREE *t;
 #ifdef HAVE_PARTITION
@@ -430,7 +430,7 @@ static void __bam_init_meta(struct db *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN
 int __bam_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     DBT pdbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_PGINFO pginfo;
     db_pgno_t pgno;
     int ret, t_ret;
@@ -564,7 +564,7 @@ int __bam_new_subdb(struct db *mdbp, struct db *dbp, DB_THREAD_INFO *ip, DB_TXN 
         goto err;
 
     /* Build meta-data page. */
-    DB_LSN lsn = meta->dbmeta.lsn;
+    struct db_lsn lsn = meta->dbmeta.lsn;
     __bam_init_meta(dbp, meta, dbp->meta_pgno, &lsn);
     ret = __db_log_page(mdbp, txn, &meta->dbmeta.lsn, dbp->meta_pgno, (PAGE *)meta);
     if (ret != 0)

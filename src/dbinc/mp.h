@@ -192,7 +192,7 @@ struct __mpool { /* SHARED */
      * The lsn field and list of underlying MPOOLFILEs are thread protected
      * by the region lock.
      */
-    DB_LSN lsn; /* Maximum checkpoint LSN. */
+    struct db_lsn lsn; /* Maximum checkpoint LSN. */
 
     /* Configuration information: protected by the region lock. */
     uint32_t max_nreg;              /* Maximum number of regions. */
@@ -398,7 +398,7 @@ struct __db_mpool_hash {
     uint32_t hash_frozen_freed; /* Count of freed frozen buffers. */
 #endif
 
-    DB_LSN old_reader; /* Oldest snapshot reader (cached). */
+    struct db_lsn old_reader; /* Oldest snapshot reader (cached). */
 
     uint32_t flags;
 };

@@ -216,7 +216,7 @@ skip_alloc:
 int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
 {
     DBT tmp_dbt;
-    DB_LSN null_lsn;
+    struct db_lsn null_lsn;
     PAGE *pagep, *lastp;
     db_pgno_t pgno;
     uint32_t space, sz, tlen;
@@ -389,7 +389,7 @@ int __db_ovref(DBC *dbc, db_pgno_t pgno)
 int __db_doff(DBC *dbc, db_pgno_t pgno)
 {
     DBT tmp_dbt;
-    DB_LSN null_lsn;
+    struct db_lsn null_lsn;
     PAGE *pagep;
     int ret;
 

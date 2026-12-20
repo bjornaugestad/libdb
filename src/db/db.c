@@ -1224,10 +1224,10 @@ static int __db_disassociate_foreign(struct db *sdbp)
 /*
  *	Log a meta-data or root page during a subdatabase create operation.
  */
-int __db_log_page(struct db *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
+int __db_log_page(struct db *dbp, DB_TXN *txn, struct db_lsn *lsn, db_pgno_t pgno, PAGE *page)
 {
     DBT page_dbt;
-    DB_LSN new_lsn;
+    struct db_lsn new_lsn;
 
     if (!env_logging_on(dbp->env) || txn == NULL)
         return 0;

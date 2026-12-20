@@ -23,7 +23,7 @@
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
-static void __heap_init_meta(struct db *, HEAPMETA *, db_pgno_t, DB_LSN *);
+static void __heap_init_meta(struct db *, HEAPMETA *, db_pgno_t, struct db_lsn *);
 
 /*
  *	Open a heap.
@@ -184,7 +184,7 @@ err: /* Put the metadata page back. */
 int __heap_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     DBT pdbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_PGINFO pginfo;
     HEAPMETA *meta;
     HEAPPG *region;
@@ -356,7 +356,7 @@ done:
     return ret;
 }
 
-static void __heap_init_meta(struct db *dbp, HEAPMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
+static void __heap_init_meta(struct db *dbp, HEAPMETA *meta, db_pgno_t pgno, struct db_lsn *lsnp)
 {
 
     ENV *env = dbp->env;

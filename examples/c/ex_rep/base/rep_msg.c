@@ -44,7 +44,7 @@ hm_loop(args)
     void *args;
 {
     DB_ENV *dbenv;
-    DB_LSN permlsn;
+    struct db_lsn permlsn;
     DBT rec, control;
     APP_DATA *app;
     const char *c, *home, *progname;

@@ -35,8 +35,8 @@ static int reject_fwd(ENV *, REPMGR_CONNECTION *);
 static int rescind_pending __P((ENV *, DB_THREAD_INFO *, int, uint32_t, uint32_t));
 static int resolve_limbo_int(ENV *, DB_THREAD_INFO *);
 static int resolve_limbo_wrapper(ENV *, DB_THREAD_INFO *);
-static int send_permlsn(ENV *, uint32_t, DB_LSN *);
-static int send_permlsn_conn __P((ENV *, REPMGR_CONNECTION *, uint32_t, DB_LSN *));
+static int send_permlsn(ENV *, uint32_t, struct db_lsn *);
+static int send_permlsn_conn __P((ENV *, REPMGR_CONNECTION *, uint32_t, struct db_lsn *));
 static int serve_join_request __P((ENV *, DB_THREAD_INFO *, REPMGR_MESSAGE *));
 static int serve_remove_request __P((ENV *, DB_THREAD_INFO *, REPMGR_MESSAGE *));
 static int serve_repmgr_request(ENV *, REPMGR_MESSAGE *);
@@ -280,7 +280,7 @@ int __repmgr_send_err_resp(ENV *env, CHANNEL *channel, int err)
 
 static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int dirty, ret, t_ret;
     uint32_t generation;
 
@@ -416,7 +416,7 @@ int __repmgr_handle_event(ENV *env, uint32_t event, void *info)
     return DB_EVENT_NOT_HANDLED;
 }
 
-static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
+static int send_permlsn(ENV *env, uint32_t generation, struct db_lsn *lsn)
 {
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *site;
@@ -512,7 +512,7 @@ unlock:
  *
  * !!! Called with mutex held.
  */
-static int send_permlsn_conn(ENV *env, REPMGR_CONNECTION *conn, uint32_t generation, DB_LSN *lsn)
+static int send_permlsn_conn(ENV *env, REPMGR_CONNECTION *conn, uint32_t generation, struct db_lsn *lsn)
 {
     DBT control2, rec2;
     __repmgr_permlsn_args permlsn;
@@ -523,7 +523,7 @@ static int send_permlsn_conn(ENV *env, REPMGR_CONNECTION *conn, uint32_t generat
     if (conn->state == CONN_READY) {
         DB_ASSERT(env, conn->version > 0);
         permlsn.generation = generation;
-        memcpy(&permlsn.lsn, lsn, sizeof(DB_LSN));
+        memcpy(&permlsn.lsn, lsn, sizeof(struct db_lsn));
         if (conn->version == 1) {
             control2.data = &permlsn;
             control2.size = sizeof(permlsn);
@@ -786,7 +786,7 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
     DB_REP *db_rep;
     DB_TXN *txn;
     REPMGR_SITE *site;
-    DB_LSN orig_lsn;
+    struct db_lsn orig_lsn;
     DBT key_dbt, data_dbt;
     __repmgr_member_args logrec;
     repmgr_netaddr_t addr;
@@ -909,7 +909,7 @@ int __repmgr_update_membership(
     DB_REP *db_rep;
     REPMGR_SITE *site;
     DB_TXN *txn;
-    DB_LSN lsn, orig_lsn;
+    struct db_lsn lsn, orig_lsn;
     DBT key_dbt, data_dbt;
     __repmgr_member_args logrec;
     repmgr_netaddr_t addr;
@@ -1172,7 +1172,7 @@ static int finish_gmdb_update(ENV *env, DB_THREAD_INFO *ip, DBT *key_dbt, uint32
     uint32_t status, __repmgr_member_args *logrec)
 {
     DB_REP *db_rep;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_TXN *txn;
     DBT data_dbt;
     uint8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];

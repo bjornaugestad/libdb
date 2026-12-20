@@ -78,7 +78,7 @@ int __rep_bulk_message(env, bulkp, repth, lsnp, dbt, flags)
 ENV *env;
 REP_BULK *bulkp;
 REP_THROTTLE *repth;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 const DBT *dbt;
 uint32_t flags;
 {
@@ -221,7 +221,7 @@ int __rep_process_message_pp(dbenv, control, rec, eid, ret_lsnp)
 DB_ENV *dbenv;
 DBT *control, *rec;
 int eid;
-DB_LSN *ret_lsnp;
+struct db_lsn *ret_lsnp;
 {
     return (__db_norep(dbenv->env));
 }
@@ -230,7 +230,7 @@ int __rep_send_message(env, eid, rtype, lsnp, dbtp, logflags, repflags)
 ENV *env;
 int eid;
 uint32_t rtype;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 const DBT *dbtp;
 uint32_t logflags, repflags;
 {
@@ -247,7 +247,7 @@ uint32_t gbytes, bytes;
 int __rep_set_transport_pp(dbenv, eid, f_send)
 DB_ENV *dbenv;
 int eid;
-int(*f_send) __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
+int(*f_send) __P((DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int, uint32_t));
 {
     return (__db_norep(dbenv->env));
 }

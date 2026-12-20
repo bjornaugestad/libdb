@@ -481,7 +481,7 @@ struct __repmgr_site {
     /*
      * Everything below here is applicable only to remote sites.
      */
-    DB_LSN max_ack;      /* Best ack we've heard from this site. */
+    struct db_lsn max_ack;      /* Best ack we've heard from this site. */
     int ack_policy;      /* Or 0 if unknown. */
     uint16_t alignment; /* Requirements for app channel msgs. */
     struct timespec last_rcvd_timestamp;

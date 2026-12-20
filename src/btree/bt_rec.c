@@ -144,11 +144,11 @@ static inline int rec_read_bam_relink_43(ENV *env, struct rec_state *s,
 /*
  *	Recovery function for split.
  */
-int __bam_split_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_split_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_split_args *argp;
     struct rec_state rec;
-    DB_LSN *plsnp;
+    struct db_lsn *plsnp;
     PAGE *_lp, *lp, *np, *pp, *_rp, *rp, *sp;
     uint32_t opflags, size;
     int cmp, l_update, p_update, r_update, ret, rootsplit, t_ret;
@@ -454,11 +454,11 @@ out: /* Free any pages that are left. */
 /*
  *	Recovery function for split.
  */
-int __bam_split_48_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_split_48_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_split_48_args *argp;
     struct rec_state rec;
-    DB_LSN *plsnp;
+    struct db_lsn *plsnp;
     PAGE *_lp, *lp, *np, *pp, *_rp, *rp, *sp;
     uint32_t ptype, size;
     int cmp, l_update, p_update, r_update, ret, rootsplit, t_ret;
@@ -763,7 +763,7 @@ out: /* Free any pages that are left. */
 /*
  *	Recovery function for split.
  */
-int __bam_split_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_split_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_split_42_args *argp;
     struct rec_state rec;
@@ -1048,11 +1048,11 @@ out: /* Free any pages that weren't dirtied. */
 /*
  *	Recovery function for a reverse split.
  */
-int __bam_rsplit_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_rsplit_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_rsplit_args *argp;
     struct rec_state rec;
-    DB_LSN copy_lsn;
+    struct db_lsn copy_lsn;
     db_pgno_t pgno, root_pgno;
     db_recno_t rcnt;
 
@@ -1170,7 +1170,7 @@ static inline int rec_read_bam_adj(ENV *env, struct rec_state *s,
 /*
  *	Recovery function for adj.
  */
-int __bam_adj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_adj_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_adj_args *argp;
     struct rec_state rec;
@@ -1238,7 +1238,7 @@ out:
  *	Recovery function for the adjust of a count change in an internal
  *	page.
  */
-int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_cadjust_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_cadjust_args *argp;
     struct rec_state rec;
@@ -1315,7 +1315,7 @@ out:
 /*
  *	Recovery function for the intent-to-delete of a cursor record.
  */
-int __bam_cdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_cdel_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_cdel_args *argp;
     struct rec_state rec;
@@ -1384,7 +1384,7 @@ out:
 /*
  *	Recovery function for page item replacement.
  */
-int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_repl_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_repl_args *argp;
     BKEYDATA *bk;
@@ -1504,7 +1504,7 @@ out:
 /*
  *	Recovery function for internal page item replacement.
  */
-int __bam_irep_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_irep_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_irep_args *argp;
     BINTERNAL *bn;
@@ -1574,7 +1574,7 @@ out:
 /*
  *	Recovery function for setting the root page on the meta-data page.
  */
-int __bam_root_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_root_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_root_args *argp;
     struct rec_state rec;
@@ -1641,7 +1641,7 @@ out:
  *	Transaction abort function to undo cursor adjustments.
  *	This should only be triggered by subtransaction aborts.
  */
-int __bam_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_curadj_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_curadj_args *argp;
     struct rec_state rec;
@@ -1699,7 +1699,7 @@ out:
  *	Transaction abort function to undo cursor adjustments in rrecno.
  *	This should only be triggered by subtransaction aborts.
  */
-int __bam_rcuradj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_rcuradj_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_rcuradj_args *argp;
     struct rec_state rec;
@@ -1782,7 +1782,7 @@ out:
 /*
  *	Recovery function for merge.
  */
-int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_merge_44_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_merge_44_args *argp;
     BKEYDATA *bk;
@@ -1953,7 +1953,7 @@ out:
 /*
  *	Recovery function for relink.
  */
-int __bam_relink_43_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __bam_relink_43_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __bam_relink_43_args *argp;
     struct rec_state rec;

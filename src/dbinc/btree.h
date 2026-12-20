@@ -63,7 +63,7 @@ typedef struct __btree BTREE;
  */
 typedef struct __bam_rsnap {
     struct __bam_rsnap *next; /* Chain of superseded copies. */
-    DB_LSN lsn;               /* Root LSN this copy was taken at. */
+    struct db_lsn lsn;               /* Root LSN this copy was taken at. */
     uint32_t size;            /* Page size (bytes of copy). */
                               /* The copied root page image follows immediately. */
 } BAM_RSNAP;
@@ -388,7 +388,7 @@ struct __btree { /* Btree access method. */
      * of its information.
      */
     db_pgno_t bt_lpgno; /* Last insert location. */
-    DB_LSN bt_llsn;     /* Last insert LSN. */
+    struct db_lsn bt_llsn;     /* Last insert LSN. */
 
     /*
      * Root snapshot (option B): a private, immutable copy of the B-tree
@@ -404,7 +404,7 @@ struct __btree { /* Btree access method. */
      */
     void *bt_rootpage;   /* Cached wired live-root buffer. */
     void *bt_rsnap;      /* Current root copy (BAM_RSNAP *). */
-    DB_LSN bt_rsnap_lsn; /* Root LSN at last snapshot refresh. */
+    struct db_lsn bt_rsnap_lsn; /* Root LSN at last snapshot refresh. */
     void *bt_rsnap_free; /* Superseded copies, freed at close. */
 
     /*

@@ -93,7 +93,7 @@ tcl_LogCompare(interp, objc, objv)
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
 {
-    DB_LSN lsn0, lsn1;
+    struct db_lsn lsn0, lsn1;
     Tcl_Obj *res;
     int result, ret;
 
@@ -127,7 +127,7 @@ tcl_LogFile(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;			/* Environment pointer */
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     Tcl_Obj *res;
     size_t len;
     int result, ret;
@@ -180,7 +180,7 @@ tcl_LogFlush(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;			/* Environment pointer */
 {
-    DB_LSN lsn, *lsnp;
+    struct db_lsn lsn, *lsnp;
     int result, ret;
 
     result = TCL_OK;
@@ -231,7 +231,7 @@ tcl_LogPut(interp, objc, objv, dbenv)
     enum logputopts {
         LOGPUT_FLUSH
     };
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DBT data;
     Tcl_Obj *intobj, *res;
     void *dtmp;
@@ -532,7 +532,7 @@ tcl_LogcGet(interp, objc, objv, logc)
         LOGCGET_PREV,
         LOGCGET_SET
     };
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DBT data;
     Tcl_Obj *dataobj, *lsnlist, *myobjv[2], *res;
     uint32_t flag;

@@ -9,19 +9,19 @@
 typedef struct ___crdel_metasub_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
     DBT page;
-    DB_LSN lsn;
+    struct db_lsn lsn;
 } __crdel_metasub_args;
 
 extern DB_LOG_RECSPEC __crdel_metasub_desc[];
-static inline int __crdel_metasub_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
-                                      db_pgno_t pgno, const DBT *page, DB_LSN *lsn)
+static inline int __crdel_metasub_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+                                      db_pgno_t pgno, const DBT *page, struct db_lsn *lsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___crdel_metasub, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + LOG_DBT_SIZE(page) +
                                  sizeof(*lsn),
                              __crdel_metasub_desc, pgno, page, lsn));
@@ -38,7 +38,7 @@ static inline int __crdel_metasub_read(ENV *env, struct db **dbpp, void *td, voi
 typedef struct ___crdel_inmem_create_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     DBT name;
     DBT fid;
@@ -46,12 +46,12 @@ typedef struct ___crdel_inmem_create_args {
 } __crdel_inmem_create_args;
 
 extern DB_LOG_RECSPEC __crdel_inmem_create_desc[];
-static inline int __crdel_inmem_create_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __crdel_inmem_create_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                            int32_t fileid, const DBT *name, const DBT *fid,
                                            uint32_t pgsize)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___crdel_inmem_create, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + LOG_DBT_SIZE(name) + LOG_DBT_SIZE(fid) +
                                  sizeof(uint32_t),
                              __crdel_inmem_create_desc, fileid, name, fid, pgsize));
@@ -67,18 +67,18 @@ static inline int __crdel_inmem_create_read(ENV *env, void *data, __crdel_inmem_
 typedef struct ___crdel_inmem_rename_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     DBT oldname;
     DBT newname;
     DBT fid;
 } __crdel_inmem_rename_args;
 
 extern DB_LOG_RECSPEC __crdel_inmem_rename_desc[];
-static inline int __crdel_inmem_rename_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __crdel_inmem_rename_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                            const DBT *oldname, const DBT *newname, const DBT *fid)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___crdel_inmem_rename, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  LOG_DBT_SIZE(oldname) + LOG_DBT_SIZE(newname) + LOG_DBT_SIZE(fid),
                              __crdel_inmem_rename_desc, oldname, newname, fid));
 }
@@ -93,17 +93,17 @@ static inline int __crdel_inmem_rename_read(ENV *env, void *data, __crdel_inmem_
 typedef struct ___crdel_inmem_remove_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     DBT name;
     DBT fid;
 } __crdel_inmem_remove_args;
 
 extern DB_LOG_RECSPEC __crdel_inmem_remove_desc[];
-static inline int __crdel_inmem_remove_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __crdel_inmem_remove_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                            const DBT *name, const DBT *fid)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___crdel_inmem_remove, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  LOG_DBT_SIZE(name) + LOG_DBT_SIZE(fid),
                              __crdel_inmem_remove_desc, name, fid));
 }

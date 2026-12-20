@@ -26,16 +26,16 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __db_log_corrupt(ENV *, DB_LSN *);
+static int __db_log_corrupt(ENV *, struct db_lsn *);
 static int __env_init_rec_42(ENV *);
 static int __env_init_rec_43(ENV *);
 static int __env_init_rec_46(ENV *);
 static int __env_init_rec_47(ENV *);
 static int __env_init_rec_48(ENV *);
-static int __log_earliest(ENV *, DB_LOGC *, int32_t *, DB_LSN *);
+static int __log_earliest(ENV *, DB_LOGC *, int32_t *, struct db_lsn *);
 
-static double __lsn_diff(DB_LSN *, DB_LSN *, DB_LSN *, uint32_t, int);
-static int __log_backup(ENV *, DB_LOGC *, DB_LSN *, DB_LSN *);
+static double __lsn_diff(struct db_lsn *, struct db_lsn *, struct db_lsn *, uint32_t, int);
+static int __log_backup(ENV *, DB_LOGC *, struct db_lsn *, struct db_lsn *);
 
 /*
  *	Perform recovery.  If max_lsn is non-NULL, then we are trying
@@ -43,14 +43,14 @@ static int __log_backup(ENV *, DB_LOGC *, DB_LSN *, DB_LSN *);
  * LSN of max_lsn, so we need to roll back sufficiently far for that
  * to work.  See __log_backup for details.
  */
-int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn, int update,
+int __db_apprec(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *max_lsn, struct db_lsn *trunclsn, int update,
     uint32_t flags)
 {
     DBT data;
     DB_ENV *dbenv;
     DB_LOGC *logc;
-    DB_LSN ckp_lsn, first_lsn, last_lsn, lowlsn, lsn, stop_lsn, tlsn;
-    DB_LSN *vtrunc_ckp, *vtrunc_lsn;
+    struct db_lsn ckp_lsn, first_lsn, last_lsn, lowlsn, lsn, stop_lsn, tlsn;
+    struct db_lsn *vtrunc_ckp, *vtrunc_lsn;
     DB_TXNHEAD *txninfo;
     DB_TXNREGION *region;
     REGENV *renv;
@@ -626,7 +626,7 @@ err:
  * we are moving backward, we are computing high - current.  max is
  * the number of bytes per logfile.
  */
-static double __lsn_diff(DB_LSN *low, DB_LSN *high, DB_LSN *current, uint32_t max, int is_forward)
+static double __lsn_diff(struct db_lsn *low, struct db_lsn *high, struct db_lsn *current, uint32_t max, int is_forward)
 {
     double nf;
 
@@ -666,10 +666,10 @@ static double __lsn_diff(DB_LSN *low, DB_LSN *high, DB_LSN *current, uint32_t ma
  *
  * Find the latest checkpoint whose ckp_lsn is less than the max lsn.
  */
-static int __log_backup(ENV *env, DB_LOGC *logc, DB_LSN *max_lsn, DB_LSN *start_lsn)
+static int __log_backup(ENV *env, DB_LOGC *logc, struct db_lsn *max_lsn, struct db_lsn *start_lsn)
 {
     DBT data;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
 
     memset(&data, 0, sizeof(data));
@@ -722,10 +722,10 @@ err:
  * earliest recovery time is the time stamp of the first checkpoint record
  * whose checkpoint LSN is greater than the first LSN we process.
  */
-static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, DB_LSN *lowlsn)
+static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, struct db_lsn *lowlsn)
 {
     __txn_ckp_args *ckpargs;
-    DB_LSN first_lsn, lsn;
+    struct db_lsn first_lsn, lsn;
     DBT data;
     uint32_t rectype;
     int cmp, ret;
@@ -768,10 +768,10 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, DB_LSN *low
  * If we are not doing feedback processing (i.e., we are doing txn_recover
  * processing and in_recovery is zero), then last_lsn can be NULL.
  */
-int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *open_lsn,
-    DB_LSN *last_lsn, double nfiles, int in_recovery)
+int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, struct db_lsn *open_lsn,
+    struct db_lsn *last_lsn, double nfiles, int in_recovery)
 {
-    DB_LSN lsn, tlsn;
+    struct db_lsn lsn, tlsn;
     int progress, ret;
 
     DB_ENV *dbenv = env->env_dbenv;
@@ -813,7 +813,7 @@ int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *o
     return ret;
 }
 
-static int __db_log_corrupt(ENV *env, DB_LSN *lsnp)
+static int __db_log_corrupt(ENV *env, struct db_lsn *lsnp)
 {
     __db_errx(env, DB_STR_A("1522", "Log file corrupt at LSN: [%lu][%lu]", "%lu %lu"),
               (unsigned long)lsnp->file, (unsigned long)lsnp->offset);

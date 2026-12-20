@@ -127,7 +127,7 @@ static int workload()
     DBT key, data, skeydbt;
     DB_COMPACT cdata;
     DB_LOGC *logc;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_MPOOLFILE *mpf;
     struct db_btree_stat *bstat;
     void *statp;

@@ -41,7 +41,7 @@ int __rep_lsn_hist_data_unmarshal(ENV *, __rep_lsn_hist_data_args *, uint8_t *, 
                                   uint8_t **);
 int __rep_update_req(ENV *, __rep_control_args *);
 int __rep_page_req(ENV *, DB_THREAD_INFO *, int, __rep_control_args *, DBT *);
-int __rep_update_setup(ENV *, int, __rep_control_args *, DBT *, time_t, DB_LSN *);
+int __rep_update_setup(ENV *, int, __rep_control_args *, DBT *, time_t, struct db_lsn *);
 int __rep_bulk_page(ENV *, DB_THREAD_INFO *, int, __rep_control_args *, DBT *);
 int __rep_page(ENV *, DB_THREAD_INFO *, int, __rep_control_args *, DBT *);
 int __rep_init_cleanup(ENV *, REP *, int);
@@ -62,11 +62,11 @@ int __rep_lease_refresh(ENV *);
 int __rep_lease_expire(ENV *);
 db_timeout_t __rep_lease_waittime(ENV *);
 int __rep_allreq(ENV *, __rep_control_args *, int);
-int __rep_log(ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *, int, time_t, DB_LSN *);
-int __rep_bulk_log(ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *, time_t, DB_LSN *);
+int __rep_log(ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *, int, time_t, struct db_lsn *);
+int __rep_bulk_log(ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *, time_t, struct db_lsn *);
 int __rep_logreq(ENV *, __rep_control_args *, DBT *, int);
-int __rep_loggap_req(ENV *, REP *, DB_LSN *, uint32_t);
-int __rep_logready(ENV *, REP *, time_t, DB_LSN *);
+int __rep_loggap_req(ENV *, REP *, struct db_lsn *, uint32_t);
+int __rep_logready(ENV *, REP *, time_t, struct db_lsn *);
 int __rep_env_create(DB_ENV *);
 void __rep_env_destroy(DB_ENV *);
 int __rep_get_config(DB_ENV *, uint32_t, int *);
@@ -87,23 +87,23 @@ int __rep_get_timeout(DB_ENV *, int, db_timeout_t *);
 int __rep_get_request(DB_ENV *, db_timeout_t *, db_timeout_t *);
 int __rep_set_request(DB_ENV *, db_timeout_t, db_timeout_t);
 int __rep_set_transport_pp(DB_ENV *, int,
-                           int (*)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int,
+                           int (*)(DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int,
                                    uint32_t));
 int __rep_set_transport_int(ENV *, int,
-                            int (*)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int,
+                            int (*)(DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int,
                                     uint32_t));
 int __rep_get_clockskew(DB_ENV *, uint32_t *, uint32_t *);
 int __rep_set_clockskew(DB_ENV *, uint32_t, uint32_t);
 int __rep_flush(DB_ENV *);
 int __rep_sync(DB_ENV *, uint32_t);
 int __rep_txn_applied(ENV *, DB_THREAD_INFO *, DB_COMMIT_INFO *, db_timeout_t);
-int __rep_process_message_pp(DB_ENV *, DBT *, DBT *, int, DB_LSN *);
-int __rep_process_message_int(ENV *, DBT *, DBT *, int, DB_LSN *);
-int __rep_apply(ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *, DB_LSN *, int *, DB_LSN *);
+int __rep_process_message_pp(DB_ENV *, DBT *, DBT *, int, struct db_lsn *);
+int __rep_process_message_int(ENV *, DBT *, DBT *, int, struct db_lsn *);
+int __rep_apply(ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *, struct db_lsn *, int *, struct db_lsn *);
 int __rep_process_txn(ENV *, DBT *);
 int __rep_resend_req(ENV *, int);
 int __rep_check_doreq(ENV *, REP *);
-int __rep_check_missing(ENV *, uint32_t, DB_LSN *);
+int __rep_check_missing(ENV *, uint32_t, struct db_lsn *);
 int __rep_open(ENV *);
 int __rep_close_diagfiles(ENV *);
 int __rep_env_refresh(ENV *);
@@ -115,11 +115,11 @@ int __rep_write_gen(ENV *, REP *, uint32_t);
 int __rep_stat_pp(DB_ENV *, struct db_rep_stat **, uint32_t);
 int __rep_stat_print_pp(DB_ENV *, uint32_t);
 int __rep_stat_print(ENV *, uint32_t);
-int __rep_bulk_message(ENV *, REP_BULK *, REP_THROTTLE *, DB_LSN *, const DBT *, uint32_t);
+int __rep_bulk_message(ENV *, REP_BULK *, REP_THROTTLE *, struct db_lsn *, const DBT *, uint32_t);
 int __rep_send_bulk(ENV *, REP_BULK *, uint32_t);
 int __rep_bulk_alloc(ENV *, REP_BULK *, int, uintptr_t *, uint32_t *, uint32_t);
 int __rep_bulk_free(ENV *, REP_BULK *, uint32_t);
-int __rep_send_message(ENV *, int, uint32_t, DB_LSN *, const DBT *, uint32_t, uint32_t);
+int __rep_send_message(ENV *, int, uint32_t, struct db_lsn *, const DBT *, uint32_t, uint32_t);
 int __rep_new_master(ENV *, __rep_control_args *, int);
 void __rep_elect_done(ENV *, REP *);
 int __env_rep_enter(ENV *, int);
@@ -148,15 +148,15 @@ void __rep_fire_event (ENV *, uint32_t, void *);
 void __rep_msg (const ENV *, const char *);
 int __rep_notify_threads (ENV *, rep_waitreason_t);
 int __rep_check_goal (ENV *, struct rep_waitgoal *);
-int __rep_log_backup (ENV *, DB_LOGC *, DB_LSN *, uint32_t);
-int __rep_get_maxpermlsn (ENV *, DB_LSN *);
+int __rep_log_backup (ENV *, DB_LOGC *, struct db_lsn *, uint32_t);
+int __rep_get_maxpermlsn (ENV *, struct db_lsn *);
 int __rep_is_internal_rep_file (char *);
 int __rep_get_datagen (ENV *, uint32_t *);
 int __rep_verify (ENV *, __rep_control_args *, DBT *, int, time_t);
 int __rep_verify_fail (ENV *, __rep_control_args *);
 int __rep_verify_req (ENV *, __rep_control_args *, int);
-int __rep_dorecovery (ENV *, DB_LSN *, DB_LSN *);
-int __rep_verify_match (ENV *, DB_LSN *, time_t);
+int __rep_dorecovery (ENV *, struct db_lsn *, struct db_lsn *);
+int __rep_verify_match (ENV *, struct db_lsn *, time_t);
 
 #if defined(__cplusplus)
 }

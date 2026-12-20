@@ -1065,7 +1065,7 @@ int __repmgr_master_is_known(ENV *env)
  * Currently that is impossible since its only caller is log_archive
  * which itself cannot be called before env_open.
  */
-int __repmgr_stable_lsn(ENV *env, DB_LSN *stable_lsn)
+int __repmgr_stable_lsn(ENV *env, struct db_lsn *stable_lsn)
 {
 
     DB_REP *db_rep = env->env_rep_handle;

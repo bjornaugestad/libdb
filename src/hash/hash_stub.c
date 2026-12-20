@@ -164,7 +164,7 @@ HMETA *hashm;
 int __ham_metagroup_42_recover(env, dbtp, lsnp, op, info)
 ENV *env;
 DBT *dbtp;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 db_recops op;
 void *info;
 {
@@ -181,7 +181,7 @@ void *pg;
 int __ham_groupalloc_42_recover(env, dbtp, lsnp, op, info)
 ENV *env;
 DBT *dbtp;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 db_recops op;
 void *info;
 {

@@ -13,7 +13,7 @@
  *	in src/dbinc/db_swap.h: LOGCOPY_FROMLSN / LOGCOPY_TOLSN (and the
  *	LOGCOPY_32 primitive they are built on).
  *
- * A DB_LSN is a structured record of two 32-bit fields (file, offset).
+ * A struct db_lsn is a structured record of two 32-bit fields (file, offset).
  * The log is written in a fixed little-endian-on-disk wire form so a
  * database is portable across endianness (source comment: "We write logs
  * in little endian format to minimize disruption on x86 ...").  The
@@ -50,7 +50,7 @@
 
 #include <string.h>
 
-#include "db.h" /* DB_LSN, uint8_t / uint32_t */
+#include "db.h" /* struct db_lsn, uint8_t / uint32_t */
 
 #include "dbinc/db_swap.h"
 
@@ -75,7 +75,7 @@ typedef struct {
 
 #if defined(PBT_HAVE_HEGEL)
 
-static void draw_lsn(hegel_test_case *tc, DB_LSN *lsn)
+static void draw_lsn(hegel_test_case *tc, struct db_lsn *lsn)
 {
     lsn->file = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
     lsn->offset = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
@@ -96,7 +96,7 @@ static uint32_t host_env_flags(void)
 static void prop_lsn_roundtrip(hegel_test_case *tc, void *u)
 {
     pbt_env env;
-    DB_LSN in, out;
+    struct db_lsn in, out;
     uint8_t wire[8];
     (void)u;
 
@@ -117,7 +117,7 @@ static void prop_lsn_roundtrip(hegel_test_case *tc, void *u)
 static void prop_wire_is_canonical(hegel_test_case *tc, void *u)
 {
     pbt_env env;
-    DB_LSN in;
+    struct db_lsn in;
     uint8_t wire[8], want[8];
     (void)u;
 
@@ -147,7 +147,7 @@ static void prop_wire_is_canonical(hegel_test_case *tc, void *u)
 static void prop_field_order(hegel_test_case *tc, void *u)
 {
     pbt_env env;
-    DB_LSN in, swapped;
+    struct db_lsn in, swapped;
     uint8_t w1[8], w2[8];
     (void)u;
 
@@ -168,7 +168,7 @@ static void prop_field_order(hegel_test_case *tc, void *u)
 static void prop_lsn_roundtrip_unaligned(hegel_test_case *tc, void *u)
 {
     pbt_env env;
-    DB_LSN in, out;
+    struct db_lsn in, out;
     uint8_t buf[16];
     uint8_t *wire;
     int off;

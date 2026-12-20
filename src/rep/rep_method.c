@@ -80,7 +80,7 @@ static int __rep_read_lsn_history __P((ENV *, DB_THREAD_INFO *, DB_TXN **, DBC *
                                        __rep_lsn_hist_data_args *, struct rep_waitgoal *,
                                        uint32_t));
 static int __rep_restore_prepared(ENV *);
-static int __rep_save_lsn_hist(ENV *, DB_THREAD_INFO *, DB_LSN *);
+static int __rep_save_lsn_hist(ENV *, DB_THREAD_INFO *, struct db_lsn *);
 /*
  *	Replication-specific initialization of the ENV structure.
  */
@@ -457,7 +457,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
 {
     struct db *dbp;
     DB_LOGC *logc;
-    DB_LSN lsn, perm_lsn;
+    struct db_lsn lsn, perm_lsn;
     DB_THREAD_INFO *ip;
     DB_TXNREGION *region;
     db_timeout_t tmp;
@@ -977,7 +977,7 @@ out:
 /*
  * Write the current generation's base LSN into the history database.
  */
-static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, DB_LSN *lsnp)
+static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *lsnp)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1217,7 +1217,7 @@ err:
  */
 static int __rep_bt_cmp(struct db *dbp __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
 {
-    DB_LSN lsn1, lsn2;
+    struct db_lsn lsn1, lsn2;
     const uint8_t *p1 = dbt1->data;
     const uint8_t *p2 = dbt2->data;
 
@@ -1294,7 +1294,7 @@ static int __rep_restore_prepared(ENV *env)
 {
     DBT rec;
     DB_LOGC *logc;
-    DB_LSN ckp_lsn, lsn;
+    struct db_lsn ckp_lsn, lsn;
     int ret, t_ret;
     uint32_t hi_txn, low_txn, rectype, status, txnid, txnop;
 
@@ -1940,7 +1940,7 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
  *	Set the transport function for replication.
  */
 int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
-    int (*f_send)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t))
+    int (*f_send)(DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int, uint32_t))
 {
 
     ENV *env = dbenv->env;
@@ -1982,7 +1982,7 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
  *	Set the internal values for the transport function for replication.
  */
 int __rep_set_transport_int(ENV *env, int eid,
-    int (*f_send)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t))
+    int (*f_send)(DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int, uint32_t))
 {
     REP *rep;
 
@@ -2095,7 +2095,7 @@ int __rep_flush(DB_ENV *dbenv)
 {
     DBT rec;
     DB_LOGC *logc;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_THREAD_INFO *ip;
     int ret, t_ret;
 
@@ -2177,7 +2177,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      */
     if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    DB_LSN lsn = lp->verify_lsn;
+    struct db_lsn lsn = lp->verify_lsn;
     if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
@@ -2420,7 +2420,7 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
     struct rep_waitgoal *reasonp)
 {
     __rep_lsn_hist_data_args hist, hist2;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret, t_ret;
 
     DB_REP *db_rep = env->env_rep_handle;

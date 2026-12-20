@@ -246,7 +246,7 @@ struct __log {             /* SHARED */
      * The lsn LSN is the file offset that we're about to write and which
      * we will return to the user.
      */
-    DB_LSN lsn; /* LSN at current file offset. */
+    struct db_lsn lsn; /* LSN at current file offset. */
 
     /*
      * The f_lsn LSN is the LSN (returned to the user) that "owns" the
@@ -254,12 +254,12 @@ struct __log {             /* SHARED */
      * spans buffers, it may not reflect the physical file location of
      * the first byte of the buffer.
      */
-    DB_LSN f_lsn;    /* LSN of first byte in the buffer. */
+    struct db_lsn f_lsn;    /* LSN of first byte in the buffer. */
     size_t b_off; /* Current offset in the buffer. */
     uint32_t w_off;  /* Current write offset in the file. */
     uint32_t len;    /* Length of the last record. */
 
-    DB_LSN active_lsn; /* Oldest active LSN in the buffer. */
+    struct db_lsn active_lsn; /* Oldest active LSN in the buffer. */
     size_t a_off;   /* Offset in the buffer of first active
                        file. */
 
@@ -270,7 +270,7 @@ struct __log {             /* SHARED */
      */
     db_mutex_t mtx_flush; /* Mutex guarding flushing. */
     int32_t in_flush;     /* Log flush in progress. */
-    DB_LSN s_lsn;         /* LSN of the last sync. */
+    struct db_lsn s_lsn;         /* LSN of the last sync. */
 
     struct db_log_stat stat; /* Log statistics. */
 
@@ -306,11 +306,11 @@ struct __log {             /* SHARED */
      * the max_wait_lsn has the LSN of that record we requested.
      */
     /* BEGIN fields protected by rep->mtx_clientdb. */
-    DB_LSN waiting_lsn;       /* First log record after a gap. */
-    DB_LSN verify_lsn;        /* LSN we are waiting to verify. */
-    DB_LSN prev_ckp;          /* LSN of ckp preceding verify_lsn. */
-    DB_LSN max_wait_lsn;      /* Maximum LSN requested. */
-    DB_LSN max_perm_lsn;      /* Maximum PERMANENT LSN processed. */
+    struct db_lsn waiting_lsn;       /* First log record after a gap. */
+    struct db_lsn verify_lsn;        /* LSN we are waiting to verify. */
+    struct db_lsn prev_ckp;          /* LSN of ckp preceding verify_lsn. */
+    struct db_lsn max_wait_lsn;      /* Maximum LSN requested. */
+    struct db_lsn max_perm_lsn;      /* Maximum PERMANENT LSN processed. */
     struct timespec max_lease_ts; /* Maximum Lease timestamp seen. */
     struct timespec wait_ts;      /* Time to wait before requesting. */
     struct timespec rcvd_ts;      /* Initial received time to wait. */
@@ -322,7 +322,7 @@ struct __log {             /* SHARED */
      * to the LSN of the first record of the new file (after the
      * header), rather than to 0.
      */
-    DB_LSN ready_lsn;
+    struct db_lsn ready_lsn;
     /*
      * The bulk_buf is used by replication for bulk transfer.  While this
      * is protected by REP->mtx_clientdb, this doesn't contend with the
@@ -342,7 +342,7 @@ struct __log {             /* SHARED */
      * system doesn't need to walk through the file again on its
      * initialization.
      */
-    DB_LSN cached_ckp_lsn;
+    struct db_lsn cached_ckp_lsn;
 
     uint32_t regionmax; /* Configured size of the region. */
 
@@ -362,7 +362,7 @@ struct __log {             /* SHARED */
     int32_t db_log_inmemory;
 
     uint32_t ncommit;                   /* Number of txns waiting to commit. */
-    DB_LSN t_lsn;                       /* LSN of first commit */
+    struct db_lsn t_lsn;                       /* LSN of first commit */
     SH_TAILQ_HEAD(__commit) commits;    /* list of txns waiting to commit. */
     SH_TAILQ_HEAD(__free) free_commits; /* free list of commit structs. */
 
@@ -394,7 +394,7 @@ struct __log {             /* SHARED */
  */
 struct __db_commit {
     db_mutex_t mtx_txnwait; /* Mutex for txn to wait on. */
-    DB_LSN lsn;             /* LSN of commit record. */
+    struct db_lsn lsn;             /* LSN of commit record. */
     SH_TAILQ_ENTRY links;   /* Either on free or waiting list. */
 
 #define DB_COMMIT_FLUSH 0x0001 /* Flush the log when you wake up. */
@@ -450,7 +450,7 @@ struct __db_filestart {
 #undef DB_SET_TXN_LSNP
 #define DB_SET_TXN_LSNP(txn, blsnp, llsnp)                                                         \
     do {                                                                                           \
-        DB_LSN *__lsnp;                                                                            \
+        struct db_lsn *__lsnp;                                                                            \
         TXN_DETAIL *__td;                                                                          \
         __td = (txn)->td;                                                                          \
         *(llsnp) = &__td->last_lsn;                                                                \
@@ -479,7 +479,7 @@ typedef enum {
 typedef struct __log_rec_hdr {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
 } LOG_REC_HEADER;
 
 #if defined(__cplusplus)

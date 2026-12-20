@@ -180,7 +180,7 @@ int __ramc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     BKEYDATA bk;
     DBT hdr, data;
     DB_LOCK next_lock, prev_lock;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     db_pgno_t npgno, ppgno, save_npgno, save_ppgno;
     int exact, nc, ret, stack, t_ret;
 
@@ -575,7 +575,7 @@ err:
 int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
     db_pgno_t *pgnop __attribute__((unused)))
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t iiflags;
     int exact, nc, ret, t_ret;
     void *arg;

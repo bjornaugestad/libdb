@@ -67,7 +67,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
     DBT rec;
     DB_LOG *dblp;
     DB_LOGC *logc;
-    DB_LSN stable_lsn;
+    struct db_lsn stable_lsn;
     LOG *lp;
     unsigned int array_size, n;
     uint32_t fnum;
@@ -247,7 +247,7 @@ err:
 /*
  *	Get the stable lsn based on where checkpoints are.
  */
-int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
+int __log_get_stable_lsn(ENV *env, struct db_lsn *stable_lsn, int group_wide)
 {
     DBT rec;
     DB_LOGC *logc;
@@ -348,7 +348,7 @@ static int __build_data(ENV *env, char *pref, char ***listp)
 {
     DBT rec;
     DB_LOGC *logc;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     __dbreg_register_args *argp;
     unsigned int array_size, last, n, nxt;
     uint32_t rectype;

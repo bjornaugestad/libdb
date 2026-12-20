@@ -216,7 +216,7 @@ int __ham_metachk(struct db *dbp, const char *name, HMETA *hashm)
  * to be false, we'll fix it up later.  Return the initial number of buckets
  * allocated.
  */
-static db_pgno_t __ham_init_meta(struct db *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
+static db_pgno_t __ham_init_meta(struct db *dbp, HMETA *meta, db_pgno_t pgno, struct db_lsn *lsnp)
 {
 #ifdef HAVE_PARTITION
     DB_PARTITION *part;
@@ -312,7 +312,7 @@ static db_pgno_t __ham_init_meta(struct db *dbp, HMETA *meta, db_pgno_t pgno, DB
 int __ham_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     DBT pdbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_PGINFO pginfo;
     int ret;
     db_pgno_t lpgno;
@@ -445,7 +445,7 @@ int __ham_new_subdb(struct db *mdbp, struct db *dbp, DB_THREAD_INFO *ip, DB_TXN 
         goto err;
 
     /* Initialize the new meta-data page. */
-    DB_LSN lsn = meta->dbmeta.lsn;
+    struct db_lsn lsn = meta->dbmeta.lsn;
     db_pgno_t lpgno = __ham_init_meta(dbp, meta, dbp->meta_pgno, &lsn);
 
     /*

@@ -58,7 +58,7 @@ DB_ALIGN8 struct __db_txn_stat_int { /* SHARED */
     uint32_t st_nrestores;           /* number of restored transactions
                        after recovery. */
 #ifndef __TEST_DB_NO_STATISTICS
-    DB_LSN st_last_ckp;         /* lsn of the last checkpoint */
+    struct db_lsn st_last_ckp;         /* lsn of the last checkpoint */
     time_t st_time_ckp;         /* time of last checkpoint */
     uint32_t st_last_txnid;     /* last transaction id given out */
     uint32_t st_inittxns;       /* initial txns allocated */
@@ -85,8 +85,8 @@ typedef struct __txn_detail {
     pid_t pid;         /* Process owning txn */
     db_threadid_t tid; /* Thread owning txn */
 
-    DB_LSN last_lsn;  /* Last LSN written for this txn. */
-    DB_LSN begin_lsn; /* LSN of begin record. */
+    struct db_lsn last_lsn;  /* Last LSN written for this txn. */
+    struct db_lsn begin_lsn; /* LSN of begin record. */
     roff_t parent;    /* Offset of transaction's parent. */
     roff_t name;      /* Offset of txn name. */
 
@@ -94,8 +94,8 @@ typedef struct __txn_detail {
     uint32_t nlog_slots; /* Number of allocated slots. */
     roff_t log_dbs;      /* Databases used. */
 
-    DB_LSN read_lsn;     /* Read LSN for MVCC. */
-    DB_LSN visible_lsn;  /* LSN at which this transaction's
+    struct db_lsn read_lsn;     /* Read LSN for MVCC. */
+    struct db_lsn visible_lsn;  /* LSN at which this transaction's
                        changes are visible. */
     db_mutex_t mvcc_mtx; /* Version mutex. */
     uint32_t mvcc_ref;   /* Number of buffers created by this
@@ -247,7 +247,7 @@ struct __db_txnregion {    /* SHARED */
     uint32_t cur_maxid;  /* current max unused id. */
 
     db_mutex_t mtx_ckp; /* Single thread checkpoints. */
-    DB_LSN last_ckp;    /* lsn of the last checkpoint */
+    struct db_lsn last_ckp;    /* lsn of the last checkpoint */
     time_t time_ckp;    /* time of last checkpoint */
 
     DB_TXN_STAT_INT stat; /* Statistics for txns. */
@@ -318,7 +318,7 @@ struct __db_commit_info {
     uint32_t version; /* Stored format version. */
     uint32_t gen;     /* Replication master generation. */
     uint32_t envid;   /* Unique env ID of master. */
-    DB_LSN lsn;       /* LSN of commit log record. */
+    struct db_lsn lsn;       /* LSN of commit log record. */
 };
 
 /*

@@ -9,133 +9,133 @@
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
 
-int __db_addrem_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_addrem_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_addrem", __db_addrem_desc, info));
 }
 
-int __db_addrem_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_addrem_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_addrem_42", __db_addrem_42_desc, info));
 }
 
-int __db_big_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_big_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_big", __db_big_desc, info));
 }
 
-int __db_big_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_big_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_big_42", __db_big_42_desc, info));
 }
 
-int __db_ovref_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_ovref_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_ovref", __db_ovref_desc, info));
 }
 
-int __db_relink_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_relink_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_relink_42", __db_relink_42_desc, info));
 }
 
-int __db_debug_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_debug_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_debug", __db_debug_desc, info));
 }
 
-int __db_noop_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_noop_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_noop", __db_noop_desc, info));
 }
 
-int __db_pg_alloc_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_alloc_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_pg_alloc_42", __db_pg_alloc_42_desc, info));
 }
 
-int __db_pg_alloc_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_alloc_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_pg_alloc", __db_pg_alloc_desc, info));
 }
 
-int __db_pg_free_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_free_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_pg_free_42", __db_pg_free_42_desc, info));
 }
 
-int __db_pg_free_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_free_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_pg_free", __db_pg_free_desc, info));
 }
 
-int __db_cksum_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_cksum_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_cksum", __db_cksum_desc, info));
 }
 
-int __db_pg_freedata_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_freedata_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return ( __log_print_record(env, dbtp, lsnp, "__db_pg_freedata_42", __db_pg_freedata_42_desc, info));
 }
 
-int __db_pg_freedata_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_freedata_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_pg_freedata", __db_pg_freedata_desc, info));
 }
 
-int __db_pg_init_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_init_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_pg_init", __db_pg_init_desc, info));
 }
 
-int __db_pg_sort_44_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_sort_44_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_pg_sort_44", __db_pg_sort_44_desc, info));
 }
 
-int __db_pg_trunc_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_trunc_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_pg_trunc", __db_pg_trunc_desc, info));
 }
 
-int __db_realloc_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_realloc_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_realloc", __db_realloc_desc, info));
 }
 
-int __db_relink_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_relink_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_relink", __db_relink_desc, info));
 }
 
-int __db_merge_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_merge_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_merge", __db_merge_desc, info));
 }
 
-int __db_pgno_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pgno_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_pgno", __db_pgno_desc, info));

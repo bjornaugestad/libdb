@@ -59,7 +59,7 @@ int __fop_create(ENV *env, DB_TXN *txn, DB_FH **fhpp, const char *name, const ch
     APPNAME appname, int mode, uint32_t flags)
 {
     DBT data, dirdata;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
 
     char *real_name = NULL;
@@ -109,7 +109,7 @@ int __fop_remove(ENV *env, DB_TXN *txn, uint8_t *fileid, const char *name, const
     APPNAME appname, uint32_t flags)
 {
     DBT fdbt, ndbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
 
     char *real_name = NULL;
@@ -161,7 +161,7 @@ int __fop_write(ENV *env, DB_TXN *txn, const char *name, const char *dirname, AP
     uint32_t istmp, uint32_t flags)
 {
     DBT data, namedbt, dirdbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     size_t nbytes;
     int local_open, ret, t_ret;
 
@@ -227,7 +227,7 @@ int __fop_rename(ENV *env, DB_TXN *txn, const char *oldname, const char *newname
     uint8_t *fid, APPNAME appname, int with_undo, uint32_t flags)
 {
     DBT fiddbt, dir, new, old;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
     char *n, *o;
 

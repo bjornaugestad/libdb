@@ -19,8 +19,8 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __fop_rename_recover_int(ENV *, DBT *, DB_LSN *, db_recops, int);
-static int __fop_rename_42_recover_int(ENV *, DBT *, DB_LSN *, db_recops, int);
+static int __fop_rename_recover_int(ENV *, DBT *, struct db_lsn *, db_recops, int);
+static int __fop_rename_42_recover_int(ENV *, DBT *, struct db_lsn *, db_recops, int);
 
 /*
  * The transactional guarantees Berkeley struct db provides for file
@@ -55,7 +55,7 @@ static int __fop_rename_42_recover_int(ENV *, DBT *, DB_LSN *, db_recops, int);
 /*
  *	Recovery function for create.
  */
-int __fop_create_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
+int __fop_create_recover( ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __fop_create_args *argp = NULL;
     DB_FH *fhp;
@@ -119,7 +119,7 @@ out:
 /*
  *	Recovery function for create.
  */
-int __fop_create_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
+int __fop_create_42_recover( ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __fop_create_args *argp;
     DB_FH *fhp;
@@ -173,7 +173,7 @@ out:
 /*
  *	Recovery function for remove.
  */
-int __fop_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
+int __fop_remove_recover( ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __fop_remove_args *argp = NULL;
     char *real_name = NULL;
@@ -202,7 +202,7 @@ out:
 /*
  *	Recovery function for writechunk.
  */
-int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
+int __fop_write_recover( ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __fop_write_args *argp = NULL;
     int ret;
@@ -231,7 +231,7 @@ int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 /*
  *	Recovery function for writechunk.
  */
-int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
+int __fop_write_42_recover( ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __fop_write_args *argp = NULL;
     int ret;
@@ -263,19 +263,19 @@ int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
  * wrapping the two seems like the right solution.
  *
  */
-int __fop_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_rename_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops op, void *info __attribute__((unused)))
 {
     return (__fop_rename_recover_int(env, dbtp, lsnp, op, 1));
 }
 
-int __fop_rename_noundo_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_rename_noundo_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops op, void *info __attribute__((unused)))
 {
     return (__fop_rename_recover_int(env, dbtp, lsnp, op, 0));
 }
 
-static int __fop_rename_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, int undo)
+static int __fop_rename_recover_int(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, int undo)
 {
     __fop_rename_args *argp = NULL;
     APPNAME appname;
@@ -377,19 +377,19 @@ out:
  * to retain old records for backward compatibility (online-upgrade)
  * wrapping the two seems like the right solution.
  */
-int __fop_rename_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_rename_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops op, void *info __attribute__((unused)))
 {
     return (__fop_rename_42_recover_int(env, dbtp, lsnp, op, 1));
 }
 
-int __fop_rename_noundo_46_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_rename_noundo_46_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops op, void *info __attribute__((unused)))
 {
     return (__fop_rename_42_recover_int(env, dbtp, lsnp, op, 0));
 }
 
-static int __fop_rename_42_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, int undo)
+static int __fop_rename_42_recover_int(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, int undo)
 {
     __fop_rename_args *argp = NULL;
     DB_FH *fhp = NULL;
@@ -480,7 +480,7 @@ out:
  * exists and then set the status of the child transaction depending on
  * what we find out.
  */
-int __fop_file_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __fop_file_remove_recover( ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __fop_file_remove_args *argp = NULL;
     DBMETA *meta;

@@ -356,15 +356,15 @@ static int __lv_ui32_cmp(struct db *db __attribute__((unused)), const DBT *dbt1,
     return (NUMCMP(k1, k2));
 }
 
-/* Btree compare function for a DB_LSN type of key. */
+/* Btree compare function for a struct db_lsn type of key. */
 static int __lv_lsn_cmp(struct db *db, const DBT *dbt1, const DBT *dbt2)
 {
-    DB_LSN lsn1, lsn2;
+    struct db_lsn lsn1, lsn2;
 
-    DB_ASSERT(db->env, dbt1->size == sizeof(DB_LSN));
-    DB_ASSERT(db->env, dbt2->size == sizeof(DB_LSN));
-    memcpy(&lsn1, dbt1->data, sizeof(DB_LSN));
-    memcpy(&lsn2, dbt2->data, sizeof(DB_LSN));
+    DB_ASSERT(db->env, dbt1->size == sizeof(struct db_lsn));
+    DB_ASSERT(db->env, dbt2->size == sizeof(struct db_lsn));
+    memcpy(&lsn1, dbt1->data, sizeof(struct db_lsn));
+    memcpy(&lsn2, dbt2->data, sizeof(struct db_lsn));
 
     return (log_compare(&lsn1, &lsn2));
 }
@@ -410,7 +410,7 @@ static int __lv_pack_txn_vrfy_info(const VRFY_TXN_INFO *txninfop, DBT *key, DBT 
     memset(buf, 0, bufsz);
     memcpy(buf, txninfop, TXN_VERIFY_INFO_FIXSIZE);
     p = buf + TXN_VERIFY_INFO_FIXSIZE;
-    memcpy(p, txninfop->recycle_lsns, len = sizeof(DB_LSN) * txninfop->num_recycle);
+    memcpy(p, txninfop->recycle_lsns, len = sizeof(struct db_lsn) * txninfop->num_recycle);
     p += len;
 
     for (i = 0; i < txninfop->filenum; i++) {
@@ -473,7 +473,7 @@ static int __lv_unpack_txn_vrfy_info(VRFY_TXN_INFO **txninfopp, const DBT *data)
 {
     size_t bufsz;
     VRFY_TXN_INFO *buf, *txninfop;
-    DB_LSN *lsns, *p;
+    struct db_lsn *lsns, *p;
     uint32_t i, sz;
     char *pb, *q;
 
@@ -482,8 +482,8 @@ static int __lv_unpack_txn_vrfy_info(VRFY_TXN_INFO **txninfopp, const DBT *data)
     lsns = p = NULL;
     pb = q = NULL;
     txninfop = (VRFY_TXN_INFO *)data->data;
-    lsns = (DB_LSN *)((char *)data->data + TXN_VERIFY_INFO_FIXSIZE);
-    pb = (char *)lsns + txninfop->num_recycle * sizeof(DB_LSN);
+    lsns = (struct db_lsn *)((char *)data->data + TXN_VERIFY_INFO_FIXSIZE);
+    pb = (char *)lsns + txninfop->num_recycle * sizeof(struct db_lsn);
 
     if ((ret = __os_malloc(NULL, bufsz = sizeof(VRFY_TXN_INFO), &buf)) != 0)
         goto err;
@@ -491,9 +491,9 @@ static int __lv_unpack_txn_vrfy_info(VRFY_TXN_INFO **txninfopp, const DBT *data)
     memcpy(buf, data->data, TXN_VERIFY_INFO_FIXSIZE);
 
     if (txninfop->num_recycle != 0) {
-        if ((ret = __os_malloc(NULL, txninfop->num_recycle * sizeof(DB_LSN), &p)) != 0)
+        if ((ret = __os_malloc(NULL, txninfop->num_recycle * sizeof(struct db_lsn), &p)) != 0)
             goto err;
-        memcpy(p, lsns, txninfop->num_recycle * sizeof(DB_LSN));
+        memcpy(p, lsns, txninfop->num_recycle * sizeof(struct db_lsn));
         buf->recycle_lsns = p;
     }
 
@@ -520,12 +520,12 @@ err:
     return ret;
 }
 
-static int __lv_add_recycle_lsn(VRFY_TXN_INFO *txninfop, const DB_LSN *lsn)
+static int __lv_add_recycle_lsn(VRFY_TXN_INFO *txninfop, const struct db_lsn *lsn)
 {
 
     int ret = 0;
     txninfop->num_recycle++;
-    if ((ret = __os_realloc(NULL, txninfop->num_recycle * sizeof(DB_LSN),
+    if ((ret = __os_realloc(NULL, txninfop->num_recycle * sizeof(struct db_lsn),
                             &(txninfop->recycle_lsns))) != 0)
         goto err;
     txninfop->recycle_lsns[txninfop->num_recycle - 1] = *lsn;
@@ -536,7 +536,7 @@ err:
 /*
  *	Add recycle info for each txn within the recycled txnid range.
  */
-int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const DB_LSN *lsn, uint32_t min, uint32_t max)
+int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const struct db_lsn *lsn, uint32_t min, uint32_t max)
 {
     int ret, tret;
     uint32_t i;
@@ -756,7 +756,7 @@ int __rem_last_recycle_lsn(VRFY_TXN_INFO *txninfop)
     txninfop->num_recycle--;
     if (txninfop->num_recycle > 0)
         BDBOP(
-            __os_realloc(NULL, txninfop->num_recycle * sizeof(DB_LSN), &(txninfop->recycle_lsns)));
+            __os_realloc(NULL, txninfop->num_recycle * sizeof(struct db_lsn), &(txninfop->recycle_lsns)));
     else {
         free(txninfop->recycle_lsns);
         txninfop->recycle_lsns = NULL;
@@ -1061,7 +1061,7 @@ err:
 }
 
 int __add_dbregid(DB_LOG_VRFY_INFO *lvh, VRFY_FILEREG_INFO *freg, int32_t dbregid, uint32_t opcode,
-    DB_LSN lsn, DBTYPE dbtype, db_pgno_t meta_pgno, int *addp)
+    struct db_lsn lsn, DBTYPE dbtype, db_pgno_t meta_pgno, int *addp)
 {
     int inarray, ret, tret;
     uint32_t i, j;
@@ -1197,7 +1197,7 @@ int __free_filereg_info(VRFY_FILEREG_INFO *p)
     return 0;
 }
 
-int __get_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_CKP_INFO **ckpinfopp)
+int __get_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn, VRFY_CKP_INFO **ckpinfopp)
 {
     int ret;
     DBT key, data;
@@ -1206,7 +1206,7 @@ int __get_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_CKP_INFO **c
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
     key.data = &lsn;
-    key.size = sizeof(DB_LSN);
+    key.size = sizeof(struct db_lsn);
     BDBOP3(lvinfo->dbenv, __db_get(lvinfo->ckps, lvinfo->ip, NULL, &key, &data, 0), DB_NOTFOUND,
            "__get_ckp_info");
 
@@ -1258,7 +1258,7 @@ int __put_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_CKP_INFO *ckpinfo)
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
     key.data = (void *)&ckpinfo->lsn;
-    key.size = sizeof(DB_LSN);
+    key.size = sizeof(struct db_lsn);
     data.data = (void *)ckpinfo;
     data.size = sizeof(VRFY_CKP_INFO);
 
@@ -1267,7 +1267,7 @@ int __put_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_CKP_INFO *ckpinfo)
     return 0;
 }
 
-int __get_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_TIMESTAMP_INFO **tsinfopp)
+int __get_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn, VRFY_TIMESTAMP_INFO **tsinfopp)
 {
     int ret;
     DBT key, data;
@@ -1276,7 +1276,7 @@ int __get_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_TIMEST
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
     key.data = &lsn;
-    key.size = sizeof(DB_LSN);
+    key.size = sizeof(struct db_lsn);
     BDBOP3(lvinfo->dbenv, __db_get(lvinfo->lsntime, lvinfo->ip, NULL, &key, &data, 0), DB_NOTFOUND,
            "__get_timestamp_info");
 
@@ -1296,7 +1296,7 @@ err:
 /*
  *	Get latest timestamp info before lsn.
  */
-int __get_latest_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn,
+int __get_latest_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn,
     VRFY_TIMESTAMP_INFO **tsinfopp)
 {
     int ret, tret;
@@ -1338,7 +1338,7 @@ int __put_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TIMESTAMP_IN
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
     key.data = (void *)&(tsinfo->lsn);
-    key.size = sizeof(DB_LSN);
+    key.size = sizeof(struct db_lsn);
     data.data = (void *)tsinfo;
     data.size = sizeof(VRFY_TIMESTAMP_INFO);
     BDBOP2(lvinfo->dbenv, __db_put(lvinfo->lsntime, lvinfo->ip, NULL, &key, &data, 0),
@@ -1363,8 +1363,8 @@ static int __lv_txnrgns_lsn_cmp(struct db *db, const DBT *d1, const DBT *d2)
  *	Find the lsn closed interval [beginlsn, endlsn] so that the
  *	corresponding timestamp interval fully contains interval [begin, end].
  */
-int __find_lsnrg_by_timerg(DB_LOG_VRFY_INFO *lvinfo, time_t begin, time_t end, DB_LSN *startlsn,
-    DB_LSN *endlsn)
+int __find_lsnrg_by_timerg(DB_LOG_VRFY_INFO *lvinfo, time_t begin, time_t end, struct db_lsn *startlsn,
+    struct db_lsn *endlsn)
 {
     int ret, tret;
     struct __lv_timestamp_info *t1, *t2;
@@ -1432,7 +1432,7 @@ err:
 int __add_txnrange(
     DB_LOG_VRFY_INFO *lvinfo,
     uint32_t txnid,
-    DB_LSN lsn,
+    struct db_lsn lsn,
     int32_t when,
     int ishead) /* Whether it's the 1st log of the txn. */
 {
@@ -1482,7 +1482,7 @@ err:
  *	If lsn is the last log of an aborted txn T, T's txnid is
  *	returned via the log verify handle.
  */
-int __get_aborttxn(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn)
+int __get_aborttxn(DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn)
 {
     int ret, tret;
     DBT key, data;
@@ -1517,7 +1517,7 @@ err:
 /*
  *	Whether txnid is started before lsn and ended after lsn.
  */
-int __txn_started(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, uint32_t txnid, int *res)
+int __txn_started(DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn, uint32_t txnid, int *res)
 {
     int ret, tret;
     DBT key, data;
@@ -1663,7 +1663,7 @@ err:
 /*
  *	Tells via res if ptxnid is txnid's parent txn at the moment of lsn.
  */
-int __is_ancestor_txn(DB_LOG_VRFY_INFO *lvinfo, uint32_t ptxnid, uint32_t txnid, DB_LSN lsn,
+int __is_ancestor_txn(DB_LOG_VRFY_INFO *lvinfo, uint32_t ptxnid, uint32_t txnid, struct db_lsn lsn,
     int *res)
 {
     int ret, tret;

@@ -119,11 +119,11 @@ static inline int rec_read_qam_add(ENV *env, struct rec_state *s,
 /*
  *	Recovery function for incfirst.
  */
-int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __qam_incfirst_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __qam_incfirst_args *argp;
     struct rec_state rec;
-    DB_LSN trunc_lsn;
+    struct db_lsn trunc_lsn;
     QMETA *meta;
 
 
@@ -215,11 +215,11 @@ out:
 /*
  *	Recovery function for mvptr.
  */
-int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __qam_mvptr_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __qam_mvptr_args *argp;
     struct rec_state rec;
-    DB_LSN trunc_lsn;
+    struct db_lsn trunc_lsn;
     QMETA *meta;
     QUEUE_CURSOR *cp;
     int cmp_n, cmp_p, exact, ret;
@@ -349,7 +349,7 @@ out:
  *	Recovery function for del.
  *		Non-extent version or if there is no data (zero len).
  */
-int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __qam_del_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __qam_del_args *argp;
     struct rec_state rec;
@@ -463,7 +463,7 @@ out:
 /*
  *	Recovery function for del in an extent based queue.
  */
-int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __qam_delext_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __qam_delext_args *argp;
     struct rec_state rec;
@@ -579,7 +579,7 @@ out:
 /*
  *	Recovery function for add.
  */
-int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __qam_add_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __qam_add_args *argp;
     struct rec_state rec;

@@ -54,9 +54,9 @@ struct __db_txnhead {
     void *td;                    /* If abort, the detail for the txn. */
     DB_THREAD_INFO *thread_info; /* Thread information. */
     uint32_t maxid;              /* Maximum transaction id. */
-    DB_LSN maxlsn;               /* Maximum commit lsn. */
-    DB_LSN ckplsn;               /* LSN of last retained checkpoint. */
-    DB_LSN trunc_lsn;            /* Lsn to which we are going to truncate;
+    struct db_lsn maxlsn;               /* Maximum commit lsn. */
+    struct db_lsn ckplsn;               /* LSN of last retained checkpoint. */
+    struct db_lsn trunc_lsn;            /* Lsn to which we are going to truncate;
                  * make sure we abort anyone after this. */
     uint32_t generation;         /* Current generation number. */
     uint32_t gen_alloc;          /* Number of generations allocated. */
@@ -82,7 +82,7 @@ struct __db_txnlist {
         struct {
             uint32_t stack_size;
             uint32_t stack_indx;
-            DB_LSN *lsn_stack;
+            struct db_lsn *lsn_stack;
         } l;
     } u;
 };

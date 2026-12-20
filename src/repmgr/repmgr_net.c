@@ -64,7 +64,7 @@ struct sending_msg {
  * whether the PERM message should be considered durable.
  */
 struct repmgr_permanence {
-    DB_LSN lsn;      /* LSN whose ack this thread is waiting for. */
+    struct db_lsn lsn;      /* LSN whose ack this thread is waiting for. */
     unsigned int threshold; /* Number of client acks to wait for. */
     unsigned int quorum;    /* Durability threshold for QUORUM policy. */
     int policy;      /* Ack policy to be used for this txn. */
@@ -227,7 +227,7 @@ out:
 /*
  *	The send function for DB_ENV->rep_set_transport.
  */
-int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LSN *lsnp, int eid,
+int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const struct db_lsn *lsnp, int eid,
     uint32_t flags)
 {
     REPMGR_CONNECTION *conn;

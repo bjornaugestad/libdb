@@ -1231,7 +1231,7 @@ err:
 static int __fop_inmem_create( struct db *dbp, const char *name, DB_TXN *txn, uint32_t flags)
 {
     DBT fid_dbt, name_dbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
     int32_t lfid;
     uint32_t dflags, *p32;
@@ -1417,7 +1417,7 @@ static int __fop_ondisk_swap( struct db *dbp, struct db *tmpdbp, DB_TXN *txn, co
     DBT fiddbt, namedbt, tmpdbt;
     DB_FH *fhp;
     DB_LOCK elock;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_TXN *parent;
     ENV *env;
     uint8_t mbuf[DBMETASIZE];
@@ -1604,7 +1604,7 @@ static int __fop_inmem_swap(struct db *olddbp, struct db *backdbp, DB_TXN *txn, 
     struct db *tmpdbp;
     DBT fid_dbt, n1_dbt, n2_dbt;
     DB_LOCK elock;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret, t_ret;
 
     ENV *env = olddbp->env;

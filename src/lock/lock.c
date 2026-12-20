@@ -34,7 +34,7 @@ static int __lock_put_nolock(ENV *, DB_LOCK *, int *, uint32_t);
 static int __lock_remove_waiter __P((DB_LOCKTAB *, DB_LOCKOBJ *, struct __db_lock *, db_status_t));
 static int __lock_trade(ENV *, DB_LOCK *, DB_LOCKER *);
 static int __lock_vec_api __P((ENV *, uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
-static int __lock_siclean_obj(ENV *, DB_LOCKOBJ *, DB_LSN *);
+static int __lock_siclean_obj(ENV *, DB_LOCKOBJ *, struct db_lsn *);
 
 static const char __db_lock_invalid[] = "%s: Lock is no longer valid";
 static const char __db_locker_invalid[] = "Locker is not valid";
@@ -180,7 +180,7 @@ static int __lock_si_coalescible(ENV *env, struct __db_lock *lp)
  *	the redundant duplicates identified by __lock_si_coalescible.
  *	The caller must hold the object's partition mutex.
  */
-static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, DB_LSN *old_lsnp)
+static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, struct db_lsn *old_lsnp)
 {
     DB_LOCKER *sh_locker;
     struct __db_lock *keep, *lp, *next_lock;
@@ -308,7 +308,7 @@ reclaim:
 int __lock_sicleanup(ENV *env)
 {
     DB_LOCKOBJ *obj, *next_obj;
-    DB_LSN old_lsn;
+    struct db_lsn old_lsn;
     uint32_t i;
     int ret;
 

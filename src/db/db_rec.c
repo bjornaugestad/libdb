@@ -213,7 +213,7 @@ static inline int rec_read_db_pgno(ENV *env, struct rec_state *s,
  * This log message is generated whenever we add or remove a duplicate
  * to/from a duplicate page.  On recover, we just do the opposite.
  */
-int __db_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_addrem_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_addrem_args *argp;
     struct rec_state rec;
@@ -310,7 +310,7 @@ out:
  * This log message is generated whenever we add or remove a duplicate
  * to/from a duplicate page.  On recover, we just do the opposite.
  */
-int __db_addrem_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_addrem_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_addrem_42_args *argp;
     struct rec_state rec;
@@ -381,7 +381,7 @@ out:
     return rec_close(rec.args, rec.dbc, ret);
 }
 
-int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_big_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_big_args *argp;
     struct rec_state rec;
@@ -533,7 +533,7 @@ out:
     return rec_close(rec.args, rec.dbc, ret);
 }
 
-int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_big_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_big_42_args *argp;
     struct rec_state rec;
@@ -686,7 +686,7 @@ out:
 /*
  *	Recovery function for __db_ovref().
  */
-int __db_ovref_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_ovref_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_ovref_args *argp;
     struct rec_state rec;
@@ -739,7 +739,7 @@ out:
 /*
  *	Recovery function for debug.
  */
-int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribute__((unused)), void *info __attribute__((unused)))
+int __db_debug_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op __attribute__((unused)), void *info __attribute__((unused)))
 {
     int ret;
 
@@ -759,7 +759,7 @@ int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribu
 /*
  *	Recovery function for noop.
  */
-int __db_noop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_noop_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_noop_args *argp;
     struct rec_state rec;
@@ -805,7 +805,7 @@ out:
 /*
  *	Recovery function for pg_alloc.
  */
-int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_pg_alloc_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_alloc_args *argp;
     struct rec_state rec;
@@ -1037,9 +1037,9 @@ out:
 }
 
 static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_args *argp,
-    struct db *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
+    struct db *file_dbp, struct db_lsn *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
-    DB_LSN copy_lsn;
+    struct db_lsn copy_lsn;
     PAGE *pagep, *prevp;
     int cmp_n, cmp_p, is_meta, ret;
 
@@ -1058,7 +1058,7 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
         REC_FGET(mpf, ip, argp->meta_pgno, &prevp, check_meta);
     }
 
-    DB_LSN *meta_lsnp = is_meta ? dbmeta_lsn_ref(meta) : page_lsn_ref(prevp);
+    struct db_lsn *meta_lsnp = is_meta ? dbmeta_lsn_ref(meta) : page_lsn_ref(prevp);
     cmp_n = log_compare(lsnp, meta_lsnp);
     cmp_p = log_compare(meta_lsnp, &argp->meta_lsn);
     CHECK_LSN(env, op, cmp_p, meta_lsnp, &argp->meta_lsn);
@@ -1245,7 +1245,7 @@ out:
 /*
  *	Recovery function for pg_free.
  */
-int __db_pg_free_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_pg_free_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_free_args *argp;
     struct rec_state rec;
@@ -1277,7 +1277,7 @@ out:
 /*
  *	Recovery function for pg_freedata.
  */
-int __db_pg_freedata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_pg_freedata_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_freedata_args *argp;
     struct rec_state rec;
@@ -1308,7 +1308,7 @@ out:
 /*
  *	Recovery function for checksum failure log record.
  */
-int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused)), db_recops op __attribute__((unused)), void *info __attribute__((unused)))
+int __db_cksum_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp __attribute__((unused)), db_recops op __attribute__((unused)), void *info __attribute__((unused)))
 {
     __db_cksum_args *argp;
     int ret;
@@ -1337,11 +1337,11 @@ int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused))
 /*
  *	Recovery function to reinit pages after truncation.
  */
-int __db_pg_init_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_pg_init_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_init_args *argp;
     struct rec_state rec;
-    DB_LSN copy_lsn;
+    struct db_lsn copy_lsn;
     PAGE *pagep;
     int cmp_n, cmp_p, ret, type;
 
@@ -1416,7 +1416,7 @@ out:
 /*
  *	Recovery function for pg_trunc.
  */
-int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_pg_trunc_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_trunc_args *argp;
     struct rec_state rec;
@@ -1597,7 +1597,7 @@ out:
 /*
  *	Recovery function for realloc.
  */
-int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_realloc_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_realloc_args *argp;
     struct rec_state rec;
@@ -1707,7 +1707,7 @@ out:
  *	Recovery function for pg_sort.
  * This is deprecated and kept for replication upgrades.
  */
-int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_sort_44_args *argp;
     struct rec_state rec;
@@ -1846,7 +1846,7 @@ out:
 /*
  *	Recovery function for pg_alloc.
  */
-int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_alloc_42_args *argp;
     struct rec_state rec;
@@ -2009,9 +2009,9 @@ out:
 }
 
 static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_42_args *argp,
-    struct db *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
+    struct db *file_dbp, struct db_lsn *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
-    DB_LSN copy_lsn;
+    struct db_lsn copy_lsn;
     int cmp_n, cmp_p, is_meta, ret;
 
     DBMETA *meta = NULL;
@@ -2030,7 +2030,7 @@ static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_fre
         REC_FGET(mpf, ip, argp->meta_pgno, &prevp, check_meta);
     }
 
-    DB_LSN *meta_lsnp = is_meta ? dbmeta_lsn_ref(meta) : page_lsn_ref(prevp);
+    struct db_lsn *meta_lsnp = is_meta ? dbmeta_lsn_ref(meta) : page_lsn_ref(prevp);
     cmp_n = log_compare(lsnp, meta_lsnp);
     cmp_p = log_compare(meta_lsnp, &argp->meta_lsn);
     CHECK_LSN(env, op, cmp_p, meta_lsnp, &argp->meta_lsn);
@@ -2140,7 +2140,7 @@ out:
 /*
  *	Recovery function for pg_free.
  */
-int __db_pg_free_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_pg_free_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_free_42_args *argp;
     struct rec_state rec;
@@ -2170,7 +2170,7 @@ out:
 /*
  *	Recovery function for pg_freedata.
  */
-int __db_pg_freedata_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_pg_freedata_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_pg_freedata_42_args *argp;
     struct rec_state rec;
@@ -2199,7 +2199,7 @@ out:
 /*
  *	Recovery function for relink.
  */
-int __db_relink_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_relink_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_relink_42_args *argp;
     struct rec_state rec;
@@ -2337,7 +2337,7 @@ out:
 /*
  *	Recovery function for relink.
  */
-int __db_relink_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_relink_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_relink_args *argp;
     struct rec_state rec;
@@ -2447,7 +2447,7 @@ out:
 /*
  *	Recovery function for merge.
  */
-int __db_merge_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_merge_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __db_merge_args *argp;
     BTREE *bt;
@@ -2739,7 +2739,7 @@ out:
 /*
  *	Recovery function for page number replacment.
  */
-int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_pgno_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     BINTERNAL *bi;
     __db_pgno_args *argp;

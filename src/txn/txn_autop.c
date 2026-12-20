@@ -10,56 +10,56 @@
 #include "dbinc/lock.h"
 #include "dbinc/txn.h"
 
-int __txn_regop_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_regop_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_regop_42", __txn_regop_42_desc, info));
 }
 
-int __txn_regop_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_regop_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_regop", __txn_regop_desc, info));
 }
 
-int __txn_ckp_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_ckp_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_ckp_42", __txn_ckp_42_desc, info));
 }
 
-int __txn_ckp_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_ckp_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_ckp", __txn_ckp_desc, info));
 }
 
-int __txn_child_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_child_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_child", __txn_child_desc, info));
 }
 
-int __txn_xa_regop_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_xa_regop_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_xa_regop_42", __txn_xa_regop_42_desc, info));
 }
 
-int __txn_prepare_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_prepare_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_prepare", __txn_prepare_desc, info));
 }
 
-int __txn_recycle_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_recycle_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
 

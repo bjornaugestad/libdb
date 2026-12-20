@@ -38,7 +38,7 @@ int __memp_alloc(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, size_t len, rof
 {
     BH *bhp, *current_bhp, *mvcc_bhp, *oldest_bhp;
     BH_FROZEN_PAGE *frozen_bhp;
-    DB_LSN oldest_reader, vlsn;
+    struct db_lsn oldest_reader, vlsn;
     DB_MPOOL_HASH *dbht, *hp, *hp_end, *hp_saved, *hp_tmp;
     MPOOLFILE *bh_mfp;
     size_t freed_space;
@@ -769,7 +769,7 @@ void __memp_free(REGINFO *infop, void *buf)
 int __memp_purge_obsolete(ENV *env)
 {
     BH *bhp, *current_bhp, *oldest_bhp;
-    DB_LSN oldest_reader, vlsn;
+    struct db_lsn oldest_reader, vlsn;
     DB_MPOOL_HASH *hp;
     MPOOL *c_mp, *mp;
     MPOOLFILE *bh_mfp;

@@ -645,7 +645,7 @@ static void diagnostic_and_prepare(dbenv) DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *txn;
     DBT key, data, rec;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint8_t gid[DB_GID_SIZE];
     int i;
 

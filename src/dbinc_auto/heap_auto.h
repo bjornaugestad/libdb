@@ -10,7 +10,7 @@
 typedef struct ___heap_addrem_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     uint32_t opcode;
     int32_t fileid;
     db_pgno_t pgno;
@@ -18,16 +18,16 @@ typedef struct ___heap_addrem_args {
     uint32_t nbytes;
     DBT hdr;
     DBT dbt;
-    DB_LSN pagelsn;
+    struct db_lsn pagelsn;
 } __heap_addrem_args;
 
 extern DB_LOG_RECSPEC __heap_addrem_desc[];
-static inline int __heap_addrem_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __heap_addrem_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                     uint32_t opcode, db_pgno_t pgno, uint32_t indx, uint32_t nbytes,
-                                    const DBT *hdr, const DBT *dbt, DB_LSN *pagelsn)
+                                    const DBT *hdr, const DBT *dbt, struct db_lsn *pagelsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___heap_addrem, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + LOG_DBT_SIZE(hdr) +
                                  LOG_DBT_SIZE(dbt) + sizeof(*pagelsn),
@@ -45,9 +45,9 @@ static inline int __heap_addrem_read(ENV *env, struct db **dbpp, void *td, void 
 typedef struct ___heap_pg_alloc_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
-    DB_LSN meta_lsn;
+    struct db_lsn meta_lsn;
     db_pgno_t meta_pgno;
     db_pgno_t pgno;
     uint32_t ptype;
@@ -55,12 +55,12 @@ typedef struct ___heap_pg_alloc_args {
 } __heap_pg_alloc_args;
 
 extern DB_LOG_RECSPEC __heap_pg_alloc_desc[];
-static inline int __heap_pg_alloc_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
-                                      DB_LSN *meta_lsn, db_pgno_t meta_pgno, db_pgno_t pgno,
+static inline int __heap_pg_alloc_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+                                      struct db_lsn *meta_lsn, db_pgno_t meta_pgno, db_pgno_t pgno,
                                       uint32_t ptype, db_pgno_t last_pgno)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___heap_pg_alloc, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(*meta_lsn) + sizeof(uint32_t) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t),
                              __heap_pg_alloc_desc, meta_lsn, meta_pgno, pgno, ptype, last_pgno));
@@ -77,7 +77,7 @@ static inline int __heap_pg_alloc_read(ENV *env, struct db **dbpp, void *td, voi
 typedef struct ___heap_trunc_meta_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
     uint32_t last_pgno;
@@ -85,17 +85,17 @@ typedef struct ___heap_trunc_meta_args {
     uint32_t record_count;
     uint32_t curregion;
     uint32_t nregions;
-    DB_LSN pagelsn;
+    struct db_lsn pagelsn;
 } __heap_trunc_meta_args;
 
 extern DB_LOG_RECSPEC __heap_trunc_meta_desc[];
-static inline int __heap_trunc_meta_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __heap_trunc_meta_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                         db_pgno_t pgno, uint32_t last_pgno, uint32_t key_count,
                                         uint32_t record_count, uint32_t curregion,
-                                        uint32_t nregions, DB_LSN *pagelsn)
+                                        uint32_t nregions, struct db_lsn *pagelsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___heap_trunc_meta, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t) +
                                  sizeof(uint32_t) + sizeof(*pagelsn),
@@ -114,21 +114,21 @@ static inline int __heap_trunc_meta_read(ENV *env, struct db **dbpp, void *td, v
 typedef struct ___heap_trunc_page_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
     DBT old_data;
     uint32_t is_region;
-    DB_LSN pagelsn;
+    struct db_lsn pagelsn;
 } __heap_trunc_page_args;
 
 extern DB_LOG_RECSPEC __heap_trunc_page_desc[];
-static inline int __heap_trunc_page_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __heap_trunc_page_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                         db_pgno_t pgno, const DBT *old_data, uint32_t is_region,
-                                        DB_LSN *pagelsn)
+                                        struct db_lsn *pagelsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___heap_trunc_page, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + LOG_DBT_SIZE(old_data) +
                                  sizeof(uint32_t) + sizeof(*pagelsn),
                              __heap_trunc_page_desc, pgno, old_data, is_region, pagelsn));

@@ -1673,7 +1673,7 @@ static int __heap_getpage(DBC *dbc, uint32_t size, uint8_t *avail)
 {
     DBMETA *meta;
     DB_LOCK meta_lock;
-    DB_LSN meta_lsn;
+    struct db_lsn meta_lsn;
     HEAPPG *rpage;
     db_pgno_t data_pgno, meta_pgno, region_pgno, start_region;
     int i, lk_mode, max, p, ret, space, start, t_ret;

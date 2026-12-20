@@ -205,7 +205,7 @@ static int __bam_root(DBC *dbc, EPG *cp)
     struct db *dbp;
     DBT log_dbt, rootent[2];
     DB_LOCK llock, rlock;
-    DB_LSN log_lsn;
+    struct db_lsn log_lsn;
     PAGE *lp, *rp;
     db_indx_t split;
     uint32_t opflags;
@@ -329,7 +329,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
 {
     DBT log_dbt, rentry;
     DB_LOCK rplock;
-    DB_LSN log_lsn;
+    struct db_lsn log_lsn;
     PAGE *lp, *rp, *alloc_rp, *tp;
     db_indx_t split;
     uint32_t opflags;
@@ -492,7 +492,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
      * real database page (not a malloc'd one) and reapply it after we
      * do the copy.
      */
-    DB_LSN save_lsn = alloc_rp->lsn;
+    struct db_lsn save_lsn = alloc_rp->lsn;
     memcpy(alloc_rp, rp, loffset(dbp, rp));
     memcpy((uint8_t *)alloc_rp + page_get_hf_offset(rp), (uint8_t *)rp + page_get_hf_offset(rp),
            dbp->pgsize - page_get_hf_offset(rp));

@@ -60,7 +60,7 @@ static int __rep_get_fileinfo __P((ENV *, const char *, const char *, __rep_file
                                    uint8_t *));
 static int __rep_get_file_list __P((ENV *, DB_FH *, uint32_t, uint32_t *, DBT *));
 static int __rep_is_replicated_db(const char *, const char *);
-static int __rep_log_setup __P((ENV *, REP *, uint32_t, uint32_t, DB_LSN *));
+static int __rep_log_setup __P((ENV *, REP *, uint32_t, uint32_t, struct db_lsn *));
 static int __rep_mpf_open __P((ENV *, DB_MPOOLFILE **, __rep_fileinfo_args *, uint32_t));
 static int __rep_nextfile(ENV *, int, REP *);
 static int __rep_page_gap __P((ENV *, REP *, __rep_fileinfo_args *, uint32_t));
@@ -73,7 +73,7 @@ static int __rep_remove_by_prefix __P((ENV *, const char *, const char *, size_t
 static FILE_WALK_FN __rep_remove_file;
 static int __rep_remove_logs(ENV *);
 static int __rep_remove_nimdbs(ENV *);
-static int __rep_rollback(ENV *, DB_LSN *);
+static int __rep_rollback(ENV *, struct db_lsn *);
 static int __rep_unlink_by_list __P((ENV *, uint32_t, uint8_t *, uint32_t, uint32_t));
 static FILE_WALK_FN __rep_unlink_file;
 static int __rep_walk_filelist __P((ENV *, uint32_t, uint8_t *, uint32_t, uint32_t, FILE_WALK_FN *,
@@ -88,7 +88,7 @@ static int __rep_write_page __P((ENV *, DB_THREAD_INFO *, REP *, __rep_fileinfo_
 int __rep_update_req(ENV *env, __rep_control_args *rp)
 {
     DBT updbt, vdbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     __rep_update_args u_args;
     FILE_LIST_CTX context;
     size_t updlen;
@@ -597,7 +597,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
     __rep_fileinfo_args *msgfp, DB_MPOOLFILE *mpf, struct db *dbp)
 {
     DBT msgdbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     PAGE *pagep;
     REP_BULK bulk;
     REP_THROTTLE repth;
@@ -814,7 +814,7 @@ err:
  *	Process and setup with this file information.
  */
 int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time_t savetime,
-    DB_LSN *lsn)
+    struct db_lsn *lsn)
 {
     DB_THREAD_INFO *ip;
     __rep_update_args *rup;
@@ -833,7 +833,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
 
     if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    DB_LSN verify_lsn = lp->verify_lsn;
+    struct db_lsn verify_lsn = lp->verify_lsn;
     if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
@@ -1298,7 +1298,7 @@ out:
  */
 static int __rep_remove_logs(ENV *env)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t fnum, lastfile;
     char *name;
 
@@ -2411,10 +2411,10 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
  * REP_SYSTEM_LOCK should be held on entry, and will be held on exit, but we
  * drop it momentarily during the call.
  */
-static int __rep_rollback(ENV *env, DB_LSN *lsnp)
+static int __rep_rollback(ENV *env, struct db_lsn *lsnp)
 {
     DB_THREAD_INFO *ip;
-    DB_LSN trunclsn;
+    struct db_lsn trunclsn;
     int ret;
     uint32_t unused;
 
@@ -2705,9 +2705,9 @@ int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args
  *	We know our first LSN and need to reset the log subsystem
  *	to get our logs set up for the proper file.
  */
-static int __rep_log_setup(ENV *env, REP *rep, uint32_t file, uint32_t version, DB_LSN *lsnp)
+static int __rep_log_setup(ENV *env, REP *rep, uint32_t file, uint32_t version, struct db_lsn *lsnp)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
 
     DB_LOG *dblp = env->env_lg_handle;

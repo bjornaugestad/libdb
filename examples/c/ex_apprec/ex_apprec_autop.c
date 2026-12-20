@@ -11,7 +11,7 @@ int
 ex_apprec_mkdir_print(dbenv, dbtp, lsnp, notused2)
     DB_ENV *dbenv;
     DBT *dbtp;
-    DB_LSN *lsnp;
+    struct db_lsn *lsnp;
     db_recops notused2;
 {
     notused2 = DB_TXN_PRINT;
@@ -25,7 +25,7 @@ ex_apprec_init_print(dbenv, dtabp)
     DB_DISTAB *dtabp;
 {
     int __db_add_recovery __P((DB_ENV *, DB_DISTAB *,
-        int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t));
+        int (*)(DB_ENV *, DBT *, struct db_lsn *, db_recops), uint32_t));
     int ret;
 
     if ((ret = __db_add_recovery(dbenv, dtabp,

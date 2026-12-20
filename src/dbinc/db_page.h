@@ -75,7 +75,7 @@ extern "C" {
  * of the metadata page as the application may not have upgraded the database.
  ************************************************************************/
 typedef struct _dbmeta33 {
-    DB_LSN lsn;           /* 00-07: LSN. */
+    struct db_lsn lsn;           /* 00-07: LSN. */
     db_pgno_t pgno;       /* 08-11: Current page number. */
     uint32_t magic;       /* 12-15: Magic number. */
     uint32_t version;     /* 16-19: Version. */
@@ -107,17 +107,17 @@ static inline uint8_t dbmeta_get_type(const DBMETA *meta)
     return meta->type;
 }
 
-static inline DB_LSN dbmeta_get_lsn(const DBMETA *meta)
+static inline struct db_lsn dbmeta_get_lsn(const DBMETA *meta)
 {
     return meta->lsn;
 }
 
-static inline DB_LSN dbmeta_set_lsn(DBMETA *meta, DB_LSN value)
+static inline struct db_lsn dbmeta_set_lsn(DBMETA *meta, struct db_lsn value)
 {
     return meta->lsn = value;
 }
 
-static inline DB_LSN *dbmeta_lsn_ref(DBMETA *meta)
+static inline struct db_lsn *dbmeta_lsn_ref(DBMETA *meta)
 {
     return &meta->lsn;
 }
@@ -285,7 +285,7 @@ typedef struct __pg_crypto {
 } PG_CRYPTO;
 
 typedef struct _db_page {
-    DB_LSN lsn;          /* 00-07: Log sequence number. */
+    struct db_lsn lsn;          /* 00-07: Log sequence number. */
     db_pgno_t pgno;      /* 08-11: Current page number. */
     db_pgno_t prev_pgno; /* 12-15: Previous page number. */
     db_pgno_t next_pgno; /* 16-19: Next page number. */
@@ -345,17 +345,17 @@ static inline uint8_t *p_chksum(const struct db *dbp, PAGE *pg)
 }
 
 /* PAGE field accessors. */
-static inline DB_LSN page_get_lsn(const PAGE *pg)
+static inline struct db_lsn page_get_lsn(const PAGE *pg)
 {
     return pg->lsn;
 }
 
-static inline DB_LSN page_set_lsn(PAGE *pg, DB_LSN value)
+static inline struct db_lsn page_set_lsn(PAGE *pg, struct db_lsn value)
 {
     return pg->lsn = value;
 }
 
-static inline DB_LSN *page_lsn_ref(PAGE *pg)
+static inline struct db_lsn *page_lsn_ref(PAGE *pg)
 {
     return &pg->lsn;
 }
@@ -524,7 +524,7 @@ static inline uint8_t page_set_type(PAGE *pg, uint8_t value)
  * defined above.
  */
 typedef struct _heappg {
-    DB_LSN lsn;                  /* 00-07: Log sequence number. */
+    struct db_lsn lsn;                  /* 00-07: Log sequence number. */
     db_pgno_t pgno;              /* 08-11: Current page number. */
     uint32_t high_pgno;          /* 12-15: Highest page in region. */
     uint16_t high_indx;         /* 16-17: Highest index in the offset table. */
@@ -539,17 +539,17 @@ typedef struct _heappg {
 } HEAPPG;
 
 /* Accessors for heap pages, without aliasing them as PAGE. */
-static inline DB_LSN heap_page_get_lsn(const HEAPPG *pg)
+static inline struct db_lsn heap_page_get_lsn(const HEAPPG *pg)
 {
     return pg->lsn;
 }
 
-static inline DB_LSN heap_page_set_lsn(HEAPPG *pg, DB_LSN value)
+static inline struct db_lsn heap_page_set_lsn(HEAPPG *pg, struct db_lsn value)
 {
     return pg->lsn = value;
 }
 
-static inline DB_LSN *heap_page_lsn_ref(HEAPPG *pg)
+static inline struct db_lsn *heap_page_lsn_ref(HEAPPG *pg)
 {
     return &pg->lsn;
 }
@@ -709,7 +709,7 @@ typedef struct __heaphdrsplt {
 #define QPAGE_SEC 64
 
 typedef struct _qpage {
-    DB_LSN lsn;                  /* 00-07: Log sequence number. */
+    struct db_lsn lsn;                  /* 00-07: Log sequence number. */
     db_pgno_t pgno;              /* 08-11: Current page number. */
     uint32_t unused0[3];         /* 12-23: Unused. */
     uint8_t unused1[1];         /*    24: Unused. */
@@ -720,12 +720,12 @@ typedef struct _qpage {
 } QPAGE;
 
 /* Accessors for queue pages. */
-static inline DB_LSN qpage_set_lsn(QPAGE *pg, DB_LSN value)
+static inline struct db_lsn qpage_set_lsn(QPAGE *pg, struct db_lsn value)
 {
     return pg->lsn = value;
 }
 
-static inline DB_LSN *qpage_lsn_ref(QPAGE *pg)
+static inline struct db_lsn *qpage_lsn_ref(QPAGE *pg)
 {
     return &pg->lsn;
 }
@@ -1131,7 +1131,7 @@ static inline RINTERNAL *get_rinternal(const struct db *dbp, PAGE *pg, ptrdiff_t
 
 typedef struct __pglist {
     db_pgno_t pgno, next_pgno;
-    DB_LSN lsn;
+    struct db_lsn lsn;
 } db_pglist_t;
 
 #if defined(__cplusplus)

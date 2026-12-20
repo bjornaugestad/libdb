@@ -9,49 +9,49 @@
 #include "dbinc/txn.h"
 #include "dbinc/fop.h"
 
-int __fop_create_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_create_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__fop_create_42", __fop_create_42_desc, info));
 }
 
-int __fop_create_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_create_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__fop_create", __fop_create_desc, info));
 }
 
-int __fop_remove_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_remove_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__fop_remove", __fop_remove_desc, info));
 }
 
-int __fop_write_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_write_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__fop_write_42", __fop_write_42_desc, info));
 }
 
-int __fop_write_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_write_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__fop_write", __fop_write_desc, info));
 }
 
-int __fop_rename_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_rename_42_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__fop_rename_42", __fop_rename_42_desc, info));
 }
 
-int __fop_rename_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_rename_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__fop_rename", __fop_rename_desc, info));
 }
 
-int __fop_file_remove_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_file_remove_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__fop_file_remove", __fop_file_remove_desc, info));

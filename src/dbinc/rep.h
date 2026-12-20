@@ -258,7 +258,7 @@ typedef enum {
  * send out the exact same info.
  */
 typedef struct {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t nsites;
     uint32_t nvotes;
     uint32_t priority;
@@ -408,8 +408,8 @@ typedef struct __rep {       /* SHARED */
     uint32_t rep_msg_th;     /* Number of callers in rep_proc_msg.*/
     uint32_t rep_handle_cnt; /* Count of handles in library. */
     uint32_t rep_op_cnt;     /* Multi-step operation count.*/
-    DB_LSN rep_ckp_lsn;      /* LSN for syncing a checkpoint. */
-    DB_LSN rep_max_prep_lsn; /* Max LSN of txn_prepare record. */
+    struct db_lsn rep_ckp_lsn;      /* LSN for syncing a checkpoint. */
+    struct db_lsn rep_max_prep_lsn; /* Max LSN of txn_prepare record. */
 
     /*
      * Event notification synchronization: the mtx_event and associate
@@ -440,9 +440,9 @@ typedef struct __rep {       /* SHARED */
     uint32_t rep_infolen;     /* Remaining length file info buffer. */
     uint32_t rep_originfolen; /* Original length file info buffer. */
     uint32_t rep_infoversion; /* Original file info version. */
-    DB_LSN rep_first_lsn;     /* Earliest LSN we need. */
+    struct db_lsn rep_first_lsn;     /* Earliest LSN we need. */
     uint32_t rep_first_vers;  /* Log version of first log file. */
-    DB_LSN rep_last_lsn;      /* Latest LSN we need. */
+    struct db_lsn rep_last_lsn;      /* Latest LSN we need. */
     /* These are protected by mtx_clientdb. */
     struct timespec rep_last_pg_ts; /* Last page stored timestamp. */
     db_pgno_t rep_ready_pg;     /* Next pg expected. */
@@ -458,7 +458,7 @@ typedef struct __rep {       /* SHARED */
     uint32_t rep_w_priority;   /* Winner priority. */
     uint32_t rep_w_gen;        /* Winner generation. */
     uint32_t rep_w_datagen;    /* Winner data generation. */
-    DB_LSN rep_w_lsn;          /* Winner LSN. */
+    struct db_lsn rep_w_lsn;          /* Winner LSN. */
     uint32_t rep_w_tiebreaker; /* Winner tiebreaking value. */
     uint32_t rep_votes;        /* Number of votes for this site. */
 
@@ -475,7 +475,7 @@ typedef struct __rep {       /* SHARED */
     struct timespec rep_grant_expire;   /* Local grant expiration time. */
 
     /* Cached LSN history, matching current gen. */
-    DB_LSN rep_gen_base_lsn;   /* Base LSN of current generation. */
+    struct db_lsn rep_gen_base_lsn;   /* Base LSN of current generation. */
     uint32_t rep_master_envid; /* Current master's "unique" env ID. */
 
     SH_TAILQ_HEAD(__wait) waiters;       /* List of threads in txn_applied(). */
@@ -585,7 +585,7 @@ typedef enum {
 struct rep_waitgoal {
     rep_waitreason_t why;
     union {
-        DB_LSN lsn;   /* For AWAIT_LSN and AWAIT_HISTORY. */
+        struct db_lsn lsn;   /* For AWAIT_LSN and AWAIT_HISTORY. */
         uint32_t gen; /* AWAIT_GEN */
     } u;
 };
@@ -818,7 +818,7 @@ struct __db_rep {
      * End of shared configuration information.
      */
     int(*send) /* Send function. */
-        __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
+        __P((DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int, uint32_t));
 
     struct db *rep_db; /* Bookkeeping database. */
     struct db *lsn_db; /* (Replicated) LSN history database. */
@@ -854,7 +854,7 @@ struct __db_rep {
     unsigned int aelect_threads; /* Space allocated for elect threads. */
     uint32_t init_policy;
     int perm_policy;
-    DB_LSN perm_lsn; /* Last perm LSN we've announced. */
+    struct db_lsn perm_lsn; /* Last perm LSN we've announced. */
     db_timeout_t ack_timeout;
     db_timeout_t election_retry_wait;
     db_timeout_t connection_retry_wait;
@@ -930,11 +930,11 @@ struct __db_rep {
     uint32_t member_version_gen;
 
     /* LSN of GMDB txn that got a perm failure. */
-    DB_LSN limbo_failure;
+    struct db_lsn limbo_failure;
     /* EID whose membership status is therefore unresolved */
     int limbo_victim;
     /* LSN of a later txn that achieves perm success. */
-    DB_LSN durable_lsn;
+    struct db_lsn durable_lsn;
     struct db *gmdb; /* Membership database handle. */
     /*
      * Membership list restored from init file after crash during internal init.
@@ -1042,7 +1042,7 @@ typedef struct {
     uint32_t rep_version; /* Replication version number. */
     uint32_t log_version; /* Log version number. */
 
-    DB_LSN lsn;           /* Log sequence number. */
+    struct db_lsn lsn;           /* Log sequence number. */
     uint32_t rectype;     /* Message type. */
     uint32_t gen;         /* Generation number. */
     struct timespec msg_time; /* Timestamp seconds for leases. */
@@ -1056,7 +1056,7 @@ typedef struct {
     uint32_t rep_version; /* Replication version number. */
     uint32_t log_version; /* Log version number. */
 
-    DB_LSN lsn;       /* Log sequence number. */
+    struct db_lsn lsn;       /* Log sequence number. */
     uint32_t rectype; /* Message type. */
     uint32_t gen;     /* Generation number. */
     uint32_t flags;   /* log_put flag value. */
@@ -1070,7 +1070,7 @@ typedef struct __rep_lease_entry {
     int eid;                /* EID of client grantor. */
     struct timespec start_time; /* Start time clients echo back. */
     struct timespec end_time;   /* Master lease expiration time. */
-    DB_LSN lease_lsn;       /* Durable LSN lease applies to. */
+    struct db_lsn lease_lsn;       /* Durable LSN lease applies to. */
 } REP_LEASE_ENTRY;
 
 /*
@@ -1101,7 +1101,7 @@ typedef struct {
 
 /* Throttled message processing information. */
 typedef struct {
-    DB_LSN lsn;      /* LSN of this record. */
+    struct db_lsn lsn;      /* LSN of this record. */
     DBT *data_dbt;   /* DBT of this record. */
     uint32_t gbytes; /* This call's max gbytes sent. */
     uint32_t bytes;  /* This call's max bytes sent. */
@@ -1120,7 +1120,7 @@ typedef struct {
     roff_t *offp;       /* Ptr to current offset into buffer. */
     uint32_t len;       /* Bulk buffer length. */
     uint32_t type;      /* Item type in buffer (log, page). */
-    DB_LSN lsn;         /* First LSN in buffer. */
+    struct db_lsn lsn;         /* First LSN in buffer. */
     int eid;            /* ID of potential recipients. */
 #define BULK_XMIT 0x001 /* Buffer in transit. */
     uint32_t *flagsp;   /* Buffer flags. */
@@ -1135,7 +1135,7 @@ typedef struct {
 typedef struct {
     unsigned int nlsns;
     unsigned int nalloc;
-    DB_LSN *array;
+    struct db_lsn *array;
 } LSN_COLLECTION;
 
 /*

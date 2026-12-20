@@ -15,7 +15,7 @@
 static int usage(void);
 
 #ifdef DB_INIT_REP
-static int b_txn_write_send __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int,
+static int b_txn_write_send __P((DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int,
                                  uint32_t));
 
 /*
@@ -24,7 +24,7 @@ static int b_txn_write_send __P((DB_ENV *, const DBT *, const DBT *, const DB_LS
 static int b_txn_write_send(dbenv, control, rec, lsn, eid, flags)
 DB_ENV *dbenv;
 const DBT *control, *rec;
-const DB_LSN *lsn;
+const struct db_lsn *lsn;
 int eid;
 uint32_t flags;
 {

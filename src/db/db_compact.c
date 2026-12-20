@@ -354,7 +354,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
 {
     BTREE_CURSOR *cp;
     DBT data, *dp, hdr;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_LOCK lock;
     EPG *epg;
     PAGE *newpage;
@@ -667,7 +667,7 @@ int __db_find_free(DBC *dbc, uint32_t type, uint32_t size, db_pgno_t bstart, db_
     DBMETA *meta = NULL;
     DBT listdbt;
     DB_LOCK metalock;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     PAGE *page = NULL, *freepg;
     uint32_t i, j, start, nelems = 0;
     db_pgno_t *list, next_free, pgno;
@@ -822,7 +822,7 @@ int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
 {
     struct db *dbp = dbc->dbp;
     DB_LOCK npl, ppl;
-    DB_LSN *nlsnp = NULL, *plsnp = NULL, ret_lsn;
+    struct db_lsn *nlsnp = NULL, *plsnp = NULL, ret_lsn;
     DB_MPOOLFILE *mpf = dbp->mpf;
     PAGE *np = NULL, *pp = NULL;
     int ret = 0, t_ret;

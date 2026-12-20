@@ -26,7 +26,7 @@ void stat_print_long(const ENV *env, const char *msg, long value)
     __db_msg(env, "%ld\t%s", value, msg);
 }
 
-void stat_print_lsn(const ENV *env, const char *msg, const DB_LSN *lsn)
+void stat_print_lsn(const ENV *env, const char *msg, const struct db_lsn *lsn)
 {
     __db_msg(env, "%lu/%lu\t%s", (unsigned long)lsn->file, (unsigned long)lsn->offset, msg);
 }

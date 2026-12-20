@@ -824,7 +824,7 @@ int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
 int __ham_sort_page_cursor(DBC *dbc, PAGE *page)
 {
     DBT page_dbt;
-    DB_LSN new_lsn;
+    struct db_lsn new_lsn;
     int ret;
 
     struct db *dbp = dbc->dbp;
@@ -892,7 +892,7 @@ int __ham_sort_page(DBC *dbc, PAGE **tmp_buf, PAGE *page)
 int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
 {
     DBT data_dbt, key_dbt;
-    DB_LSN new_lsn, *n_lsn, tmp_lsn;
+    struct db_lsn new_lsn, *n_lsn, tmp_lsn;
     PAGE *n_pagep, *nn_pagep, *p, *p_pagep;
     db_ham_mode op;
     db_pgno_t chg_pgno, pgno, tmp_pgno;
@@ -1191,7 +1191,7 @@ err: /* Clean up any pages. */
 int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
 {
     DBT old_dbt, tdata, tmp, *new_dbt;
-    DB_LSN new_lsn;
+    struct db_lsn new_lsn;
     HASH_CURSOR *hcp, *cp;
     db_indx_t orig_indx;
     db_pgno_t off_pgno, orig_pgno;
@@ -1567,7 +1567,7 @@ void __ham_onpage_replace(struct db *dbp, PAGE *pagep, uint32_t ndx, int32_t off
 int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, DB_COMPACT *c_data)
 {
     DB_LOCK tlock, firstlock;
-    DB_LSN from_lsn;
+    struct db_lsn from_lsn;
     HASH_CURSOR *hcp, *cp;
     PAGE *to_pagep, *first_pagep, *from_pagep, *last_pagep, *next_pagep, *prev_pagep;
     db_pgno_t to_pgno, first_pgno, from_pgno;
@@ -1910,7 +1910,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
     DBC **carray, *tmp_dbc;
     DBT key, page_dbt;
     DB_LOCK block;
-    DB_LSN new_lsn;
+    struct db_lsn new_lsn;
     HASH_CURSOR *hcp, *cp;
     PAGE **pp, *old_pagep, *temp_pagep, *new_pagep, *next_pagep;
     db_indx_t n, dest_indx;
@@ -2172,7 +2172,7 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
 {
     const DBT *pkey, *pdata;
     DBT key_dbt, data_dbt;
-    DB_LSN new_lsn;
+    struct db_lsn new_lsn;
     HOFFPAGE doff, koff;
     PAGE *new_pagep;
     db_pgno_t next_pgno, pgno;
@@ -2476,7 +2476,7 @@ int __ham_copypair(DBC *dbc, PAGE *src_page, uint32_t src_ndx, PAGE *dest_page,
  */
 int __ham_add_ovflpage(DBC *dbc, PAGE **pp)
 {
-    DB_LSN new_lsn;
+    struct db_lsn new_lsn;
     PAGE *new_pagep, *pagep;
     int ret;
 
@@ -2778,7 +2778,7 @@ static int __hamc_delpg_setorder(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno
 static int __hamc_delpg(DBC *dbc, db_pgno_t old_pgno, db_pgno_t new_pgno, uint32_t num_ent,
     db_ham_mode op, uint32_t *orderp)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
     uint32_t found;
     struct __hamc_delpg_setorder_args args;

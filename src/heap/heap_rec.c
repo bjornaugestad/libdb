@@ -55,7 +55,7 @@ static inline int rec_read_heap_trunc_page(ENV *env, struct rec_state *s,
 /*
  *	Recovery function for addrem.
  */
-int __heap_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __heap_addrem_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __heap_addrem_args *argp;
     struct rec_state rec;
@@ -135,7 +135,7 @@ out:
 /*
  *	Recovery function for pg_alloc.
  */
-int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __heap_pg_alloc_args *argp;
     struct rec_state rec;
@@ -299,7 +299,7 @@ out:
 /*
  *	Recovery function for trunc_meta.
  */
-int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __heap_trunc_meta_args *argp;
     struct rec_state rec;
@@ -360,7 +360,7 @@ out:
 /*
  *	Recovery function for trunc_page.
  */
-int __heap_trunc_page_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __heap_trunc_page_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __heap_trunc_page_args *argp;
     struct rec_state rec;

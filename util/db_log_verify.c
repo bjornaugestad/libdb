@@ -20,10 +20,10 @@
 #define MB 1024 * 1024
 
 int main(int, char *[]);
-int lsn_arg(char *, DB_LSN *);
+int lsn_arg(char *, struct db_lsn *);
 int usage(void);
 int version_check(void);
-int db_log_verify_app_record(DB_ENV *, DBT *, DB_LSN *, db_recops);
+int db_log_verify_app_record(DB_ENV *, DBT *, struct db_lsn *, db_recops);
 const char *progname;
 
 int main(argc, argv)
@@ -33,7 +33,7 @@ char *argv[];
     extern char *optarg;
     extern int optind;
     DB_ENV *dbenv;
-    DB_LSN start, stop;
+    struct db_lsn start, stop;
     int ch, cmb, exitval, nflag, rflag, ret, vsn_mismtch;
     time_t starttime, endtime;
     char *dbfile, *dbname, *home, *lvhome, *passwd;
@@ -251,7 +251,7 @@ int version_check()
 int db_log_verify_app_record(dbenv, dbt, lsnp, op)
 DB_ENV *dbenv;
 DBT *dbt;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 db_recops op;
 {
     uint32_t i, len, len2, rectype;
@@ -309,7 +309,7 @@ err:
  */
 int lsn_arg(arg, lsnp)
 char *arg;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 {
     unsigned long uval;
     char *p;

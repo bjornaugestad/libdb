@@ -24,7 +24,7 @@
 
 #include "ex_apprec.h"
 
-int	apprec_dispatch (DB_ENV *, DBT *, DB_LSN *, db_recops);
+int	apprec_dispatch (DB_ENV *, DBT *, struct db_lsn *, db_recops);
 int	open_env (const char *, FILE *, const char *, DB_ENV **);
 int	verify_absence (DB_ENV *, const char *);
 int	verify_presence (DB_ENV *, const char *);
@@ -36,7 +36,7 @@ main(argc, argv)
 {
     extern char *optarg;
     DB_ENV *dbenv;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_TXN *txn;
     DBT dirnamedbt;
     int ch, ret;
@@ -228,7 +228,7 @@ int
 apprec_dispatch(dbenv, dbt, lsn, op)
     DB_ENV *dbenv;
     DBT *dbt;
-    DB_LSN *lsn;
+    struct db_lsn *lsn;
     db_recops op;
 {
     uint32_t rectype;

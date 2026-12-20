@@ -30,13 +30,13 @@
 
 #define I_HAVE_WON(rep, winner) ((rep)->rep_votes >= (rep)->rep_nvotes && winner == (rep)->rep_eid)
 
-static void __rep_cmp_vote __P((ENV *, REP *, int, DB_LSN *, uint32_t, uint32_t, uint32_t, uint32_t,
+static void __rep_cmp_vote __P((ENV *, REP *, int, struct db_lsn *, uint32_t, uint32_t, uint32_t, uint32_t,
                                 uint32_t));
 static int __rep_elect_init(ENV *, uint32_t, uint32_t, int *, uint32_t *);
 static int __rep_fire_elected(ENV *, REP *, uint32_t);
 static void __rep_elect_master(ENV *, REP *);
 static int __rep_grow_sites(ENV *, uint32_t);
-static void __rep_send_vote __P((ENV *, DB_LSN *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
+static void __rep_send_vote __P((ENV *, struct db_lsn *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                                  uint32_t, int, uint32_t, uint32_t));
 static int __rep_tally(ENV *, REP *, int, uint32_t *, uint32_t, int);
 static int __rep_wait(ENV *, db_timeout_t *, int, uint32_t, uint32_t);
@@ -100,7 +100,7 @@ int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32
 int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t flags __attribute__((unused)))
 {
     DB_LOGC *logc;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_THREAD_INFO *ip;
     int done, elected, in_progress;
     int need_req, ret, send_vote, t_ret;
@@ -625,7 +625,7 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
     DBT data_dbt;
     DB_LOG *dblp;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DB_REP *db_rep;
     LOG *lp;
     REP *rep;
@@ -839,7 +839,7 @@ err:
  */
 int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     REP_OLD_VOTE_INFO *ovi;
     __rep_vote_info_args tmpvi, *vi;
 
@@ -1010,7 +1010,7 @@ static int __rep_tally(ENV *env, REP *rep, int eid, uint32_t *countp, uint32_t e
  *	Compare incoming vote1 message on a client.  Called with the db_rep
  *	mutex held.
  */
-static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t priority,
+static void __rep_cmp_vote(ENV *env, REP *rep, int eid, struct db_lsn *lsnp, uint32_t priority,
     uint32_t gen, uint32_t data_gen, uint32_t tiebreaker, uint32_t flags)
 {
     int better, cmp, electable;
@@ -1336,7 +1336,7 @@ static int __rep_grow_sites(ENV *env, uint32_t nsites)
 /*
  *	Send this site's vote for the election.
  */
-static void __rep_send_vote(ENV *env, DB_LSN *lsnp, uint32_t nsites, uint32_t nvotes, uint32_t pri,
+static void __rep_send_vote(ENV *env, struct db_lsn *lsnp, uint32_t nsites, uint32_t nvotes, uint32_t pri,
     uint32_t tie, uint32_t egen, uint32_t data_gen, int eid, uint32_t vtype, uint32_t flags)
 {
     DB_REP *db_rep;

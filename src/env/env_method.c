@@ -225,7 +225,7 @@ static int __env_get_verbose(DB_ENV *dbenv, uint32_t which, int *onoffp)
  *	Get the transaction abort recover function.
  */
 static int __env_get_app_dispatch(DB_ENV *dbenv,
-    int (**app_dispatchp)(DB_ENV *, DBT *, DB_LSN *, db_recops))
+    int (**app_dispatchp)(DB_ENV *, DBT *, struct db_lsn *, db_recops))
 {
 
     if (app_dispatchp != NULL)
@@ -237,7 +237,7 @@ static int __env_get_app_dispatch(DB_ENV *dbenv,
  *	Set the transaction abort recover function.
  */
 static int __env_set_app_dispatch(DB_ENV *dbenv,
-    int (*app_dispatch)(DB_ENV *, DBT *, DB_LSN *, db_recops))
+    int (*app_dispatch)(DB_ENV *, DBT *, struct db_lsn *, db_recops))
 {
 
     ENV *env = dbenv->env;

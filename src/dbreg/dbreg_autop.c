@@ -9,7 +9,7 @@
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
 
-int __dbreg_register_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __dbreg_register_print(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__dbreg_register", __dbreg_register_desc, info));

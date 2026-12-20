@@ -192,7 +192,7 @@ const char *msg;
 static int my_app_dispatch(dbenv, log_rec, lsnp, op)
 DB_ENV *dbenv;
 DBT *log_rec;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 db_recops op;
 {
     return 0;
@@ -245,7 +245,7 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
     int (*ia)(DB_ENV *, pid_t, db_threadid_t, uint32_t);
     void (*tid)(DB_ENV *, pid_t *, db_threadid_t *);
     char *(*tids)(DB_ENV *, pid_t, db_threadid_t, char *);
-    int (*appd)(DB_ENV *, DBT *, DB_LSN *, db_recops);
+    int (*appd)(DB_ENV *, DBT *, struct db_lsn *, db_recops);
     void (*ec)(const DB_ENV *, const char *, const char *);
     void (*mc)(const DB_ENV *, const char *);
     FILE *fp;
@@ -1082,7 +1082,7 @@ static void no_txn_env()
     CHK_FAILS(dbenv->txn_checkpoint(dbenv, 0, 0, 0));
     /* Likewise the log and lock subsystems are absent. */
     {
-        DB_LSN lsn;
+        struct db_lsn lsn;
         uint32_t id;
         CHK_FAILS(dbenv->log_flush(dbenv, NULL));
         CHK_FAILS(dbenv->lock_id(dbenv, &id));

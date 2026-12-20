@@ -297,7 +297,7 @@ mem_err:
 static int __log_recover(DB_LOG *dblp)
 {
     DBT dbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t cnt, rectype;
     int ret;
     logfile_validity status;
@@ -958,7 +958,7 @@ int __log_env_refresh(ENV *env)
 /*
  *	Retrieve any last checkpoint LSN that we may have found on startup.
  */
-int __log_get_cached_ckp_lsn(ENV *env, DB_LSN *ckp_lsnp)
+int __log_get_cached_ckp_lsn(ENV *env, struct db_lsn *ckp_lsnp)
 {
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -1051,7 +1051,7 @@ size_t __log_region_max(ENV *env)
  * record to be written). This is used in replication to discard records
  * in the log file that do not agree with the master.
  */
-int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
+int __log_vtruncate(ENV *env, struct db_lsn *lsn, struct db_lsn *ckplsn, struct db_lsn *trunclsn)
 {
     DBT log_dbt;
     DB_LOGC *logc;
@@ -1197,7 +1197,7 @@ out:
 /*
  *	Zero out the tail of a log after a truncate.
  */
-int __log_zero(ENV *env, DB_LSN *from_lsn)
+int __log_zero(ENV *env, struct db_lsn *from_lsn)
 {
     DB_FH *fhp;
     DB_LOG *dblp;
@@ -1290,7 +1290,7 @@ err:
 /*
  *	Find the offset in the buffer of a given LSN.
  */
-int __log_inmem_lsnoff(DB_LOG *dblp, DB_LSN *lsnp, size_t *offsetp)
+int __log_inmem_lsnoff(DB_LOG *dblp, struct db_lsn *lsnp, size_t *offsetp)
 {
     struct __db_filestart *filestart;
 
@@ -1377,7 +1377,7 @@ int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
  */
 int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
 {
-    DB_LSN active_lsn, old_active_lsn;
+    struct db_lsn active_lsn, old_active_lsn;
     size_t offset;
     int ret;
 
@@ -1503,7 +1503,7 @@ void __log_set_version(ENV *env, uint32_t newver)
 int __log_get_oldversion(ENV *env, uint32_t *ver)
 {
     DBT rec;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t firstfnum, fnum, lastver, oldver;
     int ret, t_ret;
 

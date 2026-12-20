@@ -258,7 +258,7 @@ int __rep_lease_check(ENV *env, int refresh)
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
     LOG_SYSTEM_LOCK(env);
-    DB_LSN lease_lsn = lp->max_perm_lsn;
+    struct db_lsn lease_lsn = lp->max_perm_lsn;
     LOG_SYSTEM_UNLOCK(env);
 #ifdef HAVE_STATISTICS
     rep->stat.st_lease_chk++;
@@ -359,7 +359,7 @@ int __rep_lease_refresh(ENV *env)
 {
     DBT rec;
     DB_LOGC *logc;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret, t_ret;
 
     ret = __log_cursor(env, &logc);

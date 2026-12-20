@@ -108,9 +108,9 @@ static inline uint32_t f_isset(uint32_t flags, uint32_t mask)
 /* PAGE header: layout mirrors src/dbinc/db_page.h struct _db_page. */
 typedef struct {
     uint32_t file, offset;
-} DB_LSN;
+} struct db_lsn;
 typedef struct _db_page {
-    DB_LSN lsn;          /* 00-07 */
+    struct db_lsn lsn;          /* 00-07 */
     db_pgno_t pgno;      /* 08-11 */
     db_pgno_t prev_pgno; /* 12-15 */
     db_pgno_t next_pgno; /* 16-19 */
@@ -180,7 +180,7 @@ typedef struct __heaphdr {
     uint16_t size;
 } HEAPHDR;
 typedef struct __heappg {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     db_pgno_t pgno;
     db_pgno_t high_pgno;
     db_indx_t high_indx;

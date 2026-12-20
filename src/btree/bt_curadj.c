@@ -168,7 +168,7 @@ static int __bam_ca_di_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t p
  */
 int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
     uint32_t found;
     struct __bam_ca_di_args args;
@@ -300,7 +300,7 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 int __bam_ca_dup(DBC *my_dbc, uint32_t first, db_pgno_t fpgno, uint32_t fi, db_pgno_t tpgno,
     uint32_t ti)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret, t_ret;
     uint32_t found;
     struct __bam_ca_dup_args args;
@@ -404,7 +404,7 @@ static int __bam_ca_rsplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp,
  */
 int __bam_ca_rsplit(DBC *my_dbc, db_pgno_t fpgno, db_pgno_t tpgno)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
     uint32_t found;
 
@@ -461,7 +461,7 @@ static int __bam_ca_split_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 int __bam_ca_split(DBC *my_dbc, db_pgno_t ppgno, db_pgno_t lpgno, db_pgno_t rpgno,
     uint32_t split_indx, int cleft)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
     uint32_t found;
     struct __bam_ca_split_args args;

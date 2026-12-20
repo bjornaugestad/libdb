@@ -21,14 +21,14 @@
 
 static int __log_print_dbregister(ENV *, DBT *, DB_LOG *);
 
-int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_RECSPEC *spec,
+int __log_print_record(ENV *env, DBT *recbuf, struct db_lsn *lsnp, char *name, DB_LOG_RECSPEC *spec,
     void *info)
 {
     struct db *dbp;
     DBT dbt;
     DB_LOG_RECSPEC *sp, *np;
     DB_LOG *dblp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     DB_MSGBUF msgbuf;
     LOG *lp;
     PAGE *hdrstart, *hdrtmp;
@@ -64,7 +64,7 @@ int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_R
 
     /* Previous LSN */
     LOGCOPY_TOLSN(env, &prev_lsn, bp);
-    bp += sizeof(DB_LSN);
+    bp += sizeof(struct db_lsn);
     __db_msgadd(env, &msgbuf, "[%lu][%lu]%s%s: rec: %lu txnp %lx prevlsn [%lu][%lu]\n",
                 (unsigned long)lsnp->file, (unsigned long)lsnp->offset, name,
                 (type & DB_debug_FLAG) ? "_debug" : "", (unsigned long)type, (unsigned long)txnid,
@@ -254,7 +254,7 @@ pr_data:
             LOGCOPY_TOLSN(env, &prev_lsn, bp);
             __db_msgadd(env, &msgbuf, "\t%s: [%lu][%lu]\n", sp->name, (unsigned long)prev_lsn.file,
                         (unsigned long)prev_lsn.offset);
-            bp += sizeof(DB_LSN);
+            bp += sizeof(struct db_lsn);
             break;
         case LOGREC_Done:
             DB_ASSERT(env, sp->type != LOGREC_Done);

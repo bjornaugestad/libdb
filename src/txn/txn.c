@@ -116,7 +116,7 @@ typedef enum { TXN_OP_ABORT, TXN_OP_COMMIT, TXN_OP_DISCARD, TXN_OP_PREPARE } txn
 
 static int __txn_abort_pp(DB_TXN *);
 static int __txn_applied __P((ENV *, DB_THREAD_INFO *, DB_COMMIT_INFO *, db_timeout_t));
-static void __txn_build_token(DB_TXN *, DB_LSN *);
+static void __txn_build_token(DB_TXN *, struct db_lsn *);
 static int __txn_begin_int(DB_TXN *);
 static int __txn_close_cursors(DB_TXN *);
 static int __txn_commit_pp(DB_TXN *, uint32_t);
@@ -125,7 +125,7 @@ static int __txn_end(DB_TXN *, int);
 static int __txn_isvalid(const DB_TXN *, txnop_t);
 static int __txn_undo(DB_TXN *);
 static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *);
-static void __txn_set_txn_lsnp(DB_TXN *, DB_LSN **, DB_LSN **);
+static void __txn_set_txn_lsnp(DB_TXN *, struct db_lsn **, struct db_lsn **);
 
 #define TxnAlloc "Unable to allocate a transaction handle"
 
@@ -395,7 +395,7 @@ err:
  */
 int __txn_recycle_id(ENV *env, int locked)
 {
-    DB_LSN null_lsn;
+    struct db_lsn null_lsn;
     TXN_DETAIL *td;
     uint32_t *ids;
     int nids, ret;
@@ -778,7 +778,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
     DBT list_dbt;
     DB_LOCKREQ request;
     DB_TXN *kid;
-    DB_LSN token_lsn;
+    struct db_lsn token_lsn;
     int ret, t_ret;
 
     ENV *env = txn->mgrp->env;
@@ -965,7 +965,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
                     token_lsn = td->last_lsn = td->visible_lsn;
 #ifndef NDEBUG
                 if (ret == 0) {
-                    DB_LSN s_lsn;
+                    struct db_lsn s_lsn;
 
                     DB_ASSERT(env, __log_current_lsn_int(env, &s_lsn, NULL, NULL) == 0);
                     DB_ASSERT(env, log_compare(&td->visible_lsn, &s_lsn) <= 0);
@@ -1132,7 +1132,7 @@ static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp)
  * previously designated by the user.  Called only in the case where the user
  * has indeed supplied a buffer address.
  */
-static void __txn_build_token(DB_TXN *txn, DB_LSN *lsnp)
+static void __txn_build_token(DB_TXN *txn, struct db_lsn *lsnp)
 {
 
     uint8_t *bp = txn->token_buffer->buf;
@@ -1924,7 +1924,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
     return 0;
 }
 
-static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, DB_LSN *key_lsn,
+static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, struct db_lsn *key_lsn,
     DB_TXNHEAD *txnlist)
 {
 
@@ -1946,7 +1946,7 @@ static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, DB_LSN *key_lsn
 static int __txn_undo(DB_TXN *txn)
 {
     DBT rdbt;
-    DB_LSN key_lsn;
+    struct db_lsn key_lsn;
     DB_TXN *ptxn;
     DB_TXNLOGREC *lr;
     int ret, t_ret;
@@ -2079,7 +2079,7 @@ int __txn_force_abort(ENV *env, uint8_t *buffer)
         __log_hdrswap(&hdr, env_crypto_on(env));
     size_t rec_len = hdr.len - hdrsize;
 
-    offset = sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN);
+    offset = sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn);
     if (env_crypto_on(env)) {
         key = db_cipher->mac_key;
         sum_len = DB_MAC_KEY;
@@ -2147,7 +2147,7 @@ int __txn_preclose(ENV *env)
  */
 int __txn_reset(ENV *env)
 {
-    DB_LSN scrap;
+    struct db_lsn scrap;
 
     DB_TXNREGION *region = env->env_tx_handle->reginfo.primary;
     region->last_txnid = TXN_MINIMUM;
@@ -2161,7 +2161,7 @@ int __txn_reset(ENV *env)
  *	Set the pointer to the begin_lsn field if that field is zero.
  *	Set the pointer to the last_lsn field.
  */
-static void __txn_set_txn_lsnp(DB_TXN *txn, DB_LSN **blsnp, DB_LSN **llsnp)
+static void __txn_set_txn_lsnp(DB_TXN *txn, struct db_lsn **blsnp, struct db_lsn **llsnp)
 {
 
     TXN_DETAIL *td = txn->td;
@@ -2235,7 +2235,7 @@ static int __txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_in
 
     LOG *lp = env->env_lg_handle->reginfo.primary;
     LOG_SYSTEM_LOCK(env);
-    DB_LSN lsn = lp->lsn;
+    struct db_lsn lsn = lp->lsn;
     LOG_SYSTEM_UNLOCK(env);
 
     REGENV *renv = env->env_reginfo->primary;

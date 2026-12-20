@@ -89,7 +89,7 @@ static int cds_method_slots(const char *home)
     DB_ENV *dbenv;
     DB_TXN *txn;
     DB_TXN_TOKEN token;
-    DB_LSN *rlsnp, *lsnp;
+    struct db_lsn *rlsnp, *lsnp;
     uint32_t priority;
     int ret;
 
@@ -131,8 +131,8 @@ static int cds_method_slots(const char *home)
     CHECK(ret != 0, "set_commit_token on a CDS group returned success");
 
     /* void method: it must null the out-parameters, not crash. */
-    rlsnp = (DB_LSN *)(uintptr_t)1;
-    lsnp = (DB_LSN *)(uintptr_t)1;
+    rlsnp = (struct db_lsn *)(uintptr_t)1;
+    lsnp = (struct db_lsn *)(uintptr_t)1;
     txn->set_txn_lsnp(txn, &rlsnp, &lsnp);
     printf("  cdsgroup set_txn_lsnp:     rlsnp=%p lsnp=%p\n", (void *)rlsnp, (void *)lsnp);
     CHECK(rlsnp == NULL && lsnp == NULL,

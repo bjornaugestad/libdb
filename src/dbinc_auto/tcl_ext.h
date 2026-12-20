@@ -18,7 +18,7 @@ int ndbm_Cmd(ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *);
 void _DbInfoDelete(Tcl_Interp *, DBTCL_INFO *);
 int db_Cmd(ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *);
 int tcl_CompactStat(Tcl_Interp *, DBTCL_INFO *);
-int tcl_rep_send(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t);
+int tcl_rep_send(DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int, uint32_t);
 int dbc_Cmd(ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *);
 int env_Cmd(ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *);
 int tcl_EnvRemove(Tcl_Interp *, int, Tcl_Obj * CONST *);
@@ -54,7 +54,7 @@ void _ErrorFunc(const DB_ENV *, CONST char *, const char *);
 #ifdef CONFIG_TEST
 void _EventFunc(DB_ENV *, uint32_t, void *);
 #endif
-int _GetLsn(Tcl_Interp *, Tcl_Obj *, DB_LSN *);
+int _GetLsn(Tcl_Interp *, Tcl_Obj *, struct db_lsn *);
 int _GetRid(Tcl_Interp *, Tcl_Obj *, DB_HEAP_RID *);
 int _GetUInt32(Tcl_Interp *, Tcl_Obj *, uint32_t *);
 Tcl_Obj *_GetFlagsList(Tcl_Interp *, uint32_t, const FN *);

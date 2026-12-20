@@ -52,7 +52,7 @@ static int __rep_lockout_int __P((ENV *, REP *, uint32_t *, uint32_t, const char
 static int __rep_newmaster_empty(ENV *, int);
 static int __rep_print_int(ENV *, uint32_t, const char *, va_list);
 #ifdef REP_DIAGNOSTIC
-static void __rep_print_logmsg(ENV *, const DBT *, DB_LSN *);
+static void __rep_print_logmsg(ENV *, const DBT *, struct db_lsn *);
 #endif
 static int __rep_show_progress(ENV *, const char *, int mins);
 
@@ -62,7 +62,7 @@ static int __rep_show_progress(ENV *, const char *, int mins);
  * we need to put the record into the correct buffer.  All bulk buffers
  * are protected by the REP->mtx_clientdb.
  */
-int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *lsn, const DBT *dbt,
+int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, struct db_lsn *lsn, const DBT *dbt,
     uint32_t flags)
 {
     __rep_bulk_args b_args;
@@ -79,7 +79,7 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
      * puts its own copy of the dbt->size with the DBT portion of
      * the record.  Account for that here.
      */
-    recsize = sizeof(len) + dbt->size + sizeof(DB_LSN) + sizeof(dbt->size);
+    recsize = sizeof(len) + dbt->size + sizeof(struct db_lsn) + sizeof(dbt->size);
 
     /*
      * If *this* buffer is actively being transmitted, don't wait,
@@ -177,8 +177,8 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
         len = 0;
         memcpy(p, &dbt->size, sizeof(dbt->size));
         p += sizeof(dbt->size);
-        memcpy(p, lsn, sizeof(DB_LSN));
-        p += sizeof(DB_LSN);
+        memcpy(p, lsn, sizeof(struct db_lsn));
+        p += sizeof(struct db_lsn);
         memcpy(p, dbt->data, dbt->size);
         p += dbt->size;
     } else if ((ret = __rep_bulk_marshal(env, &b_args, p, bulk->len, &len)) != 0)
@@ -294,7 +294,7 @@ int __rep_bulk_free(ENV *env, REP_BULK *bulkp, uint32_t flags)
  *	This is a wrapper for sending a message.  It takes care of constructing
  * the control structure and calling the user's specified send function.
  */
-int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DBT *dbt,
+int __rep_send_message(ENV *env, int eid, uint32_t rtype, struct db_lsn *lsnp, const DBT *dbt,
     uint32_t ctlflags, uint32_t repflags)
 {
     DBT cdbt, scrap_dbt;
@@ -482,7 +482,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
  */
 static void __rep_print_logmsg(env, logdbt, lsnp) ENV *env;
 const DBT *logdbt;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 {
     static int first = 1;
     static DB_DISTAB dtab;
@@ -517,7 +517,7 @@ DB_LSN *lsnp;
 int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
 {
     DBT dbt;
-    DB_LSN first_lsn, lsn;
+    struct db_lsn first_lsn, lsn;
     DB_THREAD_INFO *ip;
     REGENV *renv;
     REGINFO *infop;
@@ -965,7 +965,7 @@ int __env_rep_enter(ENV *env, int checklock)
 
 static int __rep_show_progress(ENV *env, const char *which, int mins)
 {
-    DB_LSN ready_lsn;
+    struct db_lsn ready_lsn;
 
     REP *rep = env->env_rep_handle->region;
     DB_LOG *dblp = env->env_lg_handle;
@@ -2330,7 +2330,7 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
 /*
  * Walk backwards in the log looking for specific kinds of records.
  */
-int __rep_log_backup(ENV *env, DB_LOGC *logc, DB_LSN *lsn, uint32_t match)
+int __rep_log_backup(ENV *env, DB_LOGC *logc, struct db_lsn *lsn, uint32_t match)
 {
     DBT mylog;
     uint32_t rectype;
@@ -2352,7 +2352,7 @@ int __rep_log_backup(ENV *env, DB_LOGC *logc, DB_LSN *lsn, uint32_t match)
 /*
  * Safely retrieve the current max_perm_lsn value.
  */
-int __rep_get_maxpermlsn(ENV *env, DB_LSN *max_perm_lsnp)
+int __rep_get_maxpermlsn(ENV *env, struct db_lsn *max_perm_lsnp)
 {
     DB_THREAD_INFO *ip;
 

@@ -15,7 +15,7 @@
  *
  * Contract from the source comment:
  *	"Compare two LSN's; return 1, 0, -1 if first is >, == or < second."
- * A DB_LSN is (uint32_t file, uint32_t offset) ordered lexicographically
+ * A struct db_lsn is (uint32_t file, uint32_t offset) ordered lexicographically
  * by (file, offset).  So log_compare is a total order and its result is
  * always in {-1, 0, 1}.  These properties are exactly the total-order
  * axioms, verifiable against a buggy implementation.
@@ -27,12 +27,12 @@
 
 #if defined(PBT_HAVE_HEGEL)
 
-/* Draw a DB_LSN from a small (file, offset) space so ties/orderings both
+/* Draw a struct db_lsn from a small (file, offset) space so ties/orderings both
  * occur often -- the interesting cases for a comparator are near-equal
  * inputs, not astronomically separated ones. */
-static DB_LSN draw_lsn(hegel_test_case *tc)
+static struct db_lsn draw_lsn(hegel_test_case *tc)
 {
-    DB_LSN l;
+    struct db_lsn l;
     l.file = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 8));
     l.offset = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 8));
     return l;
@@ -41,7 +41,7 @@ static DB_LSN draw_lsn(hegel_test_case *tc)
 /* P1: result is always in {-1, 0, 1}. */
 static void prop_result_in_range(hegel_test_case *tc, void *u)
 {
-    DB_LSN a, b;
+    struct db_lsn a, b;
     int r;
     (void)u;
     a = draw_lsn(tc);
@@ -53,7 +53,7 @@ static void prop_result_in_range(hegel_test_case *tc, void *u)
 /* P2: reflexivity -- log_compare(a, a) == 0. */
 static void prop_reflexive(hegel_test_case *tc, void *u)
 {
-    DB_LSN a;
+    struct db_lsn a;
     (void)u;
     a = draw_lsn(tc);
     PBT_CHECK(log_compare(&a, &a) == 0, "log_compare(a, a) != 0 (not reflexive)");
@@ -62,7 +62,7 @@ static void prop_reflexive(hegel_test_case *tc, void *u)
 /* P3: antisymmetry -- log_compare(a, b) == -log_compare(b, a). */
 static void prop_antisymmetric(hegel_test_case *tc, void *u)
 {
-    DB_LSN a, b;
+    struct db_lsn a, b;
     (void)u;
     a = draw_lsn(tc);
     b = draw_lsn(tc);
@@ -73,7 +73,7 @@ static void prop_antisymmetric(hegel_test_case *tc, void *u)
  * variants).  We check the sign relation holds transitively. */
 static void prop_transitive(hegel_test_case *tc, void *u)
 {
-    DB_LSN a, b, c;
+    struct db_lsn a, b, c;
     int ab, bc, ac;
     (void)u;
     a = draw_lsn(tc);

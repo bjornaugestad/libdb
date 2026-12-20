@@ -47,7 +47,7 @@ int main(int argc, char **argv)
     struct rec r[] = {
         {"struct db", sizeof(struct db), 1744},         {"DBC", sizeof(DBC), 552},
         {"DB_ENV", sizeof(DB_ENV), 2088}, {"DB_TXN", sizeof(DB_TXN), 336},
-        {"DBT", sizeof(DBT), 40},         {"DB_LSN", sizeof(DB_LSN), 8},
+        {"DBT", sizeof(DBT), 40},         {"struct db_lsn", sizeof(struct db_lsn), 8},
     };
     size_t i, n = sizeof(r) / sizeof(r[0]);
     int bad = 0;

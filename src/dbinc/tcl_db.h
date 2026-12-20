@@ -59,7 +59,7 @@ typedef struct dbtcl_event_info {
     int connected_eid;
     DB_REPMGR_CONN_ERR conn_broken_info;
     DB_REPMGR_CONN_ERR conn_failed_try_info;
-    DB_LSN sync_point;
+    struct db_lsn sync_point;
 } DBTCL_EVENT_INFO;
 
 /*

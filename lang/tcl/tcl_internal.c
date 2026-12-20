@@ -616,7 +616,7 @@ _EventFunc(dbenv, event, info)
         /*
          * Info is the sync-point LSN.
          */
-        ip->i_event_info->sync_point = *(DB_LSN *)info;
+        ip->i_event_info->sync_point = *(struct db_lsn *)info;
         break;
     default:
         /* Remaining events don't use "info": so nothing to do. */
@@ -633,7 +633,7 @@ int
 _GetLsn(interp, obj, lsn)
     Tcl_Interp *interp;
     Tcl_Obj *obj;
-    DB_LSN *lsn;
+    struct db_lsn *lsn;
 {
     Tcl_Obj **myobjv;
     char msg[MSG_SIZE];

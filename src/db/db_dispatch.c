@@ -69,13 +69,13 @@ int __db_dispatch(
     ENV *env, /* The environment. */
     DB_DISTAB *dtab,
     DBT *db, /* The log record upon which to dispatch. */
-    DB_LSN *lsnp, /* The lsn of the record being dispatched. */
+    struct db_lsn *lsnp, /* The lsn of the record being dispatched. */
     db_recops redo, /* Redo this op (or undo it). */
     void *params)
 {
     DB_TXNHEAD *info; /* Transaction list. */
     DB_LOG_VRFY_INFO *lvh;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     uint32_t rectype, status, txnid, urectype;
     int make_call, ret;
 
@@ -312,7 +312,7 @@ int __db_dispatch(
  * This is the external version.
  */
 int __db_add_recovery(DB_ENV *dbenv, DB_DISTAB *dtab,
-    int (*func)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t ndx)
+    int (*func)(DB_ENV *, DBT *, struct db_lsn *, db_recops), uint32_t ndx)
 {
     size_t i, nsize;
     int ret;
@@ -348,7 +348,7 @@ int __db_add_recovery(DB_ENV *dbenv, DB_DISTAB *dtab,
  * Internal version of dispatch addition function.
  */
 int __db_add_recovery_int(ENV *env, DB_DISTAB *dtab,
-    int (*func)(ENV *, DBT *, DB_LSN *, db_recops, void *), uint32_t ndx)
+    int (*func)(ENV *, DBT *, struct db_lsn *, db_recops, void *), uint32_t ndx)
 {
     size_t i, nsize;
     int ret;
@@ -380,7 +380,7 @@ int __db_add_recovery_int(ENV *env, DB_DISTAB *dtab,
  *	Initialize transaction linked list.
  */
 int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t hi_txn,
-    DB_LSN *trunc_lsn, DB_TXNHEAD **retp)
+    struct db_lsn *trunc_lsn, DB_TXNHEAD **retp)
 {
     DB_TXNHEAD *headp;
     uint32_t size, tmp;
@@ -460,7 +460,7 @@ int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t h
 /*
  *	Add an element to our transaction linked list.
  */
-int __db_txnlist_add(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, DB_LSN *lsn)
+int __db_txnlist_add(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, struct db_lsn *lsn)
 {
     DB_TXNLIST *elp;
     int ret;
@@ -504,7 +504,7 @@ int __db_txnlist_remove(ENV *env, DB_TXNHEAD *hp, uint32_t txnid)
  * recovery, we are going to virtually truncate the log and we need
  * to retain the last checkpoint before the truncation point.
  */
-void __db_txnlist_ckp(DB_TXNHEAD *hp, DB_LSN *ckp_lsn)
+void __db_txnlist_ckp(DB_TXNHEAD *hp, struct db_lsn *ckp_lsn)
 {
     if (lsn_is_zero(hp->ckplsn) && !lsn_is_zero(hp->maxlsn) &&
         log_compare(&hp->maxlsn, ckp_lsn) >= 0)
@@ -566,7 +566,7 @@ int __db_txnlist_find(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t *status
  *	Change the status of an existing transaction entry.
  *	Returns DB_NOTFOUND if no such entry exists.
  */
-int __db_txnlist_update(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, DB_LSN *lsn,
+int __db_txnlist_update(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, struct db_lsn *lsn,
     uint32_t *ret_status, int add_ok)
 {
     if (txnid == 0)
@@ -697,7 +697,7 @@ int __db_txnlist_gen(ENV *env, DB_TXNHEAD *hp, int incr, uint32_t min, uint32_t 
 /*
  *	Save the prev_lsn from a txn_child record.
  */
-int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
+int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, struct db_lsn *lsnp)
 {
     DB_TXNLIST *elp;
     int ret;
@@ -718,7 +718,7 @@ int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
 
     if (elp->u.l.stack_indx == elp->u.l.stack_size) {
         elp->u.l.stack_size <<= 1;
-        ret = __os_realloc(env, sizeof(DB_LSN) * elp->u.l.stack_size, &elp->u.l.lsn_stack);
+        ret = __os_realloc(env, sizeof(struct db_lsn) * elp->u.l.stack_size, &elp->u.l.lsn_stack);
         if (ret !=
             0) {
             __db_txnlist_end(env, hp);
@@ -733,7 +733,7 @@ int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
 /*
  *	Get the lsn saved from a txn_child record.
  */
-int __db_txnlist_lsnget(ENV *env __attribute__((unused)), DB_TXNHEAD *hp, DB_LSN *lsnp, uint32_t flags __attribute__((unused)))
+int __db_txnlist_lsnget(ENV *env __attribute__((unused)), DB_TXNHEAD *hp, struct db_lsn *lsnp, uint32_t flags __attribute__((unused)))
 {
     DB_TXNLIST *elp;
 
@@ -754,7 +754,7 @@ int __db_txnlist_lsnget(ENV *env __attribute__((unused)), DB_TXNHEAD *hp, DB_LSN
 /*
  *	Initialize a transaction list with an lsn array entry.
  */
-int __db_txnlist_lsninit(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
+int __db_txnlist_lsninit(ENV *env, DB_TXNHEAD *hp, struct db_lsn *lsnp)
 {
     int ret;
 
@@ -766,7 +766,7 @@ int __db_txnlist_lsninit(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
     LIST_INSERT_HEAD(&hp->head[0], elp, links);
 
     elp->type = TXNLIST_LSN;
-    if ((ret = __os_malloc(env, sizeof(DB_LSN) * DB_LSN_STACK_SIZE, &elp->u.l.lsn_stack)) != 0)
+    if ((ret = __os_malloc(env, sizeof(struct db_lsn) * DB_LSN_STACK_SIZE, &elp->u.l.lsn_stack)) != 0)
         goto err;
     elp->u.l.stack_indx = 1;
     elp->u.l.stack_size = DB_LSN_STACK_SIZE;

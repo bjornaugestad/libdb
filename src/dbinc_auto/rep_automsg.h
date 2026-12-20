@@ -12,7 +12,7 @@
 #define __REP_BULK_SIZE 16
 typedef struct ___rep_bulk_args {
     uint32_t len;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     DBT bulkdata;
 } __rep_bulk_args;
 
@@ -20,7 +20,7 @@ typedef struct ___rep_bulk_args {
 typedef struct ___rep_control_args {
     uint32_t rep_version;
     uint32_t log_version;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t rectype;
     uint32_t gen;
     uint32_t msg_sec;
@@ -68,7 +68,7 @@ typedef struct ___rep_grant_info_args {
 
 #define __REP_LOGREQ_SIZE 8
 typedef struct ___rep_logreq_args {
-    DB_LSN endlsn;
+    struct db_lsn endlsn;
 } __rep_logreq_args;
 
 #define __REP_NEWFILE_SIZE 4
@@ -78,7 +78,7 @@ typedef struct ___rep_newfile_args {
 
 #define __REP_UPDATE_SIZE 16
 typedef struct ___rep_update_args {
-    DB_LSN first_lsn;
+    struct db_lsn first_lsn;
     uint32_t first_vers;
     uint32_t num_files;
 } __rep_update_args;
@@ -112,7 +112,7 @@ typedef struct ___rep_lsn_hist_key_args {
 #define __REP_LSN_HIST_DATA_SIZE 20
 typedef struct ___rep_lsn_hist_data_args {
     uint32_t envid;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t hist_sec;
     uint32_t hist_nsec;
 } __rep_lsn_hist_data_args;

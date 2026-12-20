@@ -390,7 +390,7 @@ err:
  */
 int __db_chk_meta(ENV *env, struct db *dbp, DBMETA *meta, uint32_t flags)
 {
-    DB_LSN swap_lsn;
+    struct db_lsn swap_lsn;
     int is_hmac, ret, swapped;
     uint32_t magic, orig_chk;
     uint8_t *chksum;

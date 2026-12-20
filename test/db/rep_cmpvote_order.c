@@ -43,10 +43,7 @@
 #include <stdint.h>
 
 typedef uint32_t uint32_t;
-typedef struct __db_lsn {
-    uint32_t file;
-    uint32_t offset;
-} DB_LSN;
+#include "../../src/dbinc/db_lsn.h"
 typedef struct __env ENV;
 
 typedef struct __rep {
@@ -55,7 +52,7 @@ typedef struct __rep {
     uint32_t w_priority;
     uint32_t w_gen;
     uint32_t w_datagen;
-    DB_LSN w_lsn;
+    struct db_lsn w_lsn;
     uint32_t w_tiebreaker;
 } REP;
 
@@ -91,7 +88,7 @@ static void __rep_cmp_vote(env, rep, eid, lsnp, priority, gen, data_gen, tiebrea
                            flags) ENV *env;
 REP *rep;
 int eid;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 uint32_t priority;
 uint32_t data_gen, flags, gen, tiebreaker;
 {
@@ -136,7 +133,7 @@ static void __rep_cmp_vote(env, rep, eid, lsnp, priority, gen, data_gen, tiebrea
                            flags) ENV *env;
 REP *rep;
 int eid;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 uint32_t priority;
 uint32_t data_gen, flags, gen, tiebreaker;
 {
@@ -258,7 +255,7 @@ uint32_t data_gen, flags, gen, tiebreaker;
 
 struct vote {
     int eid;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t priority;
     uint32_t gen;
     uint32_t data_gen;
@@ -284,7 +281,7 @@ static int tally(const struct vote *v, const int *order, int n, int stale_winner
     for (i = 0; i < n; i++) {
         p = &v[order[i]];
         rep.sites++;
-        __rep_cmp_vote(NULL, &rep, p->eid, (DB_LSN *)&p->lsn, p->priority, p->gen, p->data_gen,
+        __rep_cmp_vote(NULL, &rep, p->eid, (struct db_lsn *)&p->lsn, p->priority, p->gen, p->data_gen,
                        p->tiebreaker, p->flags);
     }
     return rep.winner;
@@ -365,7 +362,7 @@ int main(void)
      * A (the stale site) carries a higher priority/tiebreaker; B,C are the
      * newer sites.  A correct total order must elect a data_gen-3 site.
      */
-    DB_LSN X = {1, 16402};
+    struct db_lsn X = {1, 16402};
     struct vote three[3] = {
         /* A: stale (data_gen 2), high priority + high tiebreaker. */
         {2, {1, 16402}, 100, 2, 2, 0xFFFFFFF0u, REPCTL_ELECTABLE},

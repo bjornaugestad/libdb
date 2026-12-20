@@ -28,7 +28,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
 {
     DBT mylog;
     DB_LOGC *logc;
-    DB_LSN lsn, prev_ckp;
+    struct db_lsn lsn, prev_ckp;
     __txn_ckp_args *ckp_args;
     uint32_t logflag, rectype;
     int master, match, ret, t_ret;
@@ -407,11 +407,11 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
     return (__logc_close(logc));
 }
 
-int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
+int __rep_dorecovery(ENV *env, struct db_lsn *lsnp, struct db_lsn *trunclsnp)
 {
     DBT mylog;
     DB_LOGC *logc;
-    DB_LSN last_ckp, lsn;
+    struct db_lsn last_ckp, lsn;
     DB_THREAD_INFO *ip;
     int ret, rollback, skip_rec, t_ret, update;
     uint32_t rectype, opcode;
@@ -548,9 +548,9 @@ err:
  * everything else has exited the library.  If not, set up the world
  * correctly and move forward.
  */
-int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
+int __rep_verify_match(ENV *env, struct db_lsn *reclsnp, time_t savetime)
 {
-    DB_LSN trunclsn;
+    struct db_lsn trunclsn;
     DB_THREAD_INFO *ip;
     int done, event, master, ret;
     uint32_t unused;

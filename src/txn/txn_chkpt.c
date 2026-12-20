@@ -94,10 +94,10 @@ int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32
 int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags)
 {
     DB_LOG *dblp;
-    DB_LSN ckp_lsn, last_ckp, msg_lsn;
+    struct db_lsn ckp_lsn, last_ckp, msg_lsn;
 #if defined(HAVE_DST)
 #if DB_DST_BUG(5)
-    DB_LSN bad_ckp;
+    struct db_lsn bad_ckp;
 #endif
 #endif
     time_t last_ckp_time, now;
@@ -378,7 +378,7 @@ err:
  *	 must be starting after we set the initial value of lsnp in the caller.
  *	 All txns must initialize their begin_lsn before writing to the log.
  */
-int __txn_getactive(ENV *env, DB_LSN *lsnp)
+int __txn_getactive(ENV *env, struct db_lsn *lsnp)
 {
     TXN_DETAIL *td;
 
@@ -397,7 +397,7 @@ int __txn_getactive(ENV *env, DB_LSN *lsnp)
      * LOG before calling __txn_getactive, so nothing takes LOG-then-TXN).
      * This path is rare (checkpoint / MVCC eviction), so the extra latch is
      * cheap -- the RFC's recommended fix over widening begin_lsn to a
-     * 64-bit atomic, which would touch DB_LSN handling everywhere.
+     * 64-bit atomic, which would touch struct db_lsn handling everywhere.
      */
     TXN_SYSTEM_LOCK(env);
     if (f_isset(region->flags, TXN_REGION_LATCHSPLIT) && env_logging_on(env))
@@ -416,14 +416,14 @@ int __txn_getactive(ENV *env, DB_LSN *lsnp)
 /*
  *	Get the LSN of the last transaction checkpoint.
  */
-int __txn_getckp(ENV *env, DB_LSN *lsnp)
+int __txn_getckp(ENV *env, struct db_lsn *lsnp)
 {
 
     DB_TXNMGR *mgr = env->env_tx_handle;
     DB_TXNREGION *region = mgr->reginfo.primary;
 
     TXN_SYSTEM_LOCK(env);
-    DB_LSN lsn = region->last_ckp;
+    struct db_lsn lsn = region->last_ckp;
     TXN_SYSTEM_UNLOCK(env);
 
     if (lsn_is_zero(lsn))
@@ -438,7 +438,7 @@ int __txn_getckp(ENV *env, DB_LSN *lsnp)
  * at the end of a normal checkpoint and also when a replication client
  * receives a checkpoint record.
  */
-int __txn_updateckp(ENV *env, DB_LSN *lsnp)
+int __txn_updateckp(ENV *env, struct db_lsn *lsnp)
 {
 
     DB_TXNMGR *mgr = env->env_tx_handle;

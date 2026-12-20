@@ -22,7 +22,7 @@ extern "C" {
 
 /* Structures from the 3.1 release */
 typedef struct _dbmeta31 {
-    DB_LSN lsn;            /* 00-07: LSN. */
+    struct db_lsn lsn;            /* 00-07: LSN. */
     db_pgno_t pgno;        /* 08-11: Current page number. */
     uint32_t magic;        /* 12-15: Magic number. */
     uint32_t version;      /* 16-19: Version. */
@@ -31,7 +31,7 @@ typedef struct _dbmeta31 {
     uint8_t type;         /*    25: Page type. */
     uint8_t unused2[2];   /* 26-27: Unused. */
     uint32_t free;         /* 28-31: Free list page number. */
-    DB_LSN unused3;        /* 36-39: Unused. */
+    struct db_lsn unused3;        /* 36-39: Unused. */
     uint32_t key_count;    /* 40-43: Cached key count. */
     uint32_t record_count; /* 44-47: Cached record count. */
     uint32_t flags;        /* 48-51: Flags: unique to each AM. */
@@ -111,7 +111,7 @@ typedef struct _qmeta32 {
 /* Structures from the 3.0 release */
 
 typedef struct _dbmeta30 {
-    DB_LSN lsn;          /* 00-07: LSN. */
+    struct db_lsn lsn;          /* 00-07: LSN. */
     db_pgno_t pgno;      /* 08-11: Current page number. */
     uint32_t magic;      /* 12-15: Magic number. */
     uint32_t version;    /* 16-19: Version. */
@@ -195,7 +195,7 @@ typedef struct _qmeta30 {
  * Btree metadata page layout:
  */
 typedef struct _btmeta2X {
-    DB_LSN lsn;        /* 00-07: LSN. */
+    struct db_lsn lsn;        /* 00-07: LSN. */
     db_pgno_t pgno;    /* 08-11: Current page number. */
     uint32_t magic;    /* 12-15: Magic number. */
     uint32_t version;  /* 16-19: Version. */
@@ -219,7 +219,7 @@ typedef struct _btmeta2X {
  */
 /* Hash Table Information */
 typedef struct hashhdr { /* Disk resident portion */
-    DB_LSN lsn;          /* 00-07: LSN of the header page */
+    struct db_lsn lsn;          /* 00-07: LSN of the header page */
     db_pgno_t pgno;      /* 08-11: Page number (btree compatibility). */
     uint32_t magic;      /* 12-15: Magic NO for hash tables */
     uint32_t version;    /* 16-19: Version ID */

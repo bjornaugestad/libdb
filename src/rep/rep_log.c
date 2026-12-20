@@ -19,8 +19,8 @@
 #include "dbinc/log.h"
 
 static int __rep_chk_newfile __P((ENV *, DB_LOGC *, REP *, __rep_control_args *, int));
-static int __rep_log_split __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *, DB_LSN *,
-                                DB_LSN *));
+static int __rep_log_split __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *, struct db_lsn *,
+                                struct db_lsn *));
 
 /*
  *      Handle a REP_ALL_REQ message.
@@ -29,7 +29,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
 {
     DBT data_dbt, newfiledbt;
     DB_LOGC *logc;
-    DB_LSN log_end, oldfilelsn;
+    struct db_lsn log_end, oldfilelsn;
     DB_REP *db_rep;
     REP *rep;
     REP_BULK bulk;
@@ -229,9 +229,9 @@ err:
  *      Handle a REP_LOG/REP_LOG_MORE message.
  */
 int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, int eid,
-    time_t savetime, DB_LSN *ret_lsnp)
+    time_t savetime, struct db_lsn *ret_lsnp)
 {
-    DB_LSN last_lsn, lsn;
+    struct db_lsn last_lsn, lsn;
     int is_dup, master, ret;
     uint32_t gapflags;
 
@@ -334,9 +334,9 @@ out:
  *      Handle a REP_BULK_LOG message.
  */
 int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, time_t savetime,
-    DB_LSN *ret_lsnp)
+    struct db_lsn *ret_lsnp)
 {
-    DB_LSN last_lsn;
+    struct db_lsn last_lsn;
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
@@ -366,10 +366,10 @@ int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *re
  * master and convert it into individual __rep_apply requests.
  */
 static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec,
-    DB_LSN *ret_lsnp, DB_LSN *last_lsnp)
+    struct db_lsn *ret_lsnp, struct db_lsn *last_lsnp)
 {
     DBT logrec;
-    DB_LSN next_new_lsn, save_lsn, tmp_lsn;
+    struct db_lsn next_new_lsn, save_lsn, tmp_lsn;
     __rep_control_args tmprp;
     __rep_bulk_args b_args;
     int is_dup, ret, save_ret;
@@ -403,8 +403,8 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
         if (rp->rep_version < DB_REPVERSION_47) {
             memcpy(&b_args.len, p, sizeof(b_args.len));
             p += sizeof(b_args.len);
-            memcpy(&tmprp.lsn, p, sizeof(DB_LSN));
-            p += sizeof(DB_LSN);
+            memcpy(&tmprp.lsn, p, sizeof(struct db_lsn));
+            p += sizeof(struct db_lsn);
             logrec.data = p;
             logrec.size = b_args.len;
             p += b_args.len;
@@ -489,7 +489,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
     DBT data_dbt, newfiledbt;
     DB_LOGC *logc;
-    DB_LSN firstlsn, lsn, oldfilelsn;
+    struct db_lsn firstlsn, lsn, oldfilelsn;
     DB_REP *db_rep;
     REP *rep;
     REP_BULK bulk;
@@ -510,7 +510,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 
     if (rec != NULL && rec->size != 0) {
         if (rp->rep_version < DB_REPVERSION_47)
-            lr_args.endlsn = *(DB_LSN *)rec->data;
+            lr_args.endlsn = *(struct db_lsn *)rec->data;
         else if ((ret = __rep_logreq_unmarshal(env, &lr_args, rec->data, rec->size, NULL)) != 0)
             return ret;
         RPRINT(env, (env, DB_VERB_REP_MISC, "[%lu][%lu]: LOG_REQ max lsn: [%lu][%lu]",
@@ -720,11 +720,11 @@ err:
  * gapflags are flags that may override the algorithm or control the
  *	processing in some way.
  */
-int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
+int __rep_loggap_req(ENV *env, REP *rep, struct db_lsn *lsnp, uint32_t gapflags)
 {
     DBT max_lsn_dbt, *max_lsn_dbtp;
     DB_LOG *dblp;
-    DB_LSN next_lsn;
+    struct db_lsn next_lsn;
     LOG *lp;
     __rep_logreq_args lr_args;
     size_t len;
@@ -784,7 +784,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
         memset(&max_lsn_dbt, 0, sizeof(max_lsn_dbt));
         lr_args.endlsn = lp->max_wait_lsn;
         if (rep->rep_version < DB_REPVERSION_47)
-            dbt_init(&max_lsn_dbt, &lp->max_wait_lsn, sizeof(DB_LSN));
+            dbt_init(&max_lsn_dbt, &lp->max_wait_lsn, sizeof(struct db_lsn));
         else {
             if ((ret = __rep_logreq_marshal(env, &lr_args, buf, __REP_LOGREQ_SIZE, &len)) != 0)
                 goto err;
@@ -823,7 +823,7 @@ err:
  *	Handle getting back REP_LOGREADY.  Any call to __rep_apply
  * can return it.
  */
-int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
+int __rep_logready(ENV *env, REP *rep, time_t savetime, struct db_lsn *last_lsnp)
 {
     int ret;
 
@@ -884,7 +884,7 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
 {
     DBT data_dbt, newfiledbt;
     DB_LOG *dblp;
-    DB_LSN endlsn;
+    struct db_lsn endlsn;
     LOG *lp;
     __rep_newfile_args nf_args;
     int ret;

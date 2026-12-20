@@ -37,7 +37,7 @@ struct __db_log_verify_info {
     struct db *txnrngs;
     /* Store abort txn (lsn, txnid) map. */
     struct db *txnaborts;
-    DB_LSN last_lsn; /* Lsn of last log record we verified. */
+    struct db_lsn last_lsn; /* Lsn of last log record we verified. */
     /* The number of active, abort, commit and prepared txns. */
     uint32_t ntxn_active, ntxn_abort, ntxn_commit, ntxn_prep;
     uint32_t nckp; /* The number of checkpoint log records. */
@@ -55,8 +55,8 @@ struct __db_log_verify_info {
      */
     uint32_t lrtypes[256];
     uint32_t aborted_txnid;   /* The last aborted txnid. */
-    DB_LSN aborted_txnlsn;    /* Last aborted txn's last log. */
-    DB_LSN valid_lsn;         /* When reach this log,unset DB_LOG_VERIFY_PARTIAL. */
+    struct db_lsn aborted_txnlsn;    /* Last aborted txn's last log. */
+    struct db_lsn valid_lsn;         /* When reach this log,unset DB_LOG_VERIFY_PARTIAL. */
     char *logtype_names[256]; /* The type name string of each type of log.*/
     const DB_LOG_VERIFY_CONFIG *lv_config;
     DB_THREAD_INFO *ip;
@@ -65,18 +65,18 @@ struct __db_log_verify_info {
 
 /* Transaction information. */
 struct __txn_verify_info {
-#define TXN_VERIFY_INFO_FIXSIZE (4 * sizeof(DB_LSN) + 9 * sizeof(uint32_t))
+#define TXN_VERIFY_INFO_FIXSIZE (4 * sizeof(struct db_lsn) + 9 * sizeof(uint32_t))
 #define TXN_VERIFY_INFO_TOTSIZE(s)                                                                 \
-    (TXN_VERIFY_INFO_FIXSIZE + (s).num_recycle * sizeof(DB_LSN) +                                  \
+    (TXN_VERIFY_INFO_FIXSIZE + (s).num_recycle * sizeof(struct db_lsn) +                                  \
      __lv_dbt_arrsz((s).fileups, (s).filenum) + sizeof(int32_t) * (s).filenum)
 
     uint32_t txnid;  /* The key, also stored in data here. */
     uint32_t ptxnid; /* The parent txn id. */
 
-    DB_LSN first_lsn; /* Lsn of the first log record of this txn. */
-    DB_LSN last_lsn;  /* Last lsn of the txn. */
-    DB_LSN prep_lsn;  /* txn_prepare's lsn.*/
-    DB_LSN cur_lsn;   /* The lsn of the latest db op of this txn. */
+    struct db_lsn first_lsn; /* Lsn of the first log record of this txn. */
+    struct db_lsn last_lsn;  /* Last lsn of the txn. */
+    struct db_lsn prep_lsn;  /* txn_prepare's lsn.*/
+    struct db_lsn cur_lsn;   /* The lsn of the latest db op of this txn. */
 
     uint32_t num_recycle; /* The number of recycle lsns. */
     uint32_t filenum;     /* The number of files updated. */
@@ -94,7 +94,7 @@ struct __txn_verify_info {
 
     uint32_t flags; /* Copied from the DB_TXN::flags member. */
 
-    DB_LSN *recycle_lsns; /* The array of txn_recycle records' lsns. */
+    struct db_lsn *recycle_lsns; /* The array of txn_recycle records' lsns. */
     /* The array of file unique ids of files updated by this txn. */
     DBT *fileups;
     int32_t *dbregid; /* The array of dbreg file ids updated by this txn. */
@@ -120,13 +120,13 @@ struct __lv_filelife {
     uint32_t lifetime;   /* DBREG_CHKPNT, DBREG_CLOSE, DBREG_OPEN, DBREG_XCHKPNT, DBREG_XOPEN */
     db_pgno_t meta_pgno; /* The meta_pgno; */
     uint8_t fileid[DB_FILE_ID_LEN];
-    DB_LSN lsn; /* The lsn of log updating lifetime. */
+    struct db_lsn lsn; /* The lsn of log updating lifetime. */
 };
 
 /* Checkpoint information. */
 struct __lv_ckp_info {
     int32_t timestamp;
-    DB_LSN lsn, ckplsn; /* Lsn member is the primary key. */
+    struct db_lsn lsn, ckplsn; /* Lsn member is the primary key. */
 };
 
 /*
@@ -135,7 +135,7 @@ struct __lv_ckp_info {
  * acquired when backward-playing the logs before verification.
  */
 struct __lv_timestamp_info {
-    DB_LSN lsn;        /* The primary key. */
+    struct db_lsn lsn;        /* The primary key. */
     int32_t timestamp; /* The secondary key. */
 
     /*
@@ -167,7 +167,7 @@ struct __lv_txnrange {
      * seen prior to begin in a backward playback, and [begin, end]
      * intervals won't overlap.
      */
-    DB_LSN begin, end;
+    struct db_lsn begin, end;
 
     int32_t when_commit; /* The time of the commit, 0 if aborted. */
 };
@@ -178,11 +178,11 @@ struct __add_recycle_params {
     /* The array of txn info to update into db. */
     VRFY_TXN_INFO **ti2u;
     uint32_t ti2ui, ti2ul; /* The effective length and array length. */
-    DB_LSN recycle_lsn;
+    struct db_lsn recycle_lsn;
 };
 
 struct __ckp_verify_params {
-    DB_LSN lsn, ckp_lsn;
+    struct db_lsn lsn, ckp_lsn;
     ENV *env;
 };
 

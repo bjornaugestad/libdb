@@ -113,7 +113,7 @@ static int __cdsgroup_set_commit_token( DB_TXN *txn, DB_TXN_TOKEN *tokenp __attr
  *	NULL, and leaving the slot itself NULL meant an indirect call through a
  *	NULL function pointer instead.
  */
-static void __cdsgroup_set_txn_lsnp( DB_TXN *txn __attribute__((unused)), DB_LSN **rlsnp, DB_LSN **lsnp)
+static void __cdsgroup_set_txn_lsnp( DB_TXN *txn __attribute__((unused)), struct db_lsn **rlsnp, struct db_lsn **lsnp)
 {
     if (rlsnp != NULL)
         *rlsnp = NULL;

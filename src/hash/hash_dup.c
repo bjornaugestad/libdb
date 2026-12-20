@@ -235,7 +235,7 @@ int __ham_dup_convert(DBC *dbc)
     BOVERFLOW bo;
     DBC **hcs;
     DBT dbt;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     HOFFPAGE ho;
     PAGE *dp;
     db_indx_t i, len, off;
@@ -406,7 +406,7 @@ int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uin
 static int __ham_check_move(DBC *dbc, uint32_t add_len)
 {
     DBT k, d;
-    DB_LSN new_lsn;
+    struct db_lsn new_lsn;
     db_pgno_t next_pgno;
     uint32_t data_type, key_type, new_datalen, old_len;
     db_indx_t new_indx;
@@ -805,7 +805,7 @@ static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t o
 static int __hamc_chgpg(DBC *dbc, db_pgno_t old_pgno, uint32_t old_index, db_pgno_t new_pgno,
     uint32_t new_index)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
     uint32_t found;
     struct __hamc_chgpg_args args;

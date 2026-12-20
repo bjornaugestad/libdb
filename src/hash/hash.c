@@ -1143,7 +1143,7 @@ err:
 static int __ham_expand_table(DBC *dbc)
 {
     DB_LOCK metalock;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     db_pgno_t pgno, mpgno;
     int got_meta, new_double, ret, t_ret;
 
@@ -1920,7 +1920,7 @@ static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp,
 
 int __hamc_update(DBC *dbc, uint32_t len, db_ham_curadj operation, int is_dup)
 {
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret;
     uint32_t found;
     struct __hamc_update_setorder_args args;

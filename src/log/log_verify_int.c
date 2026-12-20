@@ -46,24 +46,24 @@
 
 #include "dbinc/log_verify.h"
 
-static int __log_vrfy_proc __P((DB_LOG_VRFY_INFO *, DB_LSN, DB_LSN, uint32_t, DB_TXN *, int32_t,
+static int __log_vrfy_proc __P((DB_LOG_VRFY_INFO *, struct db_lsn, struct db_lsn, uint32_t, DB_TXN *, int32_t,
                                 int *));
 static int __lv_ckp_vrfy_handler __P((DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, void *));
 static int __lv_dbregid_to_dbtype(DB_LOG_VRFY_INFO *, int32_t, DBTYPE *);
 static const char *__lv_dbtype_str(DBTYPE);
 static uint32_t __lv_first_offset(ENV *);
-static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *, const DB_LSN *);
-static int __lv_log_fwdscr_onrec __P((DB_LOG_VRFY_INFO *, uint32_t, DB_LSN, DB_LSN));
-static int __lv_log_mismatch(DB_LOG_VRFY_INFO *, DB_LSN, DBTYPE, DBTYPE);
-static int __lv_on_new_txn __P((DB_LOG_VRFY_INFO *, const DB_LSN *, const DB_TXN *, uint32_t,
+static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *, const struct db_lsn *);
+static int __lv_log_fwdscr_onrec __P((DB_LOG_VRFY_INFO *, uint32_t, struct db_lsn, struct db_lsn));
+static int __lv_log_mismatch(DB_LOG_VRFY_INFO *, struct db_lsn, DBTYPE, DBTYPE);
+static int __lv_on_new_txn __P((DB_LOG_VRFY_INFO *, const struct db_lsn *, const DB_TXN *, uint32_t,
                                 int32_t, const DBT *));
-static int __lv_on_nontxn_update __P((DB_LOG_VRFY_INFO *, const DB_LSN *, uint32_t, uint32_t,
+static int __lv_on_nontxn_update __P((DB_LOG_VRFY_INFO *, const struct db_lsn *, uint32_t, uint32_t,
                                       int32_t));
-static int __lv_on_page_update __P((DB_LOG_VRFY_INFO *, DB_LSN, int32_t, db_pgno_t, DB_TXN *,
+static int __lv_on_page_update __P((DB_LOG_VRFY_INFO *, struct db_lsn, int32_t, db_pgno_t, DB_TXN *,
                                     int *));
-static int __lv_on_timestamp __P((DB_LOG_VRFY_INFO *, const DB_LSN *, int32_t, uint32_t));
+static int __lv_on_timestamp __P((DB_LOG_VRFY_INFO *, const struct db_lsn *, int32_t, uint32_t));
 static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *);
-static int __lv_on_txn_logrec __P((DB_LOG_VRFY_INFO *, const DB_LSN *, const DB_LSN *,
+static int __lv_on_txn_logrec __P((DB_LOG_VRFY_INFO *, const struct db_lsn *, const struct db_lsn *,
                                    const DB_TXN *, uint32_t, int32_t));
 static int __lv_vrfy_for_dbfile(DB_LOG_VRFY_INFO *, int32_t, int *);
 
@@ -122,7 +122,7 @@ static int __lv_vrfy_for_dbfile(DB_LOG_VRFY_INFO *, int32_t, int *);
             DB_ASSERT(lvh->dbenv->env, __lv_onpgupdate_res == 0);                                  \
     } while (0)
 
-static int __lv_on_page_update(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid, db_pgno_t pgno,
+static int __lv_on_page_update(DB_LOG_VRFY_INFO *lvh, struct db_lsn lsn, int32_t fileid, db_pgno_t pgno,
     DB_TXN *txnp, int *step)
 {
     uint32_t otxn, txnid;
@@ -189,8 +189,8 @@ err:
  */
 static int __log_vrfy_proc(
     DB_LOG_VRFY_INFO *lvh,
-    DB_LSN lsn,
-    DB_LSN prev_lsn,
+    struct db_lsn lsn,
+    struct db_lsn prev_lsn,
     uint32_t type, /* Log record type. */
     DB_TXN *txnp,
     int32_t fileid,
@@ -263,7 +263,7 @@ err:
 }
 
 /* Log record handlers used by log types for each access method. */
-static int __lv_on_bam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
+static int __lv_on_bam_log(DB_LOG_VRFY_INFO *lvh, struct db_lsn lsn, int32_t fileid)
 {
     int ret;
     DBTYPE dbtype;
@@ -275,7 +275,7 @@ static int __lv_on_bam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
     return ret;
 }
 
-static int __lv_on_ham_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
+static int __lv_on_ham_log(DB_LOG_VRFY_INFO *lvh, struct db_lsn lsn, int32_t fileid)
 {
     int ret;
     DBTYPE dbtype;
@@ -286,7 +286,7 @@ static int __lv_on_ham_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
     return ret;
 }
 
-static int __lv_on_heap_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
+static int __lv_on_heap_log(DB_LOG_VRFY_INFO *lvh, struct db_lsn lsn, int32_t fileid)
 {
     int ret;
     DBTYPE dbtype;
@@ -297,7 +297,7 @@ static int __lv_on_heap_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
     return ret;
 }
 
-static int __lv_on_qam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
+static int __lv_on_qam_log(DB_LOG_VRFY_INFO *lvh, struct db_lsn lsn, int32_t fileid)
 {
     int ret;
     DBTYPE dbtype;
@@ -309,7 +309,7 @@ static int __lv_on_qam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
 }
 
 /* Catch commits and store into lvinfo->txnrngs database. */
-static int __lv_log_fwdscr_oncmt(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, uint32_t txnid,
+static int __lv_log_fwdscr_oncmt(DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn, uint32_t txnid,
     uint32_t ptxnid, int32_t timestamp)
 {
     int ret;
@@ -334,7 +334,7 @@ err:
 }
 
 /* Catch aborts and txn beginnings and store into lvinfo->txnrngs database. */
-static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, DB_LSN prevlsn, DB_LSN lsn)
+static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, struct db_lsn prevlsn, struct db_lsn lsn)
 {
     int doput, ret, ret2, tret;
     struct __lv_txnrange tr, *ptr;
@@ -446,7 +446,7 @@ err:
     return ret;
 }
 
-static int __lv_log_mismatch(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, DBTYPE dbtype, DBTYPE exp_dbtype)
+static int __lv_log_mismatch(DB_LOG_VRFY_INFO *lvh, struct db_lsn lsn, DBTYPE dbtype, DBTYPE exp_dbtype)
 {
 
     __db_errx(lvh->dbenv->env,
@@ -506,7 +506,7 @@ void __db_log_verify_global_report(const DB_LOG_VRFY_INFO *lvinfo)
     }
 }
 
-int __crdel_metasub_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __crdel_metasub_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __crdel_metasub_args *argp;
@@ -527,7 +527,7 @@ err:
     return ret;
 }
 
-int __crdel_inmem_create_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __crdel_inmem_create_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __crdel_inmem_create_args *argp;
@@ -548,7 +548,7 @@ err:
     return ret;
 }
 
-int __crdel_inmem_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __crdel_inmem_rename_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __crdel_inmem_rename_args *argp;
@@ -569,7 +569,7 @@ err:
     return ret;
 }
 
-int __crdel_inmem_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __crdel_inmem_remove_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __crdel_inmem_remove_args *argp;
@@ -590,7 +590,7 @@ err:
     return ret;
 }
 
-int __db_addrem_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_addrem_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_addrem_args *argp;
@@ -612,7 +612,7 @@ err:
     return ret;
 }
 
-int __db_big_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_big_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_big_args *argp;
@@ -633,7 +633,7 @@ err:
     return ret;
 }
 
-int __db_ovref_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_ovref_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_ovref_args *argp;
@@ -654,7 +654,7 @@ err:
     return ret;
 }
 
-int __db_relink_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_relink_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_relink_42_args *argp;
@@ -672,7 +672,7 @@ err:
     return ret;
 }
 
-int __db_debug_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_debug_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_debug_args *argp;
@@ -693,7 +693,7 @@ err:
     return ret;
 }
 
-int __db_noop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_noop_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_noop_args *argp;
@@ -712,7 +712,7 @@ err:
     return ret;
 }
 
-int __db_pg_alloc_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_alloc_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_alloc_42_args *argp;
@@ -730,7 +730,7 @@ err:
     return ret;
 }
 
-int __db_pg_alloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_alloc_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_alloc_args *argp;
@@ -751,7 +751,7 @@ err:
     return ret;
 }
 
-int __db_pg_free_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_free_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_free_42_args *argp;
@@ -769,7 +769,7 @@ err:
     return ret;
 }
 
-int __db_pg_free_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_free_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_free_args *argp;
@@ -791,7 +791,7 @@ err:
     return ret;
 }
 
-int __db_cksum_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_cksum_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_cksum_args *argp;
@@ -813,7 +813,7 @@ err:
     return ret;
 }
 
-int __db_pg_freedata_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_freedata_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_freedata_42_args *argp;
@@ -832,7 +832,7 @@ err:
     return ret;
 }
 
-int __db_pg_freedata_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_freedata_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_freedata_args *argp;
@@ -854,7 +854,7 @@ err:
     return ret;
 }
 
-int __db_pg_init_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_init_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_init_args *argp;
@@ -876,7 +876,7 @@ err:
     return ret;
 }
 
-int __db_pg_sort_44_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_sort_44_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_sort_44_args *argp;
@@ -895,7 +895,7 @@ err:
     return ret;
 }
 
-int __db_pg_trunc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pg_trunc_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_trunc_args *argp;
@@ -912,7 +912,7 @@ int __db_pg_trunc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     return ret;
 }
 
-int __db_realloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_realloc_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_realloc_args *argp;
@@ -934,7 +934,7 @@ int __db_realloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     return ret;
 }
 
-int __db_relink_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_relink_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_relink_args *argp;
@@ -956,7 +956,7 @@ err:
     return ret;
 }
 
-int __db_merge_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_merge_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_merge_args *argp;
@@ -978,7 +978,7 @@ err:
     return ret;
 }
 
-int __db_pgno_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __db_pgno_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pgno_args *argp;
@@ -1093,7 +1093,7 @@ static const char *__lv_dbtype_str(DBTYPE dbtype)
     return p;
 }
 
-int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __dbreg_register_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __dbreg_register_args *argp;
@@ -1331,7 +1331,7 @@ err:
     return ret;
 }
 
-int __bam_split_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_split_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_split_args *argp;
@@ -1361,7 +1361,7 @@ err:
     return ret;
 }
 
-int __bam_split_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_split_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_split_42_args *argp;
@@ -1382,7 +1382,7 @@ err:
     return ret;
 }
 
-int __bam_rsplit_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_rsplit_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_rsplit_args *argp;
@@ -1409,7 +1409,7 @@ err:
     return ret;
 }
 
-int __bam_adj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_adj_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_adj_args *argp;
@@ -1436,7 +1436,7 @@ err:
     return ret;
 }
 
-int __bam_irep_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_irep_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_irep_args *argp;
@@ -1463,7 +1463,7 @@ err:
     return ret;
 }
 
-int __bam_cadjust_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_cadjust_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_cadjust_args *argp;
@@ -1490,7 +1490,7 @@ err:
     return ret;
 }
 
-int __bam_cdel_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_cdel_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_cdel_args *argp;
@@ -1517,7 +1517,7 @@ err:
     return ret;
 }
 
-int __bam_repl_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_repl_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_repl_args *argp;
@@ -1544,7 +1544,7 @@ err:
     return ret;
 }
 
-int __bam_root_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_root_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_root_args *argp;
@@ -1569,7 +1569,7 @@ err:
     return ret;
 }
 
-int __bam_curadj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_curadj_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_curadj_args *argp;
@@ -1595,7 +1595,7 @@ err:
     return ret;
 }
 
-int __bam_rcuradj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_rcuradj_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_rcuradj_args *argp;
@@ -1621,7 +1621,7 @@ err:
     return ret;
 }
 
-int __bam_relink_43_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_relink_43_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_relink_43_args *argp;
@@ -1642,7 +1642,7 @@ err:
     return ret;
 }
 
-int __bam_merge_44_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __bam_merge_44_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_merge_44_args *argp;
@@ -1663,7 +1663,7 @@ err:
     return ret;
 }
 
-int __fop_create_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_create_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_create_42_args *argp;
@@ -1685,7 +1685,7 @@ err:
     return ret;
 }
 
-int __fop_create_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_create_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_create_args *argp;
@@ -1709,7 +1709,7 @@ err:
     return ret;
 }
 
-int __fop_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_remove_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_remove_args *argp;
@@ -1733,7 +1733,7 @@ err:
     return ret;
 }
 
-int __fop_write_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_write_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_write_42_args *argp;
@@ -1754,7 +1754,7 @@ err:
     return ret;
 }
 
-int __fop_write_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_write_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_write_args *argp;
@@ -1777,7 +1777,7 @@ int __fop_write_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     return ret;
 }
 
-int __fop_rename_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_rename_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_rename_42_args *argp;
@@ -1799,7 +1799,7 @@ err:
     return ret;
 }
 
-int __fop_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_rename_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_rename_args *argp;
@@ -1855,7 +1855,7 @@ err:
     return ret;
 }
 
-int __fop_file_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __fop_file_remove_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_file_remove_args *argp;
@@ -1880,7 +1880,7 @@ err:
 }
 
 #ifdef HAVE_HASH
-int __ham_insdel_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_insdel_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_insdel_args *argp;
@@ -1906,7 +1906,7 @@ err:
     return ret;
 }
 
-int __ham_newpage_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_newpage_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_newpage_args *argp;
@@ -1932,7 +1932,7 @@ err:
     return ret;
 }
 
-int __ham_splitdata_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_splitdata_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_splitdata_args *argp;
@@ -1959,7 +1959,7 @@ err:
     return ret;
 }
 
-int __ham_replace_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_replace_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_replace_args *argp;
@@ -1987,7 +1987,7 @@ err:
     return ret;
 }
 
-int __ham_copypage_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_copypage_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_copypage_args *argp;
@@ -2013,7 +2013,7 @@ err:
     return ret;
 }
 
-int __ham_metagroup_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_metagroup_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_metagroup_42_args *argp;
@@ -2034,7 +2034,7 @@ err:
     return ret;
 }
 
-int __ham_metagroup_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_metagroup_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_metagroup_args *argp;
@@ -2060,7 +2060,7 @@ err:
     return ret;
 }
 
-int __ham_groupalloc_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_groupalloc_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_groupalloc_42_args *argp;
@@ -2081,7 +2081,7 @@ err:
     return ret;
 }
 
-int __ham_groupalloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_groupalloc_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_groupalloc_args *argp;
@@ -2129,7 +2129,7 @@ err:
     return ret;
 }
 
-int __ham_changeslot_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_changeslot_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_changeslot_args *argp;
@@ -2155,7 +2155,7 @@ err:
     return ret;
 }
 
-int __ham_contract_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_contract_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_contract_args *argp;
@@ -2181,7 +2181,7 @@ err:
     return ret;
 }
 
-int __ham_curadj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_curadj_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_curadj_args *argp;
@@ -2208,7 +2208,7 @@ err:
     return ret;
 }
 
-int __ham_chgpg_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __ham_chgpg_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_chgpg_args *argp;
@@ -2235,7 +2235,7 @@ err:
 #endif
 
 #ifdef HAVE_HEAP
-int __heap_addrem_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __heap_addrem_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __heap_addrem_args *argp;
@@ -2259,7 +2259,7 @@ err:
     return ret;
 }
 
-int __heap_pg_alloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __heap_pg_alloc_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __heap_pg_alloc_args *argp;
@@ -2283,7 +2283,7 @@ err:
     return ret;
 }
 
-int __heap_trunc_meta_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __heap_trunc_meta_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __heap_trunc_meta_args *argp;
@@ -2308,7 +2308,7 @@ err:
     return ret;
 }
 
-int __heap_trunc_page_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __heap_trunc_page_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __heap_trunc_page_args *argp;
@@ -2334,7 +2334,7 @@ err:
 #endif
 
 #ifdef HAVE_QUEUE
-int __qam_incfirst_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __qam_incfirst_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __qam_incfirst_args *argp;
@@ -2360,7 +2360,7 @@ err:
     return ret;
 }
 
-int __qam_mvptr_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __qam_mvptr_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __qam_mvptr_args *argp;
@@ -2386,7 +2386,7 @@ err:
     return ret;
 }
 
-int __qam_del_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __qam_del_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __qam_del_args *argp;
@@ -2412,7 +2412,7 @@ err:
     return ret;
 }
 
-int __qam_add_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __qam_add_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __qam_add_args *argp;
@@ -2438,7 +2438,7 @@ err:
     return ret;
 }
 
-int __qam_delext_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __qam_delext_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __qam_delext_args *argp;
@@ -2465,7 +2465,7 @@ err:
 }
 #endif
 
-int __txn_regop_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_regop_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_regop_42_args *argp;
@@ -2487,7 +2487,7 @@ err:
     return ret;
 }
 
-int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_regop_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_regop_args *argp;
@@ -2594,7 +2594,7 @@ err:
     return ret;
 }
 
-int __txn_ckp_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_ckp_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_ckp_42_args *argp;
@@ -2616,7 +2616,7 @@ err:
     return ret;
 }
 
-int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_ckp_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_ckp_args *argp;
@@ -2757,7 +2757,7 @@ static int __lv_ckp_vrfy_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txninf
     return ret;
 }
 
-int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_child_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_child_args *argp;
@@ -2888,7 +2888,7 @@ err:
     return ret;
 }
 
-int __txn_xa_regop_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_xa_regop_42_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_xa_regop_42_args *argp;
@@ -2909,7 +2909,7 @@ err:
     return ret;
 }
 
-int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_prepare_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_prepare_args *argp;
@@ -2980,7 +2980,7 @@ err:
     return ret;
 }
 
-int __txn_recycle_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+int __txn_recycle_verify(ENV *env, DBT *dbtp, struct db_lsn *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_recycle_args *argp;
@@ -3007,7 +3007,7 @@ err:
 }
 
 /* Handle log types having timestamps, so far only __txn_ckp and __txn_regop. */
-static int __lv_on_timestamp(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsn, int32_t timestamp,
+static int __lv_on_timestamp(DB_LOG_VRFY_INFO *lvh, const struct db_lsn *lsn, int32_t timestamp,
     uint32_t logtype)
 {
 
@@ -3040,7 +3040,7 @@ static int __lv_on_timestamp(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsn, int32_t t
 /*
  * Called whenever the log record belongs to a transaction.
  */
-static int __lv_on_txn_logrec(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_LSN *prev_lsnp,
+static int __lv_on_txn_logrec(DB_LOG_VRFY_INFO *lvh, const struct db_lsn *lsnp, const struct db_lsn *prev_lsnp,
     const DB_TXN *txnp, uint32_t type, int32_t dbregid)
 {
     DBT fid;
@@ -3162,7 +3162,7 @@ err:
 /*
  * Called whenever a new transaction is started, including child transactions.
  */
-static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_TXN *txnp,
+static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const struct db_lsn *lsnp, const DB_TXN *txnp,
     uint32_t type __attribute__((unused)), int32_t dbregid, const DBT *fid)
 {
     VRFY_TXN_INFO vti, *pvti, *vtip;
@@ -3253,7 +3253,7 @@ err:
 }
 
 /* Called when we detect that a new log file is used. */
-static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp)
+static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *lvh, const struct db_lsn *lsnp)
 {
 
     int ret = 0;
@@ -3297,7 +3297,7 @@ static uint32_t __lv_first_offset(ENV *env)
 }
 
 /* Called when we see a non-transactional update log record. */
-static int __lv_on_nontxn_update(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, uint32_t txnid __attribute__((unused)),
+static int __lv_on_nontxn_update(DB_LOG_VRFY_INFO *lvh, const struct db_lsn *lsnp, uint32_t txnid __attribute__((unused)),
     uint32_t logtype, int32_t fileid)
 {
     lvh->lrtypes[logtype]++;
@@ -3320,8 +3320,8 @@ static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
 
     ret = ret2 = sres = 0;
     uint32_t abtid = lvinfo->aborted_txnid;
-    DB_LSN lsn = lvinfo->aborted_txnlsn;
-    DB_LSN slsn = lvinfo->lv_config->start_lsn;
+    struct db_lsn lsn = lvinfo->aborted_txnlsn;
+    struct db_lsn slsn = lvinfo->lv_config->start_lsn;
     VRFY_TXN_INFO *ptvi = NULL;
 
     if ((ret = __del_txn_pages(lvinfo, lvinfo->aborted_txnid)) != 0 && ret != DB_NOTFOUND)

@@ -39,7 +39,7 @@ typedef struct ___repmgr_parm_refresh_args {
 #define __REPMGR_PERMLSN_SIZE 12
 typedef struct ___repmgr_permlsn_args {
     uint32_t generation;
-    DB_LSN lsn;
+    struct db_lsn lsn;
 } __repmgr_permlsn_args;
 
 #define __REPMGR_VERSION_PROPOSAL_SIZE 8

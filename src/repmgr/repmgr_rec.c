@@ -18,7 +18,7 @@
 /*
  *	Recovery function for member.
  */
-int __repmgr_member_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribute__((unused)), void *info __attribute__((unused)))
+int __repmgr_member_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op __attribute__((unused)), void *info __attribute__((unused)))
 {
     __repmgr_member_args *argp = NULL;
     int ret;

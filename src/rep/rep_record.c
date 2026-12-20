@@ -23,13 +23,13 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __rep_collect_txn(ENV *, DB_LSN *, LSN_COLLECTION *);
+static int __rep_collect_txn(ENV *, struct db_lsn *, LSN_COLLECTION *);
 static int __rep_fire_newmaster(ENV *, uint32_t, int);
 static int __rep_fire_startupdone(ENV *, uint32_t, int);
 static int __rep_getnext(ENV *, DB_THREAD_INFO *);
 static int __rep_lsn_cmp(const void *, const void *);
 static int __rep_process_rec __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *,
-                                  struct timespec *, DB_LSN *));
+                                  struct timespec *, struct db_lsn *));
 static int __rep_remfirst(ENV *, DB_THREAD_INFO *, DBT *, DBT *);
 static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
 
@@ -143,7 +143,7 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
  *	lsn of the maximum permanent or current not permanent log record
  *	(respectively).
  */
-int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_LSN *ret_lsnp)
+int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, struct db_lsn *ret_lsnp)
 {
 
     ENV *env = dbenv->env;
@@ -192,11 +192,11 @@ int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_
 /*
  * This routine performs the internal steps to process an incoming message.
  */
-int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN *ret_lsnp)
+int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, struct db_lsn *ret_lsnp)
 {
     DBT data_dbt;
     DB_LOG *dblp;
-    DB_LSN last_lsn, lsn;
+    struct db_lsn last_lsn, lsn;
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
     LOG *lp;
@@ -1019,12 +1019,12 @@ out:
  * when necessary.  As gaps in the stream are filled in, this is where
  * we try to process as much as possible from __db.rep.db to catch up.
  */
-int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, DB_LSN *ret_lsnp,
-    int *is_dupp, DB_LSN *last_lsnp)
+int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, struct db_lsn *ret_lsnp,
+    int *is_dupp, struct db_lsn *last_lsnp)
 {
     DBT control_dbt, key_dbt;
     DBT rec_dbt;
-    DB_LSN max_lsn, save_lsn;
+    struct db_lsn max_lsn, save_lsn;
     struct timespec msg_time, max_ts;
     uint32_t gen, rectype;
     int cmp, event, master, newfile_seen, ret, set_apply, t_ret;
@@ -1429,7 +1429,7 @@ int __rep_process_txn(ENV *env, DBT *rec)
     DBT data_dbt, *lock_dbt;
     DB_LOCKER *locker;
     DB_LOCKREQ req, *lvp;
-    DB_LSN prev_lsn, *lsnp;
+    struct db_lsn prev_lsn, *lsnp;
     DB_THREAD_INFO *ip;
     LSN_COLLECTION lc;
     uint32_t rectype;
@@ -1514,7 +1514,7 @@ int __rep_process_txn(ENV *env, DBT *rec)
     ret = __rep_collect_txn(env, &prev_lsn, &lc);
     if (ret != 0)
         goto err;
-    qsort(lc.array, lc.nlsns, sizeof(DB_LSN), __rep_lsn_cmp);
+    qsort(lc.array, lc.nlsns, sizeof(struct db_lsn), __rep_lsn_cmp);
 
     /*
      * The set of records for a transaction may include dbreg_register
@@ -1587,11 +1587,11 @@ err1:
  *	chain including all child transactions so that we can then apply
  *	the entire transaction family at once.
  */
-static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
+static int __rep_collect_txn(ENV *env, struct db_lsn *lsnp, LSN_COLLECTION *lc)
 {
     __txn_child_args *argp;
     DB_LOGC *logc;
-    DB_LSN c_lsn;
+    struct db_lsn c_lsn;
     DBT data;
     uint32_t rectype;
     unsigned int nalloc;
@@ -1617,7 +1617,7 @@ static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
         } else {
             if (lc->nalloc < lc->nlsns + 1) {
                 nalloc = lc->nalloc == 0 ? 20 : lc->nalloc * 2;
-                ret = __os_realloc(env, nalloc * sizeof(DB_LSN), &lc->array);
+                ret = __os_realloc(env, nalloc * sizeof(struct db_lsn), &lc->array);
                 if (ret != 0)
                     goto err;
                 lc->nalloc = nalloc;
@@ -1627,7 +1627,7 @@ static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
             /*
              * Explicitly copy the previous lsn.  The record
              * starts with a uint32_t record type, a uint32_t
-             * txn id, and then the DB_LSN (prev_lsn) that we
+             * txn id, and then the struct db_lsn (prev_lsn) that we
              * want.  We copy explicitly because we have no idea
              * what kind of record this is.
              */
@@ -1655,7 +1655,7 @@ err:
 static int __rep_lsn_cmp(const void *lsn1, const void *lsn2)
 {
 
-    return (log_compare((DB_LSN *)lsn1, (DB_LSN *)lsn2));
+    return (log_compare((struct db_lsn *)lsn1, (struct db_lsn *)lsn2));
 }
 
 /*
@@ -1665,7 +1665,7 @@ static int __rep_lsn_cmp(const void *lsn1, const void *lsn2)
  */
 static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
 {
-    DB_LSN tmplsn;
+    struct db_lsn tmplsn;
     __rep_newfile_args nf_args;
     int ret;
 
@@ -1738,7 +1738,7 @@ static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
     ret = __txn_ckp_read(env, rec->data, &ckp_args);
     if (ret != 0)
         return ret;
-    DB_LSN ckp_lsn = ckp_args->ckp_lsn;
+    struct db_lsn ckp_lsn = ckp_args->ckp_lsn;
     free(ckp_args);
 
     REP *rep = env->env_rep_handle->region;
@@ -1867,11 +1867,11 @@ err:
  * the log.
  */
 static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec,
-    struct timespec *ret_tsp, DB_LSN *ret_lsnp)
+    struct timespec *ret_tsp, struct db_lsn *ret_lsnp)
 {
     DBT control_dbt, key_dbt, rec_dbt;
     DB_LOGC *logc;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     struct timespec msg_time;
     uint32_t rectype, txnid;
     int ret, t_ret;
@@ -2084,7 +2084,7 @@ out:
  */
 int __rep_resend_req(ENV *env, int rereq)
 {
-    DB_LSN lsn, *lsnp;
+    struct db_lsn lsn, *lsnp;
     int master, ret;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -2224,9 +2224,9 @@ static int __rep_skip_msg(ENV *env, REP *rep, int eid, uint32_t rectype)
 /*
  * Check for and request any missing client information.
  */
-int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
+int __rep_check_missing(ENV *env, uint32_t gen, struct db_lsn *master_perm_lsn)
 {
-    DB_LSN *end_lsn;
+    struct db_lsn *end_lsn;
     DB_THREAD_INFO *ip;
     LOG *lp;
     __rep_fileinfo_args *curinfo;

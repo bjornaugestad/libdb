@@ -476,7 +476,7 @@ static int __bam_rsnap_refresh(DBC *dbc)
      */
     wired = 0;
     (void)__memp_wire(mpf, h, &wired);
-    DB_LSN lsn = page_get_lsn(h);
+    struct db_lsn lsn = page_get_lsn(h);
     uint32_t psize = dbp->pgsize;
     BAM_RSNAP *snap = NULL;
     if (wired && page_get_type(h) == P_IBTREE && psize != 0) {
@@ -518,12 +518,12 @@ static int __bam_rsnap_refresh(DBC *dbc)
  *	the snapshot LSN.  Returns DB_NOTFOUND if there is no current snapshot
  *	(the caller falls back to the normal descent and refreshes).
  */
-static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN *snap_lsnp)
+static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, struct db_lsn *snap_lsnp)
 {
     BTREE *t;
     BAM_RSNAP *snap;
     struct db *dbp;
-    DB_LSN live;
+    struct db_lsn live;
     PAGE *cp;
     db_indx_t base, indx, lim;
     int (*func)(struct db *, const DBT *, const DBT *);
@@ -797,7 +797,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
     uint32_t get_mode, wait;
     uint8_t level, saved_level;
     db_pgno_t snap_child;
-    DB_LSN snap_lsn;
+    struct db_lsn snap_lsn;
     BH_SAMPLE opt_parent;
 
     if (f_isset(dbc->flags, DBC_OPD))
@@ -1010,7 +1010,7 @@ retry:
      */
     if (from_snap) {
 
-        DB_LSN now = page_get_lsn((PAGE *)t->bt_rootpage);
+        struct db_lsn now = page_get_lsn((PAGE *)t->bt_rootpage);
         if (now.file != snap_lsn.file || now.offset != snap_lsn.offset) {
             ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
             if (ret != 0)

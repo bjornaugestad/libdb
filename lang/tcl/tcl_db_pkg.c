@@ -4847,7 +4847,7 @@ int
 tcl_rep_send(dbenv, control, rec, lsnp, eid, flags)
     DB_ENV *dbenv;
     const DBT *control, *rec;
-    const DB_LSN *lsnp;
+    const struct db_lsn *lsnp;
     int eid;
     uint32_t flags;
 {

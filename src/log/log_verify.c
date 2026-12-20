@@ -75,7 +75,7 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
     uint32_t logcflag, max_fileno;
     DBT data;
     DB_DISTAB dtab;
-    DB_LSN key, start, start2, stop, stop2, verslsn;
+    struct db_lsn key, start, start2, stop, stop2, verslsn;
     uint32_t newversion, version;
     int cmp, fwdscroll, goprev, ret, tret;
     DB_LOG_VRFY_INFO *logvrfy_hdl;
@@ -90,12 +90,12 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
     memset(&data, 0, sizeof(data));
     version = newversion = 0;
     lsn_set_zero(&verslsn);
-    memset(&start, 0, sizeof(DB_LSN));
-    memset(&start2, 0, sizeof(DB_LSN));
-    memset(&stop, 0, sizeof(DB_LSN));
-    memset(&stop2, 0, sizeof(DB_LSN));
-    memset(&key, 0, sizeof(DB_LSN));
-    memset(&verslsn, 0, sizeof(DB_LSN));
+    memset(&start, 0, sizeof(struct db_lsn));
+    memset(&start2, 0, sizeof(struct db_lsn));
+    memset(&stop, 0, sizeof(struct db_lsn));
+    memset(&stop2, 0, sizeof(struct db_lsn));
+    memset(&key, 0, sizeof(struct db_lsn));
+    memset(&verslsn, 0, sizeof(struct db_lsn));
 
     start = lvconfig->start_lsn;
     stop = lvconfig->end_lsn;

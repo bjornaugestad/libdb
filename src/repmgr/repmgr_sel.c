@@ -1746,7 +1746,7 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
          */
         if (ackp->lsn.file > site->max_ack.file)
             do_log_check = 1;
-        memcpy(&site->max_ack, &ackp->lsn, sizeof(DB_LSN));
+        memcpy(&site->max_ack, &ackp->lsn, sizeof(struct db_lsn));
         if (do_log_check)
             check_min_log_file(env);
         ret = __repmgr_wake_waiters(env, &db_rep->ack_waiters);

@@ -32,13 +32,13 @@ static const char copyright[] =
     "Copyright (c) 1996, 2013 Oracle and/or its affiliates.  All rights reserved.\n";
 #endif
 
-int db_printlog_print_app_record(DB_ENV *, DBT *, DB_LSN *, db_recops);
+int db_printlog_print_app_record(DB_ENV *, DBT *, struct db_lsn *, db_recops);
 int env_init_print(ENV *, uint32_t, DB_DISTAB *);
 int env_init_print_42(ENV *, DB_DISTAB *);
 int env_init_print_43(ENV *, DB_DISTAB *);
 int env_init_print_47(ENV *, DB_DISTAB *);
 int env_init_print_48(ENV *, DB_DISTAB *);
-int lsn_arg(char *, DB_LSN *);
+int lsn_arg(char *, struct db_lsn *);
 int main(int, char *[]);
 int open_rep_db(DB_ENV *, struct db **, DBC **);
 int usage(void);
@@ -59,7 +59,7 @@ char *argv[];
     DB_ENV *dbenv;
     DB_LOG dblog;
     DB_LOGC *logc;
-    DB_LSN key, start, stop, verslsn;
+    struct db_lsn key, start, stop, verslsn;
     ENV *env;
     uint32_t logcflag, newversion, version;
     int ch, cmp, exitval, i, nflag, rflag, ret, repflag;
@@ -547,7 +547,7 @@ int version_check()
 int db_printlog_print_app_record(dbenv, dbt, lsnp, op)
 DB_ENV *dbenv;
 DBT *dbt;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 db_recops op;
 {
     uint32_t i, rectype;
@@ -619,7 +619,7 @@ err:
  */
 int lsn_arg(arg, lsnp)
 char *arg;
-DB_LSN *lsnp;
+struct db_lsn *lsnp;
 {
     unsigned long uval;
     char *p;

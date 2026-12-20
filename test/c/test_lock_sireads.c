@@ -75,7 +75,7 @@ static int retryable(int ret)
  *	Stub replication transport.  Broadcasts are accepted and dropped; there
  *	is no client, so a targeted send would be a bug in this test.
  */
-static int send_message(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LSN *lsn,
+static int send_message(DB_ENV *dbenv, const DBT *control, const DBT *rec, const struct db_lsn *lsn,
                         int eid, uint32_t flags)
 {
     (void)dbenv;

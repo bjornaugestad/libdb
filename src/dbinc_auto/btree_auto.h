@@ -9,18 +9,18 @@
 typedef struct ___bam_split_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     uint32_t opflags;
     db_pgno_t left;
-    DB_LSN llsn;
+    struct db_lsn llsn;
     db_pgno_t right;
-    DB_LSN rlsn;
+    struct db_lsn rlsn;
     uint32_t indx;
     db_pgno_t npgno;
-    DB_LSN nlsn;
+    struct db_lsn nlsn;
     db_pgno_t ppgno;
-    DB_LSN plsn;
+    struct db_lsn plsn;
     uint32_t pindx;
     DBT pg;
     DBT pentry;
@@ -28,15 +28,15 @@ typedef struct ___bam_split_args {
 } __bam_split_args;
 
 extern DB_LOG_RECSPEC __bam_split_desc[];
-static inline int __bam_split_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
-                                  uint32_t opflags, db_pgno_t left, DB_LSN *llsn, db_pgno_t right,
-                                  DB_LSN *rlsn, uint32_t indx, db_pgno_t npgno, DB_LSN *nlsn,
-                                  db_pgno_t ppgno, DB_LSN *plsn, uint32_t pindx, const DBT *pg,
+static inline int __bam_split_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+                                  uint32_t opflags, db_pgno_t left, struct db_lsn *llsn, db_pgno_t right,
+                                  struct db_lsn *rlsn, uint32_t indx, db_pgno_t npgno, struct db_lsn *nlsn,
+                                  db_pgno_t ppgno, struct db_lsn *plsn, uint32_t pindx, const DBT *pg,
                                   const DBT *pentry, const DBT *rentry)
 {
     return (__log_put_record(
         (dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_split, 0,
-        sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) + sizeof(uint32_t) + sizeof(uint32_t) +
+        sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) + sizeof(uint32_t) + sizeof(uint32_t) +
             sizeof(uint32_t) + sizeof(*llsn) + sizeof(uint32_t) + sizeof(*rlsn) + sizeof(uint32_t) +
             sizeof(uint32_t) + sizeof(*nlsn) + sizeof(uint32_t) + sizeof(*plsn) + sizeof(uint32_t) +
             LOG_DBT_SIZE(pg) + LOG_DBT_SIZE(pentry) + LOG_DBT_SIZE(rentry),
@@ -55,17 +55,17 @@ static inline int __bam_split_read(ENV *env, struct db **dbpp, void *td, void *d
 typedef struct ___bam_split_48_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t left;
-    DB_LSN llsn;
+    struct db_lsn llsn;
     db_pgno_t right;
-    DB_LSN rlsn;
+    struct db_lsn rlsn;
     uint32_t indx;
     db_pgno_t npgno;
-    DB_LSN nlsn;
+    struct db_lsn nlsn;
     db_pgno_t ppgno;
-    DB_LSN plsn;
+    struct db_lsn plsn;
     uint32_t pindx;
     DBT pg;
     DBT pentry;
@@ -85,15 +85,15 @@ static inline int __bam_split_48_read(ENV *env, struct db **dbpp, void *td, void
 typedef struct ___bam_split_42_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t left;
-    DB_LSN llsn;
+    struct db_lsn llsn;
     db_pgno_t right;
-    DB_LSN rlsn;
+    struct db_lsn rlsn;
     uint32_t indx;
     db_pgno_t npgno;
-    DB_LSN nlsn;
+    struct db_lsn nlsn;
     db_pgno_t root_pgno;
     DBT pg;
     uint32_t opflags;
@@ -111,23 +111,23 @@ static inline int __bam_split_42_read(ENV *env, struct db **dbpp, void *td, void
 typedef struct ___bam_rsplit_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
     DBT pgdbt;
     db_pgno_t root_pgno;
     db_pgno_t nrec;
     DBT rootent;
-    DB_LSN rootlsn;
+    struct db_lsn rootlsn;
 } __bam_rsplit_args;
 
 extern DB_LOG_RECSPEC __bam_rsplit_desc[];
-static inline int __bam_rsplit_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_rsplit_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                    db_pgno_t pgno, const DBT *pgdbt, db_pgno_t root_pgno,
-                                   db_pgno_t nrec, const DBT *rootent, DB_LSN *rootlsn)
+                                   db_pgno_t nrec, const DBT *rootent, struct db_lsn *rootlsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_rsplit, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + LOG_DBT_SIZE(pgdbt) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + LOG_DBT_SIZE(rootent) +
                                  sizeof(*rootlsn),
@@ -145,22 +145,22 @@ static inline int __bam_rsplit_read(ENV *env, struct db **dbpp, void *td, void *
 typedef struct ___bam_adj_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t indx;
     uint32_t indx_copy;
     uint32_t is_insert;
 } __bam_adj_args;
 
 extern DB_LOG_RECSPEC __bam_adj_desc[];
-static inline int __bam_adj_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
-                                db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, uint32_t indx_copy,
+static inline int __bam_adj_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+                                db_pgno_t pgno, struct db_lsn *lsn, uint32_t indx, uint32_t indx_copy,
                                 uint32_t is_insert)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_adj, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(*lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t),
                              __bam_adj_desc, pgno, lsn, indx, indx_copy, is_insert));
@@ -176,22 +176,22 @@ static inline int __bam_adj_read(ENV *env, struct db **dbpp, void *td, void *dat
 typedef struct ___bam_cadjust_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t indx;
     int32_t adjust;
     uint32_t opflags;
 } __bam_cadjust_args;
 
 extern DB_LOG_RECSPEC __bam_cadjust_desc[];
-static inline int __bam_cadjust_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
-                                    db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, int32_t adjust,
+static inline int __bam_cadjust_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+                                    db_pgno_t pgno, struct db_lsn *lsn, uint32_t indx, int32_t adjust,
                                     uint32_t opflags)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_cadjust, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(*lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t),
                              __bam_cadjust_desc, pgno, lsn, indx, adjust, opflags));
@@ -208,19 +208,19 @@ static inline int __bam_cadjust_read(ENV *env, struct db **dbpp, void *td, void 
 typedef struct ___bam_cdel_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t indx;
 } __bam_cdel_args;
 
 extern DB_LOG_RECSPEC __bam_cdel_desc[];
-static inline int __bam_cdel_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
-                                 db_pgno_t pgno, DB_LSN *lsn, uint32_t indx)
+static inline int __bam_cdel_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+                                 db_pgno_t pgno, struct db_lsn *lsn, uint32_t indx)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_cdel, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(*lsn) +
                                  sizeof(uint32_t),
                              __bam_cdel_desc, pgno, lsn, indx));
@@ -236,10 +236,10 @@ static inline int __bam_cdel_read(ENV *env, struct db **dbpp, void *td, void *da
 typedef struct ___bam_repl_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t indx;
     uint32_t isdeleted;
     DBT orig;
@@ -249,13 +249,13 @@ typedef struct ___bam_repl_args {
 } __bam_repl_args;
 
 extern DB_LOG_RECSPEC __bam_repl_desc[];
-static inline int __bam_repl_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
-                                 db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, uint32_t isdeleted,
+static inline int __bam_repl_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+                                 db_pgno_t pgno, struct db_lsn *lsn, uint32_t indx, uint32_t isdeleted,
                                  const DBT *orig, const DBT *repl, uint32_t prefix, uint32_t suffix)
 {
     return (__log_put_record(
         (dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_repl, 0,
-        sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) + sizeof(uint32_t) + sizeof(uint32_t) +
+        sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) + sizeof(uint32_t) + sizeof(uint32_t) +
             sizeof(*lsn) + sizeof(uint32_t) + sizeof(uint32_t) + LOG_DBT_SIZE(orig) +
             LOG_DBT_SIZE(repl) + sizeof(uint32_t) + sizeof(uint32_t),
         __bam_repl_desc, pgno, lsn, indx, isdeleted, orig, repl, prefix, suffix));
@@ -271,10 +271,10 @@ static inline int __bam_repl_read(ENV *env, struct db **dbpp, void *td, void *da
 typedef struct ___bam_irep_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     uint32_t indx;
     uint32_t ptype;
     DBT hdr;
@@ -283,12 +283,12 @@ typedef struct ___bam_irep_args {
 } __bam_irep_args;
 
 extern DB_LOG_RECSPEC __bam_irep_desc[];
-static inline int __bam_irep_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
-                                 db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, uint32_t ptype,
+static inline int __bam_irep_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+                                 db_pgno_t pgno, struct db_lsn *lsn, uint32_t indx, uint32_t ptype,
                                  const DBT *hdr, const DBT *data, const DBT *old)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_irep, 1,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(*lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + LOG_DBT_SIZE(hdr) +
                                  LOG_DBT_SIZE(data) + LOG_DBT_SIZE(old),
@@ -305,19 +305,19 @@ static inline int __bam_irep_read(ENV *env, struct db **dbpp, void *td, void *da
 typedef struct ___bam_root_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t meta_pgno;
     db_pgno_t root_pgno;
-    DB_LSN meta_lsn;
+    struct db_lsn meta_lsn;
 } __bam_root_args;
 
 extern DB_LOG_RECSPEC __bam_root_desc[];
-static inline int __bam_root_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
-                                 db_pgno_t meta_pgno, db_pgno_t root_pgno, DB_LSN *meta_lsn)
+static inline int __bam_root_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
+                                 db_pgno_t meta_pgno, db_pgno_t root_pgno, struct db_lsn *meta_lsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_root, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t) +
                                  sizeof(*meta_lsn),
                              __bam_root_desc, meta_pgno, root_pgno, meta_lsn));
@@ -333,7 +333,7 @@ static inline int __bam_root_read(ENV *env, struct db **dbpp, void *td, void *da
 typedef struct ___bam_curadj_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_ca_mode mode;
     db_pgno_t from_pgno;
@@ -345,14 +345,14 @@ typedef struct ___bam_curadj_args {
 } __bam_curadj_args;
 
 extern DB_LOG_RECSPEC __bam_curadj_desc[];
-static inline int __bam_curadj_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_curadj_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                    db_ca_mode mode, db_pgno_t from_pgno, db_pgno_t to_pgno,
                                    db_pgno_t left_pgno, uint32_t first_indx, uint32_t from_indx,
                                    uint32_t to_indx)
 {
     return (__log_put_record(
         (dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_curadj, 0,
-        sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) + sizeof(uint32_t) + sizeof(uint32_t) +
+        sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) + sizeof(uint32_t) + sizeof(uint32_t) +
             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t) +
             sizeof(uint32_t) + sizeof(uint32_t),
         __bam_curadj_desc, mode, from_pgno, to_pgno, left_pgno, first_indx, from_indx, to_indx));
@@ -369,7 +369,7 @@ static inline int __bam_curadj_read(ENV *env, struct db **dbpp, void *td, void *
 typedef struct ___bam_rcuradj_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     ca_recno_arg mode;
     db_pgno_t root;
@@ -378,12 +378,12 @@ typedef struct ___bam_rcuradj_args {
 } __bam_rcuradj_args;
 
 extern DB_LOG_RECSPEC __bam_rcuradj_desc[];
-static inline int __bam_rcuradj_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_rcuradj_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                     ca_recno_arg mode, db_pgno_t root, db_recno_t recno,
                                     uint32_t order)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_rcuradj, 0,
-                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+                             sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
                                  sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t) +
                                  sizeof(uint32_t) + sizeof(uint32_t),
                              __bam_rcuradj_desc, mode, root, recno, order));
@@ -400,14 +400,14 @@ static inline int __bam_rcuradj_read(ENV *env, struct db **dbpp, void *td, void 
 typedef struct ___bam_relink_43_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     db_pgno_t prev;
-    DB_LSN lsn_prev;
+    struct db_lsn lsn_prev;
     db_pgno_t next;
-    DB_LSN lsn_next;
+    struct db_lsn lsn_next;
 } __bam_relink_43_args;
 
 extern DB_LOG_RECSPEC __bam_relink_43_desc[];
@@ -422,12 +422,12 @@ static inline int __bam_relink_43_read(ENV *env, struct db **dbpp, void *td, voi
 typedef struct ___bam_merge_44_args {
     uint32_t type;
     DB_TXN *txnp;
-    DB_LSN prev_lsn;
+    struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     db_pgno_t npgno;
-    DB_LSN nlsn;
+    struct db_lsn nlsn;
     DBT hdr;
     DBT data;
     DBT ind;

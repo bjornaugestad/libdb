@@ -97,7 +97,7 @@ int __memp_discard_all_mpfs(ENV *env, MPOOL *mp)
 /*
  *	ENV->memp_sync pre/post processing.
  */
-int __memp_sync_pp(DB_ENV *dbenv, DB_LSN *lsnp)
+int __memp_sync_pp(DB_ENV *dbenv, struct db_lsn *lsnp)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -125,7 +125,7 @@ int __memp_sync_pp(DB_ENV *dbenv, DB_LSN *lsnp)
 /*
  *	ENV->memp_sync.
  */
-int __memp_sync(ENV *env, uint32_t flags, DB_LSN *lsnp)
+int __memp_sync(ENV *env, uint32_t flags, struct db_lsn *lsnp)
 {
     int interrupted, ret;
 

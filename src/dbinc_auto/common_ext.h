@@ -49,7 +49,7 @@ int __db_not_txn_env (ENV *);
 int __db_rec_toobig (ENV *, uint32_t, uint32_t);
 int __db_rec_repl (ENV *, uint32_t, uint32_t);
 int __dbc_logging (DBC *);
-int __db_check_lsn (ENV *, DB_LSN *, DB_LSN *);
+int __db_check_lsn (ENV *, struct db_lsn *, struct db_lsn *);
 int __db_rdonly (const ENV *, const char *);
 int __db_space_err (const struct db *);
 int __db_failed (const ENV *, const char *, pid_t, db_threadid_t);

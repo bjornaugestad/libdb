@@ -25,7 +25,7 @@
  */
 static int __txn_init(ENV *env, DB_TXNMGR *mgr)
 {
-    DB_LSN last_ckp;
+    struct db_lsn last_ckp;
     DB_TXNREGION *region;
     int ret;
 
@@ -199,11 +199,11 @@ err:
  *	max_lsn given or the beginning of the last log file.  (The
  *	log system looked through the last log file when it started up.)
  */
-int __txn_findlastckp(ENV *env, DB_LSN *lsnp, DB_LSN *max_lsn)
+int __txn_findlastckp(ENV *env, struct db_lsn *lsnp, struct db_lsn *max_lsn)
 {
     DBT dbt;
     DB_LOGC *logc;
-    DB_LSN lsn;
+    struct db_lsn lsn;
     int ret, t_ret;
     uint32_t rectype;
 
@@ -448,9 +448,9 @@ int __txn_id_set(ENV *env, uint32_t cur_txnid, uint32_t max_txnid)
  *	 Find the oldest "read LSN" of any active transaction'
  *	 MVCC changes older than this can safely be discarded from the cache.
  */
-int __txn_oldest_reader(ENV *env, DB_LSN *lsnp)
+int __txn_oldest_reader(ENV *env, struct db_lsn *lsnp)
 {
-    DB_LSN old_lsn;
+    struct db_lsn old_lsn;
     DB_TXNMGR *mgr;
     TXN_DETAIL *td;
     int ret;
