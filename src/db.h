@@ -32,31 +32,14 @@
 
 #include "dbinc/db_types.h"
 #include "dbinc/db_limits.h"
+#include "dbinc/db_errno.h"
+#include "dbinc/db_version.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_forwards.h"
 
 #if defined(__cplusplus)
 extern "C" {
 #endif
-
-
-/*
- * Berkeley struct db version information.
- */
-#define	DB_VERSION_FAMILY	11
-#define	DB_VERSION_RELEASE	2
-#define	DB_VERSION_MAJOR	2026
-#define	DB_VERSION_MINOR	0
-#define	DB_VERSION_PATCH	9
-/*
- * DB_CALVER is the calver.org release identity of this fork (YYYY.0M[.MICRO]),
- * distinct from the frozen 5.3.37 above which is only the format/ABI compat
- * level.  Use this to identify the community fork; use the MAJOR/MINOR/PATCH
- * triplet for format/ABI compatibility decisions.
- */
-#define	DB_CALVER	"2026.10.7.3"
-#define	DB_VERSION_STRING	"libdb 2026.10.7.3 (November 4, 2026)"
-#define	DB_VERSION_FULL_STRING	"libdb 2026.10.7.3 (November 4, 2026)"
 
 
 /* Key/data structure -- a Data-Base Thang. */
@@ -76,22 +59,6 @@ struct __db_dbt {
 /*******************************************************
  * Locking.
  *******************************************************/
-#define	DB_LOCKVERSION	1
-
-/*
- * Deadlock detector modes; used in the DB_ENV structure to configure the
- * locking subsystem.
- */
-#define	DB_LOCK_NORUN		0
-#define	DB_LOCK_DEFAULT		1	/* Default policy. */
-#define	DB_LOCK_EXPIRE		2	/* Only expire locks, no detection. */
-#define	DB_LOCK_MAXLOCKS	3	/* Select locker with max locks. */
-#define	DB_LOCK_MAXWRITE	4	/* Select locker with max writelocks. */
-#define	DB_LOCK_MINLOCKS	5	/* Select locker with min locks. */
-#define	DB_LOCK_MINWRITE	6	/* Select locker with min writelocks. */
-#define	DB_LOCK_OLDEST		7	/* Select oldest locker. */
-#define	DB_LOCK_RANDOM		8	/* Select random locker. */
-#define	DB_LOCK_YOUNGEST	9	/* Select youngest locker. */
 
 /*
  * Simple R/W lock modes and for multi-granularity intention locking.
@@ -232,10 +199,6 @@ struct db_lock_pstat { /* SHARED */
 struct __db_ilock { /* SHARED */
     db_pgno_t pgno;			/* Page being locked. */
     uint8_t fileid[DB_FILE_ID_LEN];/* File id. */
-#define	DB_HANDLE_LOCK		1
-#define	DB_RECORD_LOCK		2
-#define	DB_PAGE_LOCK		3
-#define	DB_DATABASE_LOCK	4
     uint32_t type;			/* Type of lock. */
 };
 
@@ -264,11 +227,6 @@ struct __db_lockreq {
 /*******************************************************
  * Logging.
  *******************************************************/
-#define	DB_LOGVERSION	19		/* Current log version. */
-#define	DB_LOGVERSION_LATCHING 15	/* Log version using latching: db-4.8 */
-#define	DB_LOGCHKSUM	12		/* Check sum headers: db-4.5 */
-#define	DB_LOGOLDVER	8		/* Oldest version supported: db-4.2 */
-#define	DB_LOGMAGIC	0x040988
 
 /*
  * A DB_LSN has two parts, a fileid which identifies a specific file, and an
@@ -284,17 +242,6 @@ struct __db_lsn { /* SHARED */
     uint32_t	offset;		/* File offset. */
 };
 
-/*
- * Application-specified log record types start at DB_user_BEGIN, and must not
- * equal or exceed DB_debug_FLAG.
- *
- * DB_debug_FLAG is the high-bit of the uint32_t that specifies a log record
- * type.  If the flag is set, it's a log record that was logged for debugging
- * purposes only, even if it reflects a database change -- the change was part
- * of a non-durable transaction.
- */
-#define	DB_user_BEGIN		10000
-#define	DB_debug_FLAG		0x80000000
 
 /*
  * DB_LOGC --
@@ -574,7 +521,6 @@ struct db_mpool_fstat {
 /*******************************************************
  * Transactions and recovery.
  *******************************************************/
-#define	DB_TXNVERSION	1
 
 /*
  * BACKWARD_ALLOC is used during the forward pass to pick up any aborted
@@ -706,10 +652,6 @@ struct __db_txn {
     void	  (*set_txn_lsnp) (DB_TXN *txn, DB_LSN **, DB_LSN **);
     /* DB_TXN PRIVATE HANDLE LIST END */
 
-#define	TXN_XA_THREAD_NOTA		0
-#define	TXN_XA_THREAD_ASSOCIATED	1
-#define	TXN_XA_THREAD_SUSPENDED		2
-#define	TXN_XA_THREAD_UNASSOCIATED 	3
     uint32_t	xa_thr_status;
 
     uint32_t	flags;
@@ -736,18 +678,8 @@ struct __db_txn_active {
 
     uint32_t priority;		/* Deadlock resolution priority */
 
-#define	TXN_ABORTED		1
-#define	TXN_COMMITTED		2
-#define	TXN_NEED_ABORT		3
-#define	TXN_PREPARED		4
-#define	TXN_RUNNING		5
     uint32_t status;		/* Status of the transaction */
 
-#define	TXN_XA_ACTIVE		1
-#define	TXN_XA_DEADLOCKED	2
-#define	TXN_XA_IDLE		3
-#define	TXN_XA_PREPARED		4
-#define	TXN_XA_ROLLEDBACK	5
     uint32_t xa_status;		/* XA status */
 
     uint8_t  gid[DB_GID_SIZE];	/* Global transaction ID */
@@ -784,60 +716,6 @@ struct __db_txn_token {
 /*******************************************************
  * Replication.
  *******************************************************/
-/* Special, out-of-band environment IDs. */
-#define	DB_EID_BROADCAST	-1
-#define	DB_EID_INVALID		-2
-#define	DB_EID_MASTER		-3
-
-#define	DB_REP_DEFAULT_PRIORITY		100
-
-/* Acknowledgement policies; 0 reserved as OOB. */
-#define	DB_REPMGR_ACKS_ALL		1
-#define	DB_REPMGR_ACKS_ALL_AVAILABLE	2
-#define	DB_REPMGR_ACKS_ALL_PEERS	3
-#define	DB_REPMGR_ACKS_NONE		4
-#define	DB_REPMGR_ACKS_ONE		5
-#define	DB_REPMGR_ACKS_ONE_PEER		6
-#define	DB_REPMGR_ACKS_QUORUM		7
-
-/* Replication timeout configuration values. */
-#define	DB_REP_ACK_TIMEOUT		1	/* RepMgr acknowledgements. */
-#define	DB_REP_CHECKPOINT_DELAY		2	/* Master checkpoint delay. */
-#define	DB_REP_CONNECTION_RETRY		3	/* RepMgr connections. */
-#define	DB_REP_ELECTION_RETRY		4	/* RepMgr elect retries. */
-#define	DB_REP_ELECTION_TIMEOUT		5	/* Rep normal elections. */
-#define	DB_REP_FULL_ELECTION_TIMEOUT	6	/* Rep full elections. */
-#define	DB_REP_HEARTBEAT_MONITOR	7	/* RepMgr client HB monitor. */
-#define	DB_REP_HEARTBEAT_SEND		8	/* RepMgr master send freq. */
-#define	DB_REP_LEASE_TIMEOUT		9	/* Master leases. */
-
-/*
- * Event notification types.  (Tcl testing interface currently assumes there are
- * no more than 32 of these.)
- */
-#define	DB_EVENT_PANIC			 0
-#define	DB_EVENT_REG_ALIVE		 1
-#define	DB_EVENT_REG_PANIC		 2
-#define	DB_EVENT_REP_CLIENT		 3
-#define	DB_EVENT_REP_CONNECT_BROKEN	 4
-#define	DB_EVENT_REP_CONNECT_ESTD	 5
-#define	DB_EVENT_REP_CONNECT_TRY_FAILED	 6
-#define	DB_EVENT_REP_DUPMASTER		 7
-#define	DB_EVENT_REP_ELECTED		 8
-#define	DB_EVENT_REP_ELECTION_FAILED	 9
-#define	DB_EVENT_REP_INIT_DONE		10
-#define	DB_EVENT_REP_JOIN_FAILURE	11
-#define	DB_EVENT_REP_LOCAL_SITE_REMOVED	12
-#define	DB_EVENT_REP_MASTER		13
-#define	DB_EVENT_REP_MASTER_FAILURE	14
-#define	DB_EVENT_REP_NEWMASTER		15
-#define	DB_EVENT_REP_PERM_FAILED	16
-#define	DB_EVENT_REP_SITE_ADDED		17
-#define	DB_EVENT_REP_SITE_REMOVED	18
-#define	DB_EVENT_REP_STARTUPDONE	19
-#define	DB_EVENT_REP_WOULD_ROLLBACK	20	/* Undocumented; C API only. */
-#define	DB_EVENT_WRITE_FAILED		21
-#define	DB_EVENT_NO_SUCH_EVENT		 0xffffffff /* OOB sentinel value */
 
 /* Replication Manager site status. */
 struct __db_repmgr_site {
@@ -845,8 +723,6 @@ struct __db_repmgr_site {
     char *host;
     unsigned int port;
 
-#define	DB_REPMGR_CONNECTED	1
-#define	DB_REPMGR_DISCONNECTED	2
     uint32_t status;
 
     uint32_t flags;
@@ -1041,124 +917,6 @@ typedef enum {
     DB_UNKNOWN=5			/* Figure it out on open. */
 } DBTYPE;
 
-#define	DB_RENAMEMAGIC	0x030800	/* File has been renamed. */
-
-#define	DB_BTREEVERSION	9		/* Current btree version. */
-#define	DB_BTREEOLDVER	8		/* Oldest btree version supported. */
-#define	DB_BTREEMAGIC	0x053162
-
-#define	DB_HASHVERSION	9		/* Current hash version. */
-#define	DB_HASHOLDVER	7		/* Oldest hash version supported. */
-#define	DB_HASHMAGIC	0x061561
-
-#define	DB_HEAPVERSION	1		/* Current heap version. */
-#define	DB_HEAPOLDVER	1		/* Oldest heap version supported. */
-#define	DB_HEAPMAGIC	0x074582
-
-#define	DB_QAMVERSION	4		/* Current queue version. */
-#define	DB_QAMOLDVER	3		/* Oldest queue version supported. */
-#define	DB_QAMMAGIC	0x042253
-
-#define	DB_SEQUENCE_VERSION 2		/* Current sequence version. */
-#define	DB_SEQUENCE_OLDVER  1		/* Oldest sequence version supported. */
-
-/*
- * struct db access method and cursor operation values.  Each value is an operation
- * code to which additional bit flags are added.
- */
-#define	DB_AFTER		 1	/* Dbc.put */
-#define	DB_APPEND		 2	/* Db.put */
-#define	DB_BEFORE		 3	/* Dbc.put */
-#define	DB_CONSUME		 4	/* Db.get */
-#define	DB_CONSUME_WAIT		 5	/* Db.get */
-#define	DB_CURRENT		 6	/* Dbc.get, Dbc.put, DbLogc.get */
-#define	DB_FIRST		 7	/* Dbc.get, DbLogc->get */
-#define	DB_GET_BOTH		 8	/* Db.get, Dbc.get */
-#define	DB_GET_BOTHC		 9	/* Dbc.get (internal) */
-#define	DB_GET_BOTH_RANGE	10	/* Db.get, Dbc.get */
-#define	DB_GET_RECNO		11	/* Dbc.get */
-#define	DB_JOIN_ITEM		12	/* Dbc.get; don't do primary lookup */
-#define	DB_KEYFIRST		13	/* Dbc.put */
-#define	DB_KEYLAST		14	/* Dbc.put */
-#define	DB_LAST			15	/* Dbc.get, DbLogc->get */
-#define	DB_NEXT			16	/* Dbc.get, DbLogc->get */
-#define	DB_NEXT_DUP		17	/* Dbc.get */
-#define	DB_NEXT_NODUP		18	/* Dbc.get */
-#define	DB_NODUPDATA		19	/* Db.put, Dbc.put */
-#define	DB_NOOVERWRITE		20	/* Db.put */
-#define	DB_OVERWRITE_DUP	21	/* Dbc.put, Db.put; no DB_KEYEXIST */
-#define	DB_POSITION		22	/* Dbc.dup */
-#define	DB_PREV			23	/* Dbc.get, DbLogc->get */
-#define	DB_PREV_DUP		24	/* Dbc.get */
-#define	DB_PREV_NODUP		25	/* Dbc.get */
-#define	DB_SET			26	/* Dbc.get, DbLogc->get */
-#define	DB_SET_RANGE		27	/* Dbc.get */
-#define	DB_SET_RECNO		28	/* Db.get, Dbc.get */
-#define	DB_UPDATE_SECONDARY	29	/* Dbc.get, Dbc.del (internal) */
-#define	DB_SET_LTE		30	/* Dbc.get (internal) */
-#define	DB_GET_BOTH_LTE		31	/* Dbc.get (internal) */
-
-/* This has to change when the max opcode hits 255. */
-#define	DB_OPFLAGS_MASK	0x000000ff	/* Mask for operations flags. */
-
-/*
- * struct db (user visible) error return codes.
- *
- * !!!
- * We don't want our error returns to conflict with other packages where
- * possible, so pick a base error value that's hopefully not common.  We
- * document that we own the error name space from -30,800 to -30,999.
- */
-/* struct db (public) error return codes. */
-#define	DB_BUFFER_SMALL		(-30999)/* User memory too small for return. */
-#define	DB_DONOTINDEX		(-30998)/* "Null" return from 2ndary callbk. */
-#define	DB_FOREIGN_CONFLICT	(-30997)/* A foreign db constraint triggered. */
-#define	DB_HEAP_FULL		(-30996)/* No free space in a heap file. */
-#define	DB_KEYEMPTY		(-30995)/* Key/data deleted or never created. */
-#define	DB_KEYEXIST		(-30994)/* The key/data pair already exists. */
-#define	DB_LOCK_DEADLOCK	(-30993)/* Deadlock. */
-#define	DB_LOCK_NOTGRANTED	(-30992)/* Lock unavailable. */
-#define	DB_LOG_BUFFER_FULL	(-30991)/* In-memory log buffer full. */
-#define	DB_LOG_VERIFY_BAD	(-30990)/* Log verification failed. */
-#define	DB_NOSERVER		(-30989)/* Server panic return. */
-#define	DB_NOTFOUND		(-30988)/* Key/data pair not found (EOF). */
-#define	DB_OLD_VERSION		(-30987)/* Out-of-date version. */
-#define	DB_PAGE_NOTFOUND	(-30986)/* Requested page not found. */
-#define	DB_REP_DUPMASTER	(-30985)/* There are two masters. */
-#define	DB_REP_HANDLE_DEAD	(-30984)/* Rolled back a commit. */
-#define	DB_REP_HOLDELECTION	(-30983)/* Time to hold an election. */
-#define	DB_REP_IGNORE		(-30982)/* This msg should be ignored.*/
-#define	DB_REP_ISPERM		(-30981)/* Cached not written perm written.*/
-#define	DB_REP_JOIN_FAILURE	(-30980)/* Unable to join replication group. */
-#define	DB_REP_LEASE_EXPIRED	(-30979)/* Master lease has expired. */
-#define	DB_REP_LOCKOUT		(-30978)/* API/Replication lockout now. */
-#define	DB_REP_NEWSITE		(-30977)/* New site entered system. */
-#define	DB_REP_NOTPERM		(-30976)/* Permanent log record not written. */
-#define	DB_REP_UNAVAIL		(-30975)/* Site cannot currently be reached. */
-#define	DB_REP_WOULDROLLBACK	(-30974)/* UNDOC: rollback inhibited by app. */
-#define	DB_RUNRECOVERY		(-30973)/* Panic return. */
-#define	DB_SECONDARY_BAD	(-30972)/* Secondary index corrupt. */
-#define	DB_TIMEOUT		(-30971)/* Timed out on read consistency. */
-#define	DB_VERIFY_BAD		(-30970)/* Verify failed; bad format. */
-#define	DB_VERSION_MISMATCH	(-30969)/* Environment version mismatch. */
-#define	DB_SNAPSHOT_CONFLICT	(-30968)/* SSI: conflicting snapshot update. */
-#define	DB_SNAPSHOT_UNSAFE	(-30967)/* SSI: potential snapshot anomaly. */
-
-/* struct db (private) error return codes. */
-#define	DB_ALREADY_ABORTED	(-30899)
-#define	DB_CHKSUM_FAIL		(-30898)/* Checksum failed. */
-#define	DB_DELETED		(-30897)/* Recovery file marked deleted. */
-#define	DB_EVENT_NOT_HANDLED	(-30896)/* Forward event to application. */
-#define	DB_NEEDSPLIT		(-30895)/* Page needs to be split. */
-#define	DB_REP_BULKOVF		(-30894)/* Rep bulk buffer overflow. */
-#define	DB_REP_LOGREADY		(-30893)/* Rep log ready for recovery. */
-#define	DB_REP_NEWMASTER	(-30892)/* We have learned of a new master. */
-#define	DB_REP_PAGEDONE		(-30891)/* This page was already done. */
-#define	DB_SURPRISE_KID		(-30890)/* Child commit where parent
-                       didn't know it was a parent. */
-#define	DB_SWAPBYTES		(-30889)/* Database needs byte swapping. */
-#define	DB_TXN_CKP		(-30888)/* Encountered ckp record in log. */
-#define	DB_VERIFY_FATAL		(-30887)/* struct db->verify cannot proceed. */
 
 /* Database handle. */
 struct db {
@@ -1777,7 +1535,6 @@ struct db_queue_stat { /* SHARED */
 /*******************************************************
  * Environment.
  *******************************************************/
-#define	DB_REGION_MAGIC	0x120897	/* Environment magic number. */
 
 /*
  * Database environment structure.
@@ -2245,7 +2002,6 @@ extern "C" {
 int db_copy (DB_ENV *, const char *, const char *);
 int db_get_multiple (struct db *, DB_TXN *, DBT *, DBT *, int *, uint32_t, uint32_t);
 int db_create (struct db **, DB_ENV *, uint32_t);
-char *db_strerror (int);
 int db_env_set_func_assert (void (*)(const char *, const char *, int));
 int db_env_set_func_close (int (*)(int));
 int db_env_set_func_dirfree (void (*)(char **, int));
@@ -2266,8 +2022,6 @@ int db_env_set_func_unlink (int (*)(const char *));
 int db_env_set_func_write (ssize_t (*)(int, const void *, size_t));
 int db_env_set_func_yield (int (*)(unsigned long, unsigned long));
 int db_env_create (DB_ENV **, uint32_t);
-char *db_version (int *, int *, int *);
-char *db_full_version (int *, int *, int *, int *, int *);
 int log_compare (const DB_LSN *, const DB_LSN *);
 int db_sequence_create (DB_SEQUENCE **, struct db *, uint32_t);
 
