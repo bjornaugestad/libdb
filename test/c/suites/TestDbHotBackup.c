@@ -476,7 +476,7 @@ static int open_dbp(DB_ENV **dbenvp, struct db **dbpp, ENV_CONF_T envconf)
 static int store_records(struct db *dbp, ENV_CONF_T envconf)
 {
     struct db_dbt key, data;
-    int i, ret;
+    int ret;
 
     char *buf = "abcdefghijefghijklmnopqrstuvwxyz";
     size_t num = strlen(buf);
@@ -485,7 +485,7 @@ static int store_records(struct db *dbp, ENV_CONF_T envconf)
     memset(&key, 0, sizeof(struct db_dbt));
     memset(&data, 0, sizeof(struct db_dbt));
 
-    for (i = 0; i < num; i++) {
+    for (size_t i = 0; i < num; i++) {
         key.data = &i;
         key.size = sizeof(i);
 

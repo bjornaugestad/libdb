@@ -193,7 +193,7 @@ err:
  *	Remove a remove event because the remove has been superceeded,
  * by a create of the same name, for example.
  */
-void __txn_remrem(ENV *env, DB_TXN *txn, const char *name)
+void __txn_remrem(ENV *env __attribute__((unused)), DB_TXN *txn, const char *name)
 {
     TXN_EVENT *e, *next_e;
 
@@ -249,7 +249,7 @@ int __txn_lockevent(ENV *env, DB_TXN *txn, struct db *dbp, DB_LOCK *lock, DB_LOC
  *	Remove a lock event because the locker is going away.  We can remove
  * by lock (using offset) or by locker_id (or by both).
  */
-void __txn_remlock(ENV *env, DB_TXN *txn, DB_LOCK *lock, DB_LOCKER *locker)
+void __txn_remlock(ENV *env __attribute__((unused)), DB_TXN *txn, DB_LOCK *lock, DB_LOCKER *locker)
 {
     TXN_EVENT *e, *next_e;
 
