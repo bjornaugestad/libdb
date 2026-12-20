@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_compact.h"
 #include "dbinc/db_key_range.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -1208,7 +1209,7 @@ int __part_truncate( DBC *dbc, uint32_t *countp)
 /*
  * compact a partitioned database.
  */
-int __part_compact( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *start, struct db_dbt *stop, DB_COMPACT *c_data, uint32_t flags, struct db_dbt *end)
+int __part_compact( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *start, struct db_dbt *stop, struct db_compact *c_data, uint32_t flags, struct db_dbt *end)
 {
     uint32_t i;
 

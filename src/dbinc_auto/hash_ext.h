@@ -5,6 +5,8 @@
 #ifndef _hash_ext_h_
 #define _hash_ext_h_
 
+#include "dbinc/db_compact.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -14,7 +16,7 @@ int __hamc_init(DBC *);
 int __hamc_count(DBC *, db_recno_t *);
 int __hamc_cmp(DBC *, DBC *, int *);
 int __hamc_dup(DBC *, DBC *);
-int __ham_contract_table(DBC *, DB_COMPACT *);
+int __ham_contract_table(DBC *, struct db_compact *);
 uint32_t __ham_call_hash(DBC *, uint8_t *, uint32_t);
 int __ham_overwrite(DBC *, struct db_dbt *, uint32_t);
 int __ham_lookup(DBC *, const struct db_dbt *, uint32_t, db_lockmode_t, db_pgno_t *);
@@ -38,9 +40,9 @@ int __ham_contract_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, voi
 int __ham_curadj_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __ham_chgpg_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __ham_init_print(ENV *, DB_DISTAB *);
-int __ham_compact_int(DBC *, struct db_dbt *, struct db_dbt *, uint32_t, DB_COMPACT *, int *, uint32_t);
-int __ham_compact_bucket(DBC *, DB_COMPACT *, int *);
-int __ham_compact_hash(struct db *, DB_THREAD_INFO *, DB_TXN *, DB_COMPACT *);
+int __ham_compact_int(DBC *, struct db_dbt *, struct db_dbt *, uint32_t, struct db_compact *, int *, uint32_t);
+int __ham_compact_bucket(DBC *, struct db_compact *, int *);
+int __ham_compact_hash(struct db *, DB_THREAD_INFO *, DB_TXN *, struct db_compact *);
 int __ham_pgin(struct db *, db_pgno_t, void *, struct db_dbt *);
 int __ham_pgout(struct db *, db_pgno_t, void *, struct db_dbt *);
 int __ham_mswap(ENV *, void *);
@@ -83,7 +85,7 @@ int __ham_sort_page(DBC *, PAGE **, PAGE *);
 int __ham_del_pair(DBC *, int, PAGE *);
 int __ham_replpair(DBC *, struct db_dbt *, uint32_t);
 void __ham_onpage_replace(struct db *, PAGE *, uint32_t, int32_t, uint32_t, int, struct db_dbt *);
-int __ham_merge_pages(DBC *, uint32_t, uint32_t, DB_COMPACT *);
+int __ham_merge_pages(DBC *, uint32_t, uint32_t, struct db_compact *);
 int __ham_split_page(DBC *, uint32_t, uint32_t);
 int __ham_add_el(DBC *, const struct db_dbt *, const struct db_dbt *, uint32_t);
 int __ham_copypair(DBC *, PAGE *, uint32_t, PAGE *, db_indx_t *, int);

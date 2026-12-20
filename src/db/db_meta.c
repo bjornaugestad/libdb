@@ -51,6 +51,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_compact.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -685,7 +686,7 @@ void __db_freelist_sort(db_pglist_t *list, uint32_t nelems)
 /*
  * find the truncation point in a sorted freelist.
  */
-int __db_pg_truncate(DBC *dbc, DB_TXN *txn, db_pglist_t *list, DB_COMPACT *c_data, uint32_t *nelemp,
+int __db_pg_truncate(DBC *dbc, DB_TXN *txn, db_pglist_t *list, struct db_compact *c_data, uint32_t *nelemp,
     db_pgno_t free_pgno, db_pgno_t *last_pgno, struct db_lsn *lsnp, int in_recovery)
 {
     struct db_dbt ddbt;
@@ -840,7 +841,7 @@ err:
  *	  Build a sorted free list and truncate free pages at the end
  *	  of the file.
  */
-int __db_free_truncate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags __attribute__((unused)), DB_COMPACT *c_data,
+int __db_free_truncate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags __attribute__((unused)), struct db_compact *c_data,
     db_pglist_t **listp, uint32_t *nelemp, db_pgno_t *last_pgnop)
 {
     DBC *dbc;

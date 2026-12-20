@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_compact.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -25,6 +26,12 @@
 #include "dbinc/fop.h"
 static int __db_free_freelist(struct db *, DB_THREAD_INFO *, DB_TXN *);
 static int __db_setup_freelist(struct db *, db_pglist_t *, uint32_t);
+
+void compact_truncate(struct db_compact *c_data)
+{
+    if (c_data->compact_truncate > 1)
+        c_data->compact_truncate--;
+}
 
 #define SAVE_START                                                                                 \
     do {                                                                                           \
@@ -52,11 +59,11 @@ static int __db_setup_freelist(struct db *, db_pglist_t *, uint32_t);
  * compact a database.
  */
 int __db_compact_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *start, struct db_dbt *stop,
-    DB_COMPACT *c_data, uint32_t flags, struct db_dbt *end)
+    struct db_compact *c_data, uint32_t flags, struct db_dbt *end)
 {
     DBC *dbc = NULL;
     struct db_dbt current = {0}, save_start = {0};
-    DB_COMPACT save_data;
+    struct db_compact save_data;
     DB_TXN *txn_orig = txn;
     ENV *env = dbp->env;;
     uint32_t factor = 0, retry = 0;
@@ -540,7 +547,7 @@ err:
  * high numbered pages.  We are passed the first page
  * but only deal with the second and subsequent pages.
  */
-int __db_truncate_overflow(DBC *dbc, db_pgno_t pgno, PAGE **ppg, DB_COMPACT *c_data, int *pgs_donep)
+int __db_truncate_overflow(DBC *dbc, db_pgno_t pgno, PAGE **ppg, struct db_compact *c_data, int *pgs_donep)
 {
     DB_LOCK lock;
     db_pgno_t ppgno;
@@ -912,7 +919,7 @@ err:
  * move a meta data page to a lower page number.
  * The meta data page must be exclusively latched on entry.
  */
-int __db_move_metadata(DBC *dbc, DBMETA **metap, DB_COMPACT *c_data, int *pgs_donep)
+int __db_move_metadata(DBC *dbc, DBMETA **metap, struct db_compact *c_data, int *pgs_donep)
 {
     BTREE *bt;
     struct db *dbp, *mdbp;

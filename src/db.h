@@ -35,6 +35,7 @@
 #include "dbinc/db_errno.h"
 #include "dbinc/db_version.h"
 #include "dbinc/db_lsn.h"
+#include "dbinc/db_compact.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_btree_stat.h"
 #include "dbinc/db_hash_stat.h"
@@ -808,7 +809,7 @@ struct db {
     int  (*associate) (struct db *, DB_TXN *, struct db *, int (*)(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *), uint32_t);
     int  (*associate_foreign) (struct db *, struct db *, int (*)(struct db *, const struct db_dbt *, struct db_dbt *, const struct db_dbt *, int *), uint32_t);
     int  (*close) (struct db *, uint32_t);
-    int  (*compact) (struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, DB_COMPACT *, uint32_t, struct db_dbt *);
+    int  (*compact) (struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, struct db_compact *, uint32_t, struct db_dbt *);
     int  (*cursor) (struct db *, DB_TXN *, DBC **, uint32_t);
     int  (*del) (struct db *, DB_TXN *, struct db_dbt *, uint32_t);
     void (*err) (struct db *, int, const char *, ...);
@@ -1066,22 +1067,6 @@ struct __dbc {
  * be required. DB_DONTLOCK is also used if the whole database is locked.
  */
     uint32_t flags;
-};
-
-struct __db_compact {
-    /* Input Parameters. */
-    uint32_t	compact_fillpercent;	/* Desired fillfactor: 1-100 */
-    db_timeout_t	compact_timeout;	/* Lock timeout. */
-    uint32_t	compact_pages;		/* Max pages to process. */
-    /* Output Stats. */
-    uint32_t	compact_empty_buckets;	/* Empty hash buckets found. */
-    uint32_t	compact_pages_free;	/* Number of pages freed. */
-    uint32_t	compact_pages_examine;	/* Number of pages examine. */
-    uint32_t	compact_levels;		/* Number of levels removed. */
-    uint32_t	compact_deadlock;	/* Number of deadlocks. */
-    db_pgno_t	compact_pages_truncated; /* Pages truncated to OS. */
-    /* Internal. */
-    db_pgno_t	compact_truncate;	/* Exchange pages above here. */
 };
 
 /*******************************************************

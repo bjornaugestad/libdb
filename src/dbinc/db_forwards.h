@@ -12,7 +12,6 @@ struct __channel;	typedef struct __channel CHANNEL;
 struct db;
 struct __db_channel;	typedef struct __db_channel DB_CHANNEL;
 struct __db_cipher;	typedef struct __db_cipher DB_CIPHER;
-struct __db_compact;	typedef struct __db_compact DB_COMPACT;
 struct __db_distab;	typedef struct __db_distab DB_DISTAB;
 struct __db_ilock;	typedef struct __db_ilock DB_LOCK_ILOCK;
 struct __db_lock_u;	typedef struct __db_lock_u DB_LOCK;

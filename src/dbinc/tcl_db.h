@@ -15,6 +15,8 @@
 #ifndef _DB_TCL_DB_H_
 #define _DB_TCL_DB_H_
 
+#include "dbinc/db_compact.h"
+
 #include "dbinc/db_txn_token.h"
 
 #if defined(__cplusplus)
@@ -119,7 +121,7 @@ typedef struct dbtcl_info {
     union data2 {
         int anydata;
         int pagesz;         /* For I_MP. */
-        DB_COMPACT *c_data; /* For I_DB. */
+        struct db_compact *c_data; /* For I_DB. */
         db_mutex_t mutex;   /* Protects event_info (I_ENV). */
     } und2;
     struct db_dbt i_lockobj;

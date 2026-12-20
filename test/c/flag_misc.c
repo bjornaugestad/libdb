@@ -1006,7 +1006,7 @@ out:
 /*
  *	DB_FREELIST_ONLY (with DB_FREE_SPACE, which it requires): compaction
  *	must return free pages to the filesystem.  Asserted on the FILE SIZE and
- *	on DB_COMPACT.compact_pages_truncated, and on every surviving record
+ *	on struct db_compact.compact_pages_truncated, and on every surviving record
  *	still reading back.  A compaction that returned 0 having truncated
  *	nothing, and one that truncated live data, both pass a return-code
  *	check and are both caught here.
@@ -1015,7 +1015,7 @@ static int m_freelist_only(const char *name)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DB_COMPACT c;
+    struct db_compact c;
     struct db_dbt key, data;
     struct stat sb;
     char vbuf[VALBYTES], want[VALBYTES], path[1024];

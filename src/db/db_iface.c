@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_compact.h"
 #include "dbinc/db_key_range.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -1818,10 +1819,10 @@ static int __db_compact_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 /*
  *	struct db->compact pre/post processing.
  */
-int __db_compact_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *start, struct db_dbt *stop, DB_COMPACT *c_data, uint32_t flags,
+int __db_compact_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *start, struct db_dbt *stop, struct db_compact *c_data, uint32_t flags,
     struct db_dbt *end)
 {
-    DB_COMPACT *dp, l_data;
+    struct db_compact *dp, l_data;
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
     uint32_t count;

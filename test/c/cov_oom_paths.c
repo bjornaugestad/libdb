@@ -127,7 +127,7 @@ static int workload()
     DBC *dbc, *jc, *carray[2];
     DB_TXN *txn, *child;
     struct db_dbt key, data, skeydbt;
-    DB_COMPACT cdata;
+    struct db_compact cdata;
     DB_LOGC *logc;
     struct db_lsn lsn;
     DB_MPOOLFILE *mpf;

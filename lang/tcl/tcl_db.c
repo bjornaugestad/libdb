@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_compact.h"
 #include "dbinc/db_heap_rid.h"
 #include "dbinc/db_key_range.h"
 #include "dbinc/db_retok.h"
@@ -4227,11 +4228,11 @@ tcl_DbCompact(interp, objc, objv, dbp)
         goto out;
 
     if (ip->i_cdata == NULL) {
-        ip->i_cdata = calloc(1, sizeof(DB_COMPACT));
+        ip->i_cdata = calloc(1, sizeof(struct db_compact));
         ret = 0;
         if (ip->i_cdata == NULL) {
             ret = errno;
-            __db_err(dbp->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_COMPACT)));
+            __db_err(dbp->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(struct db_compact)));
         }
         if (ret != 0) {
             Tcl_SetResult(interp,
@@ -4296,7 +4297,7 @@ int tcl_CompactStat(
     Tcl_Interp *interp,		/* Interpreter */
     DBTCL_INFO *ip)
 {
-    DB_COMPACT *rp;
+    struct db_compact *rp;
     Tcl_Obj *res;
     int result;
     char msg[MSG_SIZE];

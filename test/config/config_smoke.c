@@ -520,7 +520,7 @@ static void t_log(DB_ENV *dbenv)
 static void t_compact(DB_ENV *dbenv)
 {
     struct db *dbp;
-    DB_COMPACT c;
+    struct db_compact c;
     struct db_dbt key;
     int i, ret;
 

@@ -164,7 +164,7 @@ public:
 	    (Db *, const Dbt *, Dbt *, const Dbt *, int *), uint32_t flags);
 	virtual int close(uint32_t flags);
 	virtual int compact(DbTxn *txnid, Dbt *start,
-	    Dbt *stop, DB_COMPACT *c_data, uint32_t flags, Dbt *end);
+	    Dbt *stop, struct db_compact *c_data, uint32_t flags, Dbt *end);
 	virtual int cursor(DbTxn *txnid, Dbc **cursorp, uint32_t flags);
 	virtual int del(DbTxn *txnid, Dbt *key, uint32_t flags);
 	virtual void err(int, const char *, ...);

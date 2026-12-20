@@ -6,6 +6,8 @@
 #ifndef _btree_ext_h_
 #define _btree_ext_h_
 
+#include "dbinc/db_compact.h"
+
 #include "dbinc/db_key_range.h"
 
 #include <stdbool.h>
@@ -14,9 +16,9 @@
 extern "C" {
 #endif
 
-int __bam_compact_int(DBC *, struct db_dbt *, struct db_dbt *, uint32_t, int *, DB_COMPACT *, int *);
-int __bam_compact_opd(DBC *, db_pgno_t, PAGE **, uint32_t, DB_COMPACT *, int *);
-int __bam_truncate_ipages(struct db *, DB_THREAD_INFO *, DB_TXN *, DB_COMPACT *, int *);
+int __bam_compact_int(DBC *, struct db_dbt *, struct db_dbt *, uint32_t, int *, struct db_compact *, int *);
+int __bam_compact_opd(DBC *, db_pgno_t, PAGE **, uint32_t, struct db_compact *, int *);
+int __bam_truncate_ipages(struct db *, DB_THREAD_INFO *, DB_TXN *, struct db_compact *, int *);
 int __bam_cmp(DBC *, const struct db_dbt *, PAGE *, uint32_t, int (*)(struct db *, const struct db_dbt *, const struct db_dbt *), int *);
 int __bam_defcmp(struct db *, const struct db_dbt *, const struct db_dbt *);
 size_t __bam_defpfx(struct db *, const struct db_dbt *, const struct db_dbt *);

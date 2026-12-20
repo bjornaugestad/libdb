@@ -567,12 +567,6 @@ static inline void reset_ret_mem(DBC *dbc)
     set_ret_mem_dbc(dbc, dbc);
 }
 
-static inline void compact_truncate(DB_COMPACT *c_data)
-{
-    if (c_data->compact_truncate > 1)
-        c_data->compact_truncate--;
-}
-
 /*******************************************************
  * Mpool.
  *******************************************************/

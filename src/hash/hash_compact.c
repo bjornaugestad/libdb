@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_compact.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -20,13 +21,13 @@
 #include "dbinc/txn.h"
 #include "dbinc/mp.h"
 
-static int __ham_copy_data(DBC *, PAGE *, DB_COMPACT *, int *);
-static int __ham_truncate_overflow(DBC *, uint32_t, DB_COMPACT *, int *);
+static int __ham_copy_data(DBC *, PAGE *, struct db_compact *, int *);
+static int __ham_truncate_overflow(DBC *, uint32_t, struct db_compact *, int *);
 
 /*
  * internal HASH compaction routine.
  */
-int __ham_compact_int(DBC *dbc, struct db_dbt *start, struct db_dbt *stop, uint32_t factor, DB_COMPACT *c_data,
+int __ham_compact_int(DBC *dbc, struct db_dbt *start, struct db_dbt *stop, uint32_t factor, struct db_compact *c_data,
     int *donep, uint32_t flags)
 {
     db_pgno_t origpgno, pgno;
@@ -196,7 +197,7 @@ err:
 /*
  * move data to as few pages as possible.
  */
-int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
+int __ham_compact_bucket(DBC *dbc, struct db_compact *c_data, int *pgs_donep)
 {
     int check_trunc, ret, t_ret;
 
@@ -248,7 +249,7 @@ int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
 /*
  * copy as many records as possible from next page
  */
-static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_donep)
+static int __ham_copy_data(DBC *dbc, PAGE *pg, struct db_compact *c_data, int *pgs_donep)
 {
     DBC *newdbc;
     struct db_dbt data, key;
@@ -341,7 +342,7 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
 /*
  * try to truncate pages from an overflow chain.
  */
-static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, int *pgs_done)
+static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, struct db_compact *c_data, int *pgs_done)
 {
     db_pgno_t origpgno, pgno;
     int ret;
@@ -373,7 +374,7 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
 /*
  * compact the hash table.
  */
-int __ham_compact_hash(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data)
+int __ham_compact_hash(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_compact *c_data)
 {
     DB_LOCK lock;
     db_pgno_t free_pgno, last_pgno, pgno, start_pgno;

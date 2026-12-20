@@ -130,7 +130,7 @@ int *heldp;
     struct db *bt = NULL, *h = NULL, *sec = NULL, *mem = NULL, *sub = NULL;
     DB_TXN *txn = NULL;
     DBC *dbc = NULL, *jc[2] = {NULL, NULL}, *jcur = NULL;
-    DB_COMPACT c_data;
+    struct db_compact c_data;
     struct db_dbt key, data, pkey, skey;
     void *bulk = NULL;
     void *ptr;

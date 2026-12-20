@@ -50,6 +50,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_compact.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -1085,7 +1086,7 @@ err1:
 /*
  * remove the last bucket.
  */
-int __ham_contract_table( DBC *dbc, DB_COMPACT *c_data)
+int __ham_contract_table( DBC *dbc, struct db_compact *c_data)
 {
     db_pgno_t maxpgno, stoppgno;
     int drop_segment, ret;

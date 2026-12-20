@@ -152,7 +152,7 @@ struct __db;		typedef struct __db DB;
 struct db_btree_stat;
 struct __db_channel;	typedef struct __db_channel DB_CHANNEL;
 struct __db_cipher;	typedef struct __db_cipher DB_CIPHER;
-struct __db_compact;	typedef struct __db_compact DB_COMPACT;
+struct db_compact;
 struct __db_dbt;	typedef struct __db_dbt DBT;
 struct __db_distab;	typedef struct __db_distab DB_DISTAB;
 struct __db_env;	typedef struct __db_env DB_ENV;
@@ -1632,7 +1632,7 @@ struct __db {
 		uint32_t));
 	int  (*close) __P((DB *, uint32_t));
 	int  (*compact) __P((DB *,
-		DB_TXN *, DBT *, DBT *, DB_COMPACT *, uint32_t, DBT *));
+		DB_TXN *, DBT *, DBT *, struct db_compact *, uint32_t, DBT *));
 	int  (*cursor) __P((DB *, DB_TXN *, DBC **, uint32_t));
 	int  (*del) __P((DB *, DB_TXN *, DBT *, uint32_t));
 	void (*err) __P((DB *, int, const char *, ...));
@@ -2058,7 +2058,7 @@ struct db_btree_stat { /* SHARED */
 	uintmax_t bt_over_pgfree;	/* Bytes free in overflow pages. */
 };
 
-struct __db_compact {
+struct db_compact {
 	/* Input Parameters. */
 	uint32_t	compact_fillpercent;	/* Desired fillfactor: 1-100 */
 	db_timeout_t	compact_timeout;	/* Lock timeout. */

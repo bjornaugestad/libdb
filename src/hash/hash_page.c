@@ -56,6 +56,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_compact.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
@@ -1564,7 +1565,7 @@ void __ham_onpage_replace(struct db *dbp, PAGE *pagep, uint32_t ndx, int32_t off
 /*
  *	Merge pages from one bucket to another.
  */
-int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, DB_COMPACT *c_data)
+int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, struct db_compact *c_data)
 {
     DB_LOCK tlock, firstlock;
     struct db_lsn from_lsn;

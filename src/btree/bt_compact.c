@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_compact.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
@@ -99,7 +100,7 @@ static int __bam_truncate_root_page( DBC *dbc, PAGE *pg, uint32_t indx, int *pgs
  * try to compress off page dup trees.
  * We may or may not have a write lock on this page.
  */
-static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_lock, DB_COMPACT *c_data, int *pgs_donep)
+static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_lock, struct db_compact *c_data, int *pgs_donep)
 {
     int ret = 0;
 
@@ -464,7 +465,7 @@ retry:
  *	Find high numbered pages in the internal nodes of a tree and
  *	swap them for lower numbered pages.
  */
-int __bam_truncate_ipages(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data,
+int __bam_truncate_ipages(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_compact *c_data,
     int *pgs_donep)
 {
     BTREE_CURSOR *cp;
@@ -750,7 +751,7 @@ err:
     return ret;
 }
 
-static int __bam_merge_pages(DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
+static int __bam_merge_pages(DBC *dbc, DBC *ndbc, struct db_compact *c_data)
 {
     DB_LOCK root_lock;
     int ret;
@@ -878,7 +879,7 @@ err:
     return ret;
 }
 
-static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
+static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, struct db_compact *c_data, int *pgs_donep)
 {
     struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
@@ -1166,7 +1167,7 @@ err:
 /*
  * do actual merging of leaf pages.
  */
-static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, struct db_dbt *stop, DB_COMPACT *c_data,
+static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, struct db_dbt *stop, struct db_compact *c_data,
     int *isdonep, int *pgs_donep)
 {
     DB_ASSERT(NULL, dbc != NULL);
@@ -1219,7 +1220,7 @@ free_page:
  * Note that if there are overflow keys in the internal
  * nodes they will get copied adding pages to the database.
  */
-static int __bam_truncate_internal_overflow(DBC *dbc, PAGE *page, DB_COMPACT *c_data, int *pgs_donep)
+static int __bam_truncate_internal_overflow(DBC *dbc, PAGE *page, struct db_compact *c_data, int *pgs_donep)
 {
     int ret = 0;
 
@@ -1244,7 +1245,7 @@ static int __bam_truncate_internal_overflow(DBC *dbc, PAGE *page, DB_COMPACT *c_
  *	The first key of an internal page does not have a guaranteed-
  *	useful key.
  */
-static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_data, int *merged, int *pgs_donep)
+static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, struct db_compact *c_data, int *merged, int *pgs_donep)
 {
     DB_ASSERT(NULL, dbc != NULL);
     DB_ASSERT(NULL, ndbc != NULL);
@@ -1583,7 +1584,7 @@ err:
  * or a cursor initialized to the root of an off page duplicate
  * tree.
  */
-int __bam_compact_int( DBC *dbc, struct db_dbt *start, struct db_dbt *stop, uint32_t factor, int *spanp, DB_COMPACT *c_data, int *isdonep)
+int __bam_compact_int( DBC *dbc, struct db_dbt *start, struct db_dbt *stop, uint32_t factor, int *spanp, struct db_compact *c_data, int *isdonep)
 {
     BTREE_CURSOR *cp, *ncp;
     struct db *dbp;
@@ -2444,7 +2445,7 @@ out:
 /*
  * compact an off page duplicate tree.
  */
-int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
+int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t factor, struct db_compact *c_data, int *pgs_donep)
 {
     struct db_dbt start;
     PAGE *dpg;

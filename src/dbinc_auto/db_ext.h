@@ -8,6 +8,8 @@
 #ifndef _db_ext_h_
 #define _db_ext_h_
 
+#include "dbinc/db_compact.h"
+
 #include "dbinc/db_key_range.h"
 
 #if defined(__cplusplus)
@@ -110,13 +112,13 @@ void __db_check_skeyset(struct db *, struct db_dbt *);
 #endif
 int __cdsgroup_begin(ENV *, DB_TXN **);
 int __cdsgroup_begin_pp(DB_ENV *, DB_TXN **);
-int __db_compact_int(struct db *, DB_THREAD_INFO *, DB_TXN *, struct db_dbt *, struct db_dbt *, DB_COMPACT *, uint32_t, struct db_dbt *);
+int __db_compact_int(struct db *, DB_THREAD_INFO *, DB_TXN *, struct db_dbt *, struct db_dbt *, struct db_compact *, uint32_t, struct db_dbt *);
 int __db_exchange_page(DBC *, PAGE **, PAGE *, db_pgno_t, int, int *);
-int __db_truncate_overflow(DBC *, db_pgno_t, PAGE **, DB_COMPACT *, int *);
+int __db_truncate_overflow(DBC *, db_pgno_t, PAGE **, struct db_compact *, int *);
 int __db_truncate_root(DBC *, PAGE *, uint32_t, db_pgno_t *, uint32_t, int *);
 int __db_find_free(DBC *, uint32_t, uint32_t, db_pgno_t, db_pgno_t *);
 int __db_relink(DBC *, PAGE *, PAGE *, db_pgno_t);
-int __db_move_metadata(DBC *, DBMETA **, DB_COMPACT *, int *);
+int __db_move_metadata(DBC *, DBMETA **, struct db_compact *, int *);
 int __db_pgin(DB_ENV *, db_pgno_t, void *, struct db_dbt *);
 int __db_pgout(DB_ENV *, db_pgno_t, void *, struct db_dbt *);
 int __db_decrypt_pg(ENV *, struct db *, PAGE *);
@@ -162,7 +164,7 @@ int __db_open_pp(struct db *, DB_TXN *, const char *, const char *, DBTYPE, uint
 int __db_pget_pp(struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, struct db_dbt *, uint32_t);
 int __db_pget(struct db *, DB_THREAD_INFO *, DB_TXN *, struct db_dbt *, struct db_dbt *, struct db_dbt *, uint32_t);
 int __db_put_pp(struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, uint32_t);
-int __db_compact_pp(struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, DB_COMPACT *, uint32_t, struct db_dbt *);
+int __db_compact_pp(struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, struct db_compact *, uint32_t, struct db_dbt *);
 int __db_associate_foreign_pp(struct db *, struct db *, int (*)(struct db *, const struct db_dbt *, struct db_dbt *, const struct db_dbt *, int *),
                               uint32_t);
 int __db_sync_pp(struct db *, uint32_t);
@@ -185,9 +187,9 @@ int __db_new(DBC *, uint32_t, DB_LOCK *, PAGE **);
 int __db_free(DBC *, PAGE *, uint32_t);
 void __db_freelist_pos(db_pgno_t, db_pgno_t *, uint32_t, uint32_t *);
 void __db_freelist_sort(db_pglist_t *, uint32_t);
-int __db_pg_truncate(DBC *, DB_TXN *, db_pglist_t *, DB_COMPACT *, uint32_t *, db_pgno_t,
+int __db_pg_truncate(DBC *, DB_TXN *, db_pglist_t *, struct db_compact *, uint32_t *, db_pgno_t,
                      db_pgno_t *, struct db_lsn *, int);
-int __db_free_truncate(struct db *, DB_THREAD_INFO *, DB_TXN *, uint32_t, DB_COMPACT *, db_pglist_t **,
+int __db_free_truncate(struct db *, DB_THREAD_INFO *, DB_TXN *, uint32_t, struct db_compact *, db_pglist_t **,
                        uint32_t *, db_pgno_t *);
 int __db_lprint(DBC *);
 int __db_lget(DBC *, int, db_pgno_t, db_lockmode_t, uint32_t, DB_LOCK *);
@@ -346,7 +348,7 @@ int __partition_close(struct db *, DB_TXN *, uint32_t);
 int __partition_sync(struct db *);
 int __partition_stat(DBC *, void *, uint32_t);
 int __part_truncate(DBC *, uint32_t *);
-int __part_compact(struct db *, DB_THREAD_INFO *, DB_TXN *, struct db_dbt *, struct db_dbt *, DB_COMPACT *, uint32_t, struct db_dbt *);
+int __part_compact(struct db *, DB_THREAD_INFO *, DB_TXN *, struct db_dbt *, struct db_dbt *, struct db_compact *, uint32_t, struct db_dbt *);
 int __part_lsn_reset(struct db *, DB_THREAD_INFO *);
 int __part_fileid_reset(ENV *, DB_THREAD_INFO *, const char *, uint32_t, int);
 int __part_key_range(DBC *, struct db_dbt *, struct db_key_range *, uint32_t);

@@ -82,7 +82,7 @@ int main(void)
     DB_ENV *dbenv;
     struct db *db;
     DB_TXN *txn;
-    DB_COMPACT c;
+    struct db_compact c;
     struct db_dbt key, data;
     uint32_t i;
     int ret;
