@@ -349,7 +349,7 @@ void __db_syserr(const ENV *env, int error, const char *fmt, ...)
  */
 void __db_err(const ENV *env, int error, const char *fmt, ...)
 {
-    DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
+    const DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * The same as struct db->err, except we don't default to writing to stderr
@@ -366,7 +366,7 @@ void __db_err(const ENV *env, int error, const char *fmt, ...)
  */
 void __db_errx(const ENV *env, const char *fmt, ...)
 {
-    DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
+    const DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * The same as struct db->errx, except we don't default to writing to stderr

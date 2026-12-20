@@ -2,7 +2,8 @@
 
 Repository: bjornaugestad/libdb
 Development branch: lts
-Source baseline: 68eee2b129bcb8852fbcc282f7fdc1318da98e82
+Source baseline: 18dd0e6796e619cbe02d11bfd30c7807d24a6972
+Decomposition starting point: 68eee2b129bcb8852fbcc282f7fdc1318da98e82
 Updated: 2026-12-20
 
 Read AGENTS.md, MANIFEST.md and
@@ -25,14 +26,51 @@ The work is deliberately split into structural refactoring and correctness
 changes. Do not combine the two unless a dependency makes that unavoidable
 and the reason is documented.
 
+## Current state and next patch order
+
+The source baseline above contains 39 commits after the decomposition
+starting point. Code completion below means the change is present in the
+repository, not that every build or regression gate has passed.
+
+| Measure | Starting point | Current source |
+| --- | ---: | ---: |
+| src/db.h lines | 2731 | 1459 |
+| src/db_int.h lines | 733 | 669 |
+| Struct typedef aliases in db_forwards.h | 54 | 43 |
+
+The maintainer is running the full build/test/sanitizer matrix at
+18dd0e67. Results are pending; do not describe TSan or the full matrix
+as clean. The new TestLeaseTableResize test is committed, but its
+outcome has not yet been recorded here.
+
+Next:
+
+1. Collect the current matrix and clean up actual build/test/sanitizer
+   failures first. Preserve exact reports and compiler versions.
+2. Finish the narrow replication correctness issues described in section 7.
+   Prioritize transaction boundaries, error propagation and lock ownership
+   over renaming replication handles while those bugs are unresolved.
+3. Resume low-dependency type extraction (section 4), preferably the
+   remaining small public records and statistics types. Finish the
+   standalone/public-install checks in parallel with extraction.
+4. Continue deeper decomposition only after an inventory of complete-type
+   dependencies and explicit ownership. Remove unnecessary includes after
+   each extraction, rather than accumulating a new umbrella.
+
 ## 0. Establish a baseline and build gates
 
-- [ ] Record a fresh, clean GCC and Clang debug/release build and C-test
-  matrix for the current tip. Record actual outcomes, compiler versions
-  and known failures; do not reuse older passing test counts.
-- [ ] Run ASan, UBSan, LSan and TSan independently. Record existing failures
-  and compare subsequent reports with that baseline. TSan is NOT clean
-  merely because an earlier race no longer appears.
+- [ ] Record the full GCC/Clang debug, release, asan, ubsan, lsan, tsan
+  and combined san matrix at 18dd0e67 (maintainer run in progress).
+  Record per-configuration exit status, compiler versions, warnings,
+  failing tests and sanitizer summaries. Rerun independently as
+  necessary; no stale passing counts or claims of clean TSan.
+- [x] Makefile provides separate compiler/mode build trees, compiler-specific
+  check targets and sanitizer-symbol checks for ASan, UBSan and TSan.
+- [x] Clang builds generate a compilation database from -MJ fragments;
+  Makefile retains ccache for GCC.
+- [ ] Confirm sanitizer diagnostics cause a failing make check, including
+  worker-thread assertions and recoverable UBSan reports. Record
+  unsupported sanitizer environments explicitly.
 - [ ] Record public exported symbols and representative struct sizes,
   alignments and field offsets. Cover shared regions, pages, log records,
   API handles, mutex/buffer structures and conditional layouts.
@@ -43,49 +81,52 @@ and the reason is documented.
   C header as the first and only project include, with its supported
   feature configuration. Test installed public headers separately,
   including C++ consumers if the existing public API supports them.
-- [ ] Repair `make install`: the current rule copies src/db.h alone, but
-  db.h already includes dbinc headers. Install the actual public header
-  dependency closure and compile/link a small consumer outside the tree.
+- [x] Makefile now has PUBLIC_HEADERS and installs the listed dbinc headers
+  alongside src/db.h and libdb.a.
+- [ ] Verify the installed public dependency closure from a staging prefix;
+  compile/link a small consumer outside the source tree, with C++ checks
+  where supported. Extend PUBLIC_HEADERS for each public extraction.
 - [ ] Measure header fan-out using the existing -MMD dependency files;
   record translation-unit count and rebuild time for db.h, db_int.h,
   rep.h, mp.h and db_page.h. Re-measure after each milestone.
 - [ ] Audit -DDEBUG=1 versus NDEBUG in Makefile and all active source.
   Standardize assertion-related debug conditionals on NDEBUG; retain
   independent diagnostic/configuration switches when necessary.
-- [ ] Fix known straightforward correctness regressions in the baseline:
-  check src/xa/xa.c corrupted_env() (`home` lost COMPQUIET initialization),
-  TestChannel.c msg_disp2() (`ret` can be uninitialized), os_open.c
-  indentation and os_rpath.c const correctness. Recheck each against
-  current source; do not assume the old line numbers are still valid.
+- [x] TestChannel.c msg_disp2() initializes ret (verified in current source).
+- [ ] Fix the remaining straightforward baseline issues: src/xa/xa.c
+  corrupted_env() can use an uninitialized home when get_home returns a
+  NULL path; src/os/os_open.c still has misleading indentation;
+  src/os/os_rpath.c still returns char * from a const char * input.
+  Check callers and contracts before changing the last signature.
 
 ## 1. Leaf headers: types and constants
 
-- [ ] Inventory scalar typedefs and enum types in db.h, db_int.h,
-  dbinc/*, dbinc_auto/*, and active test/binding headers.
-- [ ] Complete src/dbinc/db_types.h; include standard headers directly
-  (including <stddef.h> for size_t). Retain domain aliases such as
-  db_pgno_t, db_recno_t, db_indx_t and db_timeout_t; remove redundant
-  aliases of standard types when separately reviewed. Do not change widths,
-  signedness, alignment or semantics during relocation.
-- [ ] Move primitive db_mutex_t from db_mutex.h to db_types.h, and move
-  db_size_t/db_ssize_t, db_seq_t and db_threadid_t as appropriate. Preserve
-  system type dependencies and public declarations.
-- [ ] Keep independently defined enum types with their enumerators;
-  do not turn them into unrelated integer constants. No struct aliases,
-  callbacks depending on incomplete object types, or generated queues in
-  db_types.h. No BDB header dependencies.
-- [ ] Create src/dbinc/db_limits.h. Inventory named compile-time
-  constants and move independent constants unchanged, grouped by
-  subsystem and meaning (flags, errors, limits, defaults, units, format
-  identifiers, protocol constants). Keep preprocessor configuration
-  separate. Do not change an integer constant expression into a C17
-  static const object where an array bound or #if needs it.
-- [ ] Keep sizeof/offsetof-derived definitions with the owning type.
-  Leave enum enumerators with their enum. Document exceptions; never
-  make db_limits.h include object headers.
-- [ ] Make all consumers explicitly include db_types.h/db_limits.h where
-  needed; initially retain old umbrella headers as migration shims.
-- [ ] Validate constant values and type widths against the baseline.
+- [x] src/dbinc/db_types.h exists, includes its own standard headers,
+  and owns db_size_t, db_ssize_t, db_seq_t, db_threadid_t, db_pgno_t,
+  db_indx_t, db_recno_t, db_mutex_t, db_timeout_t and roff_t, plus the
+  lock mode, request and status enums.
+- [x] src/dbinc/db_limits.h contains the relocated independent storage,
+  time, flag, limit and other compile-time constants.
+- [x] Follow the standard-header naming convention: error codes live in
+  db_errno.h, version information in db_version.h, not db_limits.h.
+  These leaf headers are included from db.h during migration.
+- [ ] Inventory remaining scalar typedefs and independent enums in db.h,
+  db_int.h, dbinc/*, dbinc_auto/* and active test/binding headers.
+  Keep domain aliases such as db_pgno_t; review redundant standard-type
+  aliases separately. Preserve widths, signedness, alignment and units.
+- [ ] Continue moving remaining independent named compile-time constants
+  to db_limits.h (including constants still in individual public types).
+  Keep error codes in db_errno.h, version constants in db_version.h,
+  enum enumerators with their type, feature switches in configuration,
+  and sizeof/offsetof-dependent expressions with their owning type.
+  Preserve preprocessor and integer constant expressions.
+- [ ] Ensure leaf headers depend only on necessary standard headers.
+  No struct aliases, object-dependent callbacks or generated queues
+  in db_types.h. No dependency from db_limits.h to an object header.
+- [ ] Make consumers explicitly include the leaf headers they need;
+  retain migration shims only while necessary.
+- [ ] Validate constant values, typedef widths and enum values against
+  the starting point. Test all four foundation headers individually.
 
 ## 2. Extract general-purpose functions and unblock type analysis
 
@@ -111,11 +152,11 @@ and the reason is documented.
   offsetof-based expressions, feature conditions) are not runtime helpers.
 - [ ] Finish REC_FGET, REC_DIRTY and recovery alias cleanup separately.
   Preserve ownership, pin/unpin, dirtying, error paths and return codes.
-- [ ] Remove permanently disabled HAVE_STATISTICS branches with
-  unifdef -UHAVE_STATISTICS only after confirming current policy,
-  active build options and all call sites. Delete unreachable stubs and
-  stale macro references; preserve intentional live statistics or
-  diagnostic behavior until explicitly reviewed.
+- [x] HAVE_STATISTICS is no longer defined in the active db_config.h.
+- [ ] Finish removing dead HAVE_STATISTICS conditionals, STAT/STAT_*
+  macro machinery and unused state. Audit live statistics separately:
+  some public counters and synchronization still have consumers.
+  Do not remove features or change API/region layouts silently.
 - [ ] Remove obsolete configuration branches only with explicit feature
   decisions. Do not remove access methods, transactions, XA or Tcl as
   a side effect of portability cleanup.
@@ -140,31 +181,56 @@ and the reason is documented.
 - [ ] Track generated log argument records, named nested structs,
   anonymous/local aggregates, unions and callbacks explicitly. Keep
   truly implementation-local aggregates local; document the exception.
-- [ ] Record extraction progress in a small table keyed by canonical
-  struct name. Report actual completed files, not just renamed types.
+- [x] Initial extraction inventory recorded in section 4.
+- [ ] Keep the inventory current, including actual files and unresolved
+  type dependencies; do not count renames as completed extraction.
 
-## 4. Pilot extraction: enforce the pattern
+## 4. Leaf and small-type extraction
 
-- [ ] Start with DB_LSN: src/dbinc/db_lsn.h and src/db/db_lsn.c already
-  exist, but the definition remains in db.h and aliases in db_forwards.h.
-  Move the complete definition, rename to struct db_lsn, remove the
-  alias, migrate every caller and include. Preserve all functions and
-  layout. Add focused LSN tests and standalone-header verification.
-- [ ] Repeat for DBT: existing db_dbt.h/.c become the sole owner of
-  struct db_dbt and its operations. Audit public consumers and bulk
-  helpers. Preserve DBT ownership/flags and native-endian encoding.
-- [ ] Complete db_msgbuf.h/.c and separate DB_BACKUP from ENV. Remove
-  blanket db.h/db_int.h dependencies where unnecessary.
-- [ ] Extract small independent types (heap RID, key range, compact/
-  statistics structs, simple queue heads and dispatch records) based
-  on the inventory. A data-only named type still gets its file pair;
-  do not invent useless accessors or dummy operations.
-- [ ] Verify each new header and implementation independently. Update
-  Makefile and public installation when applicable. Do not move a
-  structure definition into two headers even temporarily.
-- [ ] Keep the public db.h as a temporary umbrella including extracted
-  public headers. It is not the source of internal type definitions.
-- [ ] Commit one type/family at a time after review and passing gates.
+These owning headers and associated implementation files exist at the
+current baseline. The canonical names below are native struct tags
+(no struct typedef aliases). An include-only .c for a data record is
+intentional, not an invitation to invent dummy functions.
+
+| Status | Canonical type(s) | Owning file pair(s) |
+| --- | --- | --- |
+| Extracted | db_lsn, db_dbt | dbinc/db_lsn.h + db/db_lsn.c; dbinc/db_dbt.h + db/db_dbt.c |
+| Extracted | db_msgbuf | dbinc/db_msgbuf.h + db/db_msgbuf.c |
+| Extracted | db_btree_stat, db_hash_stat, db_heap_stat, db_queue_stat | Each dbinc/<type>.h + db/<type>.c |
+| Extracted | db_log_stat, db_mpool_stat, db_mpool_fstat | Each dbinc/<type>.h + db/<type>.c |
+| Extracted | db_rep_stat, db_repmgr_stat, db_sequence_stat | Each dbinc/<type>.h + db/<type>.c |
+| Extracted | db_lock, db_lock_ilock, db_lockreq, db_lock_stat, db_lock_hstat, db_lock_pstat | Each dbinc/<type>.h + db/<type>.c |
+| Extracted | db_heap_rid, db_key_range, db_txn_token | Each dbinc/<type>.h + db/<type>.c |
+| Extracted | db_compact | dbinc/db_compact.h + db/db_compact.c |
+| Extracted | db_log_cursor | dbinc/db_log_cursor.h + log/db_log_cursor.c |
+
+Paths in the table are relative to src/. For the types extracted from
+db.h, the canonical definitions now live outside that umbrella.
+db.h still includes the public headers for compatibility during migration.
+
+- [x] Complete the LSN and DBT definition/alias migration; bulk DBT
+  operations are real functions declared in db_dbt.h.
+- [ ] Add focused LSN and DBT tests: ordering, sentinel values, empty
+  inputs, ownership, bulk iteration/reservation and buffer alignment.
+- [ ] Verify all extracted headers as the first and only project include
+  and test their associated C modules. Check Makefile, installation,
+  type-dependent constants, layout and consumer includes.
+- [ ] Finish db_msgbuf standalone contract and focused lifecycle/format
+  tests; review ownership, const correctness and allocation failures.
+- [ ] Extract DB_BACKUP (currently in db_env.h). Keep it distinct from ENV.
+- [ ] Next small candidates still defined in db.h: db_txn_stat,
+  DB_PREPLIST, DB_TXN_ACTIVE, DB_REPMGR_SITE, DB_REPMGR_CONN_ERR,
+  DB_SEQ_RECORD and DB_LOG_VERIFY_CONFIG. Select the actual dependency
+  order; migrate aliases and member use together. db_mutex_stat and
+  related mutex types need an ownership/layout review.
+- [ ] Inventory remaining db.h enums, log record specs, recovery
+  convenience macros and pointer-only declarations. Migrate them to
+  their proper owners instead of pulling the whole public umbrella in.
+- [ ] Keep public db.h as a temporary public-only umbrella; remove
+  each obsolete db_forwards.h entry when its canonical type lands.
+- [ ] Continue one type/family per reviewable patch; do not merge or
+  duplicate definitions, change persisted representations or move
+  cross-subsystem algorithms unnecessarily.
 
 ## 5. Vertical decomposition of remaining subsystems
 
@@ -234,13 +300,55 @@ and the reason is documented.
 - [ ] Audit remaining Linux/POSIX conditionals, signal state and sigaction,
   architecture selection, _XPG4_2/NDBM remnants, old dist/RELEASE/tools
   references and legacy templates after confirming actual consumers.
+- [ ] Review apparently accidental tracked artifacts added since the
+  starting point: src/btree/.bt_split.c.swp, src/dbreg/cscope.out and
+  src/dbinc/x. Remove only after maintainer review; update ignore rules
+  as appropriate.
 
 ## 7. Correctness backlog (not part of mechanical extraction)
 
 The rep_flags atomic conversion and gmdb_dirty atomic exchange are
-committed (900351cf and 68eee2b1). No new passing TSan run for 68eee2b1
-has been established here. These are specific race fixes, not proof that
-replication state is consistently synchronized.
+committed (900351cf and 68eee2b1). Recent correctness patches:
+
+- 158a5b2f: initialization and recovery error paths, including GMDB key
+  marshalling, election wait/retry handling, legacy recovery paths.
+- 4554985e: explicit membership rollback before first-phase commit,
+  restore under the repmgr mutex, propagate abort/site-count failures
+  and preserve the actual GMDB close error code.
+- 18dd0e67: failure-safe lease table replacement and site-count update
+  under the replication region mutex; error propagation in startup
+  and membership refresh; publish refreshed membership version only
+  after successful application; regression test for resize failure.
+
+These changes are present in source. No full clean sanitizer result
+is established here.
+
+Immediate replication follow-up:
+
+- [ ] Review incr_gm_version() and finish_gmdb_update() in repmgr_msg.c.
+  The in-memory membership version is advanced before transaction
+  commit; determine how to publish on successful commit without
+  exposing a version/status mismatch during retries or message sends.
+- [ ] Audit resolve_limbo_int(): limbo_victim is cleared before secondary
+  finish_gmdb_update() succeeds. Preserve pending work if that phase
+  fails. Verify the already-committed primary-phase error/retry path,
+  including final site-count allocation failures.
+- [ ] Review __db_txn_auto_resolve() callers and setup/cleanup_gmdb_op()
+  for failure precedence, fatal abort results and mutex/API lockout
+  cleanup. Preserve DB_RUNRECOVERY; never blindly retry a failed
+  rollback or roll back a committed transaction.
+- [ ] Revisit __repmgr_refresh_membership(): errors can leave partial
+  changes before the new version is published. Make retry semantics
+  explicit and audit checked marshal/unmarshal return values.
+- [ ] Audit lease grant validity, table lifetime across role changes and
+  same-size reconfiguration. Replacement temporarily requires memory
+  for both tables; measure impact before optimizing. Do not reuse an
+  old lease or change quorum/lease timing semantics to save allocation.
+- [ ] Add targeted tests that exercise the actual error paths, not just
+  the successful TestChannel scenario. Verify region/shared-memory
+  behavior, lock order and no hidden mutex return paths.
+
+Longer-running correctness audits:
 
 - [ ] Replication: reproduce rep_master_id race; audit rep_gen, rep_mgen,
   rep_sync_state, elect_flags, lockout_flags, membership versions,
@@ -276,9 +384,16 @@ replication state is consistently synchronized.
 
 - [ ] Fix CuTest worker-thread failure accounting; never longjmp across
   threads or held database locks.
-- [ ] Repair TestQueue callback types; TestDbTuner buffer sizes, ownership
+- [x] TestLeaseTableResize added to CuTest's TestEnvMethod suite in
+  18dd0e67. It forces ENOMEM during resize and checks the old table/count
+  survive, then exercises successful resizing. Execution evidence pending.
+- [ ] Extend lease testing to real multi-process/multi-site groups,
+  same-size refresh, role changes, failures during primary/secondary
+  membership updates and retries after allocation failure.
+- [ ] Re-audit TestQueue callback types; TestDbTuner buffer sizes, ownership
   and ignored results; TestDbHotBackup truncation/leaks; TestChannel
-  iterator checks and uninitialized returns; TestEncryption status checks.
+  iterator checks; TestEncryption status checks. Verify earlier fixes
+  against current sanitizer output before repeating them.
 - [ ] Add focused tests for each extracted operational type and its
   lifecycle, including negative cases and known boundary conditions.
 - [ ] Extend C coverage by translating selected Tcl test behavior into
@@ -323,6 +438,7 @@ intentional symbol/API/layout differences. Do not claim tests not run.
 Provide numbered patches and full apply paths; never commit or push
 without a request. No broad regex transformations without review and
 compilation. Use English for code/docs and Norwegian in conversation.
-Update this TODO and link commit IDs when completion is verified.
+Update this TODO when code lands; separately record which test gates and
+configurations actually passed, including the tested commit ID.
 Reconcile MANIFEST.md and AGENTS.md separately with explicit approval;
 do not change old release policy by implication.
